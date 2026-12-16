@@ -172,6 +172,7 @@ const CMD_HELP = {
   date: ['Muestra la fecha.', 'DATE [/T]'],
   del: ['Elimina uno o más archivos.', 'DEL [/Q] archivos\n  /Q  No pide confirmación al borrar con comodines'],
   dir: ['Muestra los archivos y subdirectorios de un directorio.', 'DIR [ruta][nombre] [/B]\n  /B  Formato simple: solo nombres\nAdmite comodines: DIR *.txt'],
+  for: ['Repite un comando para cada elemento de un conjunto.', 'FOR %i IN (a b c) DO comando          para cada palabra\nFOR %f IN (*.txt) DO comando         para cada archivo\nFOR /D %d IN (*) DO comando          para cada carpeta\nFOR /L %n IN (inicio,paso,fin) DO comando   para contar\nVarios comandos: DO (comando1 & comando2)\nAnteponer @ al comando evita que se muestre cada vuelta.\nEjemplo: FOR /L %n IN (1,1,3) DO MD Tema%n'],
   doskey: ['Muestra el historial de comandos.', 'DOSKEY /HISTORY'],
   echo: ['Muestra un mensaje. Con > lo guarda en un archivo; con >> lo añade al final.', 'ECHO [mensaje]\nECHO texto > archivo.txt\nECHO texto >> archivo.txt\nECHO.   muestra una línea en blanco'],
   exit: ['Sale del intérprete de comandos.', 'EXIT'],
@@ -520,8 +521,40 @@ function expandPct(ctx, line) {
     }
   });
 }
-function runCmdLine(ctx, line) {
-  line = expandPct(ctx, line);
+function runCmdLine(ctx, line) { runCmdChain(ctx, expandPct(ctx, line)); }
+const MAX_LOOP = 10000, TOO_MANY = 'Bucle detenido: demasiadas vueltas (más de 10.000). Revisa los límites del bucle.';
+// FOR %i IN (conjunto) DO comando  ·  /L (inicio,paso,fin)  ·  /D solo carpetas
+function runFor(ctx, line) {
+  const m = /^\s*@?for\s+(?:\/([dl])\s+)?(\S+)\s+in\s*\(([^)]*)\)\s*(\S*)\s*([\s\S]*)$/i.exec(line);
+  if (!m) return ctx.e(SYNTAX);
+  const [, sw = '', v, set, kw, rest] = m;
+  if (!/^%%?[a-z]$/i.test(v)) return ctx.e(`${v} no se esperaba en este momento.`);
+  if (lc(kw) !== 'do' || !rest.trim()) return ctx.e(SYNTAX);
+  let body = rest.trim();
+  if (body.startsWith('(') && body.endsWith(')')) body = body.slice(1, -1).trim();
+  let items = [];
+  if (lc(sw) === 'l') {
+    const [a, st, b] = set.split(/[\s,;]+/).filter(Boolean).map(Number);
+    if ([a, st, b].some(x => !Number.isInteger(x))) return ctx.e(SYNTAX);
+    if (st === 0 && a <= b) return ctx.e(TOO_MANY);
+    for (let i = a; st > 0 ? i <= b : i >= b; i += st) { if (items.push(String(i)) > MAX_LOOP) return ctx.e(TOO_MANY); }
+  } else {
+    for (const t of tokenize(set.replace(/[,;=]/g, ' '), false).map(x => x.v)) {
+      if (!hasWild(t)) { items.push(t); continue; }
+      const pre = t.slice(0, Math.max(t.lastIndexOf('\\'), t.lastIndexOf('/')) + 1);
+      for (const x of glob(ctx.fs, ctx.fr.cwd, t) || []) if (!!x.node.d === (lc(sw) === 'd')) items.push(pre + x.node.n);
+    }
+  }
+  const re = new RegExp('%%?' + v.replace(/%/g, ''), 'g');
+  for (const it of items) {
+    const cmd = body.replace(re, it);
+    if (!cmd.startsWith('@')) { ctx.o(''); ctx.o(pstr(ctx.fr.cwd) + '>' + cmd); }
+    runCmdChain(ctx, cmd);
+    if (ctx.exit || ctx.push || ctx.fr.pending) break;
+  }
+}
+function runCmdChain(ctx, line) {
+  if (/^\s*@?for\s/i.test(line)) return runFor(ctx, line);
   let ok = true, prev = null;
   for (const { s, sep } of splitTop(line, ['&&', '||', '&'], false)) {
     if ((prev === '&&' && !ok) || (prev === '||' && ok)) { prev = sep; continue; }
@@ -620,7 +653,7 @@ function cmp(a, op, b) {
 function getVar(ctx, name, cur) {
   const n = lc(name);
   switch (n) {
-    case '_': return cur;
+    case '_': return cur !== undefined ? cur : ctx.cur;
     case 'true': return true; case 'false': return false; case 'null': return null;
     case 'home': return pstr(HOME);
     case 'pwd': return { T: 'row', cols: ['Path'], Path: pstr(ctx.fr.cwd) };
@@ -635,6 +668,12 @@ function evalExpr(ctx, s, cur) {
   if ((m = /^\(([\s\S]*)\)((?:\.\w+(?:\(\))?)*)$/.exec(s)) && balanced(m[1])) return chain(evalPs(ctx, m[1], cur), m[2]);
   if (/^'[\s\S]*'$/.test(s)) return s.slice(1, -1).replace(/''/g, "'");
   if (/^"[\s\S]*"$/.test(s)) return expandStr(ctx, s.slice(1, -1), cur);
+  if ((m = /^(-?\d+|\$\w+)\s*\.\.\s*(-?\d+|\$\w+)$/.exec(s))) {
+    const [a, b] = [m[1], m[2]].map(x => Number(evalExpr(ctx, x, cur)));
+    if (!Number.isInteger(a) || !Number.isInteger(b)) throw new PsErr('', 'Los dos extremos de un rango (1..5) deben ser números enteros.');
+    if (Math.abs(b - a) >= MAX_LOOP) throw new PsErr('', 'El rango es demasiado grande para el simulador (máximo 10.000 elementos).');
+    return Array.from({ length: Math.abs(b - a) + 1 }, (_, i) => (a <= b ? a + i : a - i));
+  }
   if (/^\d[\d\s+\-*/%().kmgb]*$/i.test(s) || /^[(-][\d\s+\-*/%().]*$/.test(s)) {
     const v = safeArith(s);
     if (v === Infinity || v === -Infinity || Number.isNaN(v)) throw new PsErr('', 'Se intentó dividir por cero.');
@@ -642,6 +681,15 @@ function evalExpr(ctx, s, cur) {
   }
   if ((m = /^\$env:(\w+)$/i.exec(s))) return getEnv(ctx.st.env, m[1]);
   if ((m = /^\$(\w+)((?:\.\w+(?:\(\))?)*)$/.exec(s))) return chain(getVar(ctx, m[1], cur), m[2]);
+  if (/\$/.test(s) && /[+\-*/%]/.test(s) && /^[\w\s+\-*/%().$]+$/.test(s)) {
+    let bad = false;
+    const num = s.replace(/\$(\w+)((?:\.\w+)*)/g, (x, n, pr) => { const v = chain(getVar(ctx, n, cur), pr); if (typeof v === 'number' || (typeof v === 'string' && v.trim() !== '' && !isNaN(v))) return '(' + v + ')'; bad = true; return x; });
+    if (!bad) {
+      const v = safeArith(num);
+      if (v === Infinity || v === -Infinity || Number.isNaN(v)) throw new PsErr('', 'Se intentó dividir por cero.');
+      if (typeof v === 'number') return v;
+    }
+  }
   if ((m = /^\$(\w+)\s*\+\s*(.+)$/.exec(s))) { const a = getVar(ctx, m[1], cur), b = evalExpr(ctx, m[2], cur); return typeof a === 'number' && typeof b === 'number' ? a + b : fmtCell(a) + fmtCell(b); }
   return s;
 }
@@ -786,7 +834,7 @@ def('Get-ChildItem', ['gci', 'ls', 'dir'], { p: ['Path', 'Filter'], s: ['Recurse
   const keep = k => (!re || re.test(k.n)) && !(a.File && k.d) && !(a.Directory && !k.d);
   const list = (parts, node) => { const ks = kids(node); ks.filter(keep).forEach(k => out.push(item([...parts, k.n], k))); if (a.Recurse) ks.filter(k => k.d).forEach(k => list([...parts, k.n], k)); };
   const lastWild = hasWild(base.split(/[\\/]/).pop());
-  for (const m of globPs(ctx, 'Get-ChildItem', base)) { if (m.node.d && !lastWild) list(m.parts, m.node); else if (keep(m.node)) out.push(m); }
+  for (const m of globPs(ctx, 'Get-ChildItem', base)) { if (m.node.d && !lastWild) list(m.parts, m.node); else if (keep(m.node)) out.push(item(m.parts, m.node)); }
   return a.Name ? out.map(o => o.node.n) : out;
 }, ['Lista los archivos y carpetas de una ruta.', 'Get-ChildItem [[-Path] <ruta>] [-Filter <patrón>] [-Recurse] [-File] [-Directory] [-Name]', 'Get-ChildItem Documentos -Filter *.txt']);
 
@@ -957,7 +1005,8 @@ def('Get-Alias', ['gal'], { p: ['Name'], pos: ['Name'] }, (ctx, a) => {
 def('Get-Help', ['help', 'man'], { p: ['Name'], s: ['Examples', 'Full', 'Detailed'], pos: ['Name'] }, (ctx, a) => {
   if (!a.Name) {
     return ['', 'TEMA', '    Ayuda del simulador de PowerShell', '', 'DESCRIPCIÓN', '    Escribe Get-Help <cmdlet> para ver cómo se usa uno. Cmdlets disponibles:', '',
-      ...Object.keys(P).map(n => '    ' + n.padEnd(16) + P[n].help[0]), '', '    Get-Alias muestra los nombres cortos (cd, ls, cat...).', '    La tubería | pasa objetos de un cmdlet al siguiente.', ''];
+      ...Object.keys(P).map(n => '    ' + n.padEnd(16) + P[n].help[0]), '', '    Get-Alias muestra los nombres cortos (cd, ls, cat...).', '    La tubería | pasa objetos de un cmdlet al siguiente.', '',
+      'BUCLES', '    foreach ($i in 1..3) { "Vuelta $i" }', '    for ($i = 0; $i -lt 3; $i++) { $i }', '    Get-ChildItem | ForEach-Object { $_.Name }', ''];
   }
   const name = PS_ALIAS[lc(a.Name)] || Object.keys(P).find(n => lc(n) === lc(a.Name));
   if (!name) throw new PsErr('Get-Help', `Get-Help no encuentra ayuda para el tema "${a.Name}".`);
@@ -997,9 +1046,11 @@ def('Where-Object', ['where', '?'], { raw: true }, (ctx, raw, input) => {
 }, ['Filtra los objetos que cumplen una condición.', 'comando | Where-Object { $_.Propiedad -operador valor }', 'Get-ChildItem | Where-Object { $_.Name -like "*.txt" }']);
 def('ForEach-Object', ['foreach', '%'], { raw: true }, (ctx, raw, input) => {
   if (!raw.length || raw[0].q !== '{') throw new PsErr('ForEach-Object', 'Falta el bloque. Ejemplo: ForEach-Object { $_.Name }');
-  const body = raw[0].v.slice(1, -1);
-  return (input || []).map(o => evalExpr(ctx, body, o));
-}, ['Hace algo con cada objeto.', 'comando | ForEach-Object { expresión con $_ }', 'Get-ChildItem | ForEach-Object { $_.Name.ToUpper() }']);
+  const body = raw[0].v.slice(1, -1), prev = ctx.cur, out = [];
+  try { for (const o of input || []) { tick(ctx); ctx.cur = o; out.push(...runBlock(ctx, body)); if (stopped(ctx)) break; } }
+  finally { ctx.cur = prev; }
+  return out;
+}, ['Ejecuta un bloque para cada objeto que llega por la tubería; $_ es el objeto actual.', 'comando | ForEach-Object { instrucciones con $_ }', 'Get-ChildItem | ForEach-Object { $_.Name.ToUpper() }']);
 def('Measure-Object', ['measure'], { p: ['Property'], s: ['Sum', 'Average', 'Maximum', 'Minimum', 'Line', 'Word', 'Character'], pos: ['Property'] }, (ctx, a, input) => {
   const r = input || [];
   if (a.Line || a.Word || a.Character) {
@@ -1046,20 +1097,75 @@ function runPsLine(ctx, line) {
     if (ctx.exit || ctx.push || ctx.fr.pending) break;
   }
 }
-function runPsStatement(ctx, t) {
-  const asg = /^\$((?:env:)?\w+)\s*(\+?=)(?!=)\s*([\s\S]+)$/i.exec(t);
+function runPsStatement(ctx, t) { fmtLines(runStatement(ctx, t)).forEach(l => ctx.o(l)); }
+const stopped = ctx => ctx.exit || ctx.push || ctx.fr.pending;
+const tick = ctx => { if ((ctx.steps = (ctx.steps || 0) + 1) > MAX_LOOP) throw new PsErr('', TOO_MANY); };
+function runBlock(ctx, body) {
+  const out = [];
+  for (const { s } of splitTop(body, [';'], true)) { const t = s.trim(); if (t) out.push(...runStatement(ctx, t)); if (stopped(ctx)) break; }
+  return out;
+}
+// Contenido de los paréntesis que abren en s[i], respetando comillas y anidación.
+function takeParen(s, i) {
+  let d = 0, q = null;
+  for (let j = i; j < s.length; j++) {
+    const ch = s[j];
+    if (q) { if (ch === q) q = null; continue; }
+    if (ch === '"' || ch === "'") q = ch;
+    else if (ch === '(') d++;
+    else if (ch === ')' && --d === 0) return { inner: s.slice(i + 1, j), end: j };
+  }
+  return null;
+}
+function loopParts(t, kw) {
+  const m = new RegExp('^' + kw + '\\s*\\(', 'i').exec(t);
+  if (!m) return null;
+  const p = takeParen(t, m[0].length - 1), body = p && t.slice(p.end + 1).trim();
+  return p && /^\{[\s\S]*\}$/.test(body) ? { head: p.inner, body: body.slice(1, -1) } : { bad: true };
+}
+function runStatement(ctx, t) {
+  let lp = loopParts(t, 'foreach'), m;
+  if (lp) {
+    const h = !lp.bad && /^\s*\$(\w+)\s+in\s+([\s\S]+)$/i.exec(lp.head);
+    if (!h) throw new PsErr('', 'Sintaxis de foreach: foreach ($elemento in $coleccion) { ... }');
+    let coll = evalPs(ctx, h[2]);
+    coll = Array.isArray(coll) ? coll : coll == null ? [] : [coll];
+    const out = [];
+    for (const v of coll) { tick(ctx); ctx.fr.vars[lc(h[1])] = v; out.push(...runBlock(ctx, lp.body)); if (stopped(ctx)) break; }
+    return out;
+  }
+  if ((lp = loopParts(t, 'for'))) {
+    const parts = lp.bad ? [] : splitTop(lp.head, [';'], true).map(x => x.s.trim());
+    if (parts.length !== 3) throw new PsErr('', 'Sintaxis de for: for ($i = 0; $i -lt 5; $i++) { ... }');
+    if (parts[0]) runStatement(ctx, parts[0]);
+    const out = [];
+    while (!parts[1] || truthy(evalCond(ctx, parts[1]))) {
+      tick(ctx);
+      out.push(...runBlock(ctx, lp.body));
+      if (stopped(ctx)) break;
+      if (parts[2]) runStatement(ctx, parts[2]);
+    }
+    return out;
+  }
+  if ((m = /^\$(\w+)\s*(\+\+|--)$/.exec(t))) { ctx.fr.vars[lc(m[1])] = (Number(getVar(ctx, m[1])) || 0) + (m[2] === '++' ? 1 : -1); return []; }
+  const asg = /^\$((?:env:)?\w+)\s*([+\-*/]?=)(?!=)\s*([\s\S]+)$/i.exec(t);
   if (asg) {
     let v = evalPs(ctx, asg[3]);
-    const name = asg[1];
-    if (/^env:/i.test(name)) return setEnv(ctx.st.env, name.slice(4), fmtCell(v));
-    if (asg[2] === '+=') { const old = getVar(ctx, name); v = typeof old === 'number' && typeof v === 'number' ? old + v : Array.isArray(old) ? old.concat(v) : fmtCell(old) + fmtCell(v); }
+    const name = asg[1], op = asg[2][0];
+    if (/^env:/i.test(name)) { setEnv(ctx.st.env, name.slice(4), fmtCell(v)); return []; }
+    if (op === '+') { const old = getVar(ctx, name); v = typeof old === 'number' && typeof v === 'number' ? old + v : Array.isArray(old) ? old.concat(v) : old == null ? v : fmtCell(old) + fmtCell(v); }
+    else if (op !== '=') {
+      const a = Number(getVar(ctx, name)) || 0, b = Number(v);
+      if (isNaN(b)) throw new PsErr('', `No se puede convertir el valor "${fmtCell(v)}" en un número.`);
+      v = op === '-' ? a - b : op === '*' ? a * b : a / b;
+    }
     ctx.fr.vars[lc(name)] = v;
-    return;
+    return [];
   }
   const r = redirect(t, true);
   const out = runPipeline(ctx, r.cmd);
-  if (r.file) return writeOut(ctx, r.file, fmtLines(out).filter((l, i, L) => !(l === '' && (i === 0 || i === L.length - 1))), r.append);
-  fmtLines(out).forEach(l => ctx.o(l));
+  if (r.file) { writeOut(ctx, r.file, fmtLines(out).filter((l, i, L) => !(l === '' && (i === 0 || i === L.length - 1))), r.append); return []; }
+  return out;
 }
 function runPipeline(ctx, s) {
   const segs = splitTop(s, ['|'], true).map(x => x.s.trim());
@@ -1097,7 +1203,7 @@ function runPsCommand(ctx, seg, input, first) {
   const c = P[canonName];
   // a, b  →  un solo argumento "a,b" (lista de PowerShell)
   for (let i = 0; i < args.length - 1; i++) if (args[i].q !== '{' && (args[i].v.endsWith(',') || args[i + 1].v.startsWith(','))) { args.splice(i, 2, { v: args[i].v + args[i + 1].v, q: args[i].q || args[i + 1].q }); i--; }
-  const ex = args.map(tk => (tk.q === '{' || tk.q === "'" ? tk : { v: /^~(?=$|[\\/])/.test(tk.v) && !tk.q ? pstr(HOME) + tk.v.slice(1) : expandStr(ctx, tk.v), q: tk.q }));
+  const ex = args.map(tk => (tk.q === '{' || tk.q === "'" ? tk : !tk.q && /^\$\w+(?:\.\w+(?:\(\))?)+$/.test(tk.v) ? { v: fmtCell(evalExpr(ctx, tk.v)) } : { v: /^~(?=$|[\\/])/.test(tk.v) && !tk.q ? pstr(HOME) + tk.v.slice(1) : expandStr(ctx, tk.v), q: tk.q }));
   if (c.spec.raw) return c.fn(ctx, ex, input);
   const a = parseArgs(canonName, ex, c.spec);
   if (c.spec.pipe && !a.Path && input && input.some(o => o && o.T === 'item')) {
@@ -1152,7 +1258,7 @@ function complete(st, se, line) {
   const isCmd = !pre.trim() || /[|;&]\s*$/.test(pre);
   let cands;
   if (isCmd && !/[\\/]/.test(word)) {
-    const names = ps ? [...Object.keys(P), ...Object.keys(PS_ALIAS).filter(k => /^[a-z]/.test(k)), ...PS_EXT, 'exit', 'cmd'] : [...Object.keys(C), ...Object.keys(CMD_ALIAS)];
+    const names = ps ? [...Object.keys(P), ...Object.keys(PS_ALIAS).filter(k => /^[a-z]/.test(k)), ...PS_EXT, 'exit', 'cmd', 'for'] : [...Object.keys(C), ...Object.keys(CMD_ALIAS), 'for'];
     cands = [...new Set(names)].filter(n => lc(n).startsWith(lc(word))).sort((x, y) => x.length - y.length || x.localeCompare(y));
   } else {
     if (ps && word.startsWith('-')) return [];
@@ -1182,6 +1288,8 @@ const EXERCISES = [
   { id: 'filtrar', title: 'Filtra con una tubería', text: 'Guarda en Proyectos\\viernes.txt solo las líneas de Documentos\\tareas.txt que contienen la palabra viernes.', cmd: 'type Documentos\\tareas.txt | find "viernes" > Proyectos\\viernes.txt', ps: 'Get-Content Documentos\\tareas.txt | Where-Object { $_ -like "*viernes*" } | Set-Content Proyectos\\viernes.txt', check: fs => { const t = txt(fs, 'Proyectos\\viernes.txt'); return !!t && t.length === 2 && t.every(l => lc(l).includes('viernes')); } },
   { id: 'procesos', title: 'Guarda la salida de un comando', text: 'Guarda la lista de procesos en marcha en procesos.txt, en tu carpeta personal.', cmd: 'tasklist > procesos.txt', ps: 'Get-Process | Out-File procesos.txt', check: fs => { const t = txt(fs, 'procesos.txt'); return !!t && t.some(l => lc(l).includes('explorer')); } },
   { id: 'borrar', title: 'Borra una carpeta llena', text: 'Borra la carpeta Practicas con todo lo que tenga dentro.', cmd: 'rd /s /q Practicas', ps: 'Remove-Item Practicas -Recurse', check: (fs, done) => !!done.carpeta && !at(fs, 'Practicas') },
+  { id: 'bucle', title: 'Repite con un bucle', text: 'Con un solo comando que use un bucle, crea las carpetas Tema1, Tema2 y Tema3 dentro de Proyectos.', cmd: 'for /l %i in (1,1,3) do md Proyectos\\Tema%i', ps: 'foreach ($i in 1..3) { New-Item -ItemType Directory "Proyectos\\Tema$i" }', check: fs => [1, 2, 3].every(i => !!(at(fs, 'Proyectos\\Tema' + i) || {}).d) },
+  { id: 'copias', title: 'Un bucle sobre archivos', text: 'Con un bucle, haz una copia .bak de cada archivo .txt de Documentos (quedarán apuntes.txt.bak y tareas.txt.bak).', cmd: 'for %f in (Documentos\\*.txt) do copy %f %f.bak', ps: 'Get-ChildItem Documentos\\*.txt | ForEach-Object { Copy-Item $_.FullName "$($_.FullName).bak" }', check: fs => !!at(fs, 'Documentos\\apuntes.txt.bak') && !!at(fs, 'Documentos\\tareas.txt.bak') },
 ];
 function checkExercises(st) {
   const fresh = [];

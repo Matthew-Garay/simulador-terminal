@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Simulador de terminal</title>
-<meta name="claude:search" content="Simulador web de la terminal de Windows con dos pestañas, Símbolo del sistema (CMD) y PowerShell, sobre un disco C: virtual. Escribes comandos reales como dir, cd, copy, Get-ChildItem o Where-Object y ves respuestas y errores como en la consola. Incluye diez ejercicios guiados que se marcan solos y una chuleta de equivalencias CMD–PowerShell.">
+<meta name="claude:search" content="Simulador web de la terminal de Windows con dos pestañas, Símbolo del sistema (CMD) y PowerShell, sobre un disco C: virtual. Escribes comandos reales como dir, cd, copy, Get-ChildItem o Where-Object y ves respuestas y errores como en la consola. Incluye doce ejercicios guiados, con bucles for y foreach, que se marcan solos y una chuleta de equivalencias CMD–PowerShell.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
@@ -124,7 +124,7 @@ td .cmdbtn{padding:4px 6px;min-height:32px;width:100%}
       <button role="tab" id="at-ch" aria-controls="p-ch" aria-selected="false" tabindex="-1">Chuleta</button>
     </div>
     <div class="pane" id="p-ex" role="tabpanel" aria-labelledby="at-ex">
-      <div class="prog"><b id="count">0/10</b><div class="meter" role="progressbar" aria-label="Ejercicios completados" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0"><i></i></div></div>
+      <div class="prog"><b id="count">0/12</b><div class="meter" role="progressbar" aria-label="Ejercicios completados" aria-valuemin="0" aria-valuemax="12" aria-valuenow="0"><i></i></div></div>
       <ol id="exlist"></ol>
       <p class="note">Puedes resolverlos en CMD o en PowerShell. Se marcan solos cuando el disco queda como piden. Los ejercicios van en orden: cada uno usa lo que creaste antes.</p>
     </div>
@@ -258,7 +258,7 @@ function renderEx(fresh = []) {
     if (fresh.includes(x.id)) { li.classList.remove('flash'); void li.offsetWidth; li.classList.add('flash'); }
   }
   document.getElementById('count').textContent = `${n}/${E.EXERCISES.length}`;
-  const m = document.querySelector('.meter'); m.setAttribute('aria-valuenow', n);
+  const m = document.querySelector('.meter'); m.setAttribute('aria-valuenow', n); m.setAttribute('aria-valuemax', E.EXERCISES.length);
   m.firstElementChild.style.width = (100 * n / E.EXERCISES.length) + '%';
 }
 
@@ -280,6 +280,10 @@ const CHEAT = [
   ['Buscar texto', 'find "viernes" Documentos\\tareas.txt', 'Select-String viernes Documentos\\tareas.txt'],
   ['Filtrar', 'dir /b | find ".txt"', 'Get-ChildItem | Where-Object { $_.Name -like "*.txt" }'],
   ['Árbol de carpetas', 'tree /f', 'Get-ChildItem -Recurse'],
+  ['Repetir con una lista', 'for %i in (a b c) do @echo %i', 'foreach ($i in 1..3) { "Vuelta $i" }'],
+  ['Contar', 'for /l %n in (1,1,5) do @echo %n', 'for ($i = 1; $i -le 5; $i++) { $i }'],
+  ['Cada archivo', 'for %f in (*.txt) do @echo %f', 'Get-ChildItem *.txt | ForEach-Object { $_.Name }'],
+  ['Cada carpeta', 'for /d %d in (*) do @echo %d', 'Get-ChildItem -Directory | ForEach-Object { $_.Name }'],
   ['Variables', 'set X=5', '$x = 5'],
   ['Usar variable', 'echo %X%', 'Write-Output $x'],
   ['Procesos', 'tasklist', 'Get-Process'],

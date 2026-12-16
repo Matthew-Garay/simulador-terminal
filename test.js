@@ -81,3 +81,31 @@ console.log('OK: todas las comprobaciones pasan');
 assert.match(run(st, ps, 'gci Documentos | Select-Object Name, Length'), /Name\s+Length[\s\S]*tareas\.txt\s+115/);
 assert.doesNotMatch(run(st, cmd, 'ping google.com'), /\.-/);
 console.log('OK: extras');
+
+// Bucles CMD
+const lst = E.createState(), lc2 = E.newSession('cmd'), lp = E.newSession('ps');
+assert.equal(run(lst, lc2, 'for %i in (a b) do @echo %i'), 'a\nb');
+assert.match(run(lst, lc2, 'for %i in (uno) do echo %i'), /C:\\Users\\Alumno>echo uno\nuno/);
+assert.equal(run(lst, lc2, 'for /l %n in (1,2,7) do @echo %n'), '1\n3\n5\n7');
+assert.equal(run(lst, lc2, 'for %f in (Documentos\\*.txt) do @echo %f'), 'Documentos\\apuntes.txt\nDocumentos\\tareas.txt');
+assert.equal(run(lst, lc2, 'for /d %d in (D*) do @echo %d'), 'Descargas\nDocumentos');
+assert.equal(run(lst, lc2, 'for %i in (a b) do (@echo %i & @echo -)'), 'a\n-\nb\n-');
+assert.match(run(lst, lc2, 'for i in (a) do echo i'), /no se esperaba/);
+assert.match(run(lst, lc2, 'for %i in (a) echo %i'), /sintaxis/);
+
+// Bucles PowerShell
+assert.equal(run(lst, lp, '1..3'), '1\n2\n3');
+assert.equal(run(lst, lp, 'foreach ($n in 1..3) { "Vuelta $n" }'), 'Vuelta 1\nVuelta 2\nVuelta 3');
+assert.equal(run(lst, lp, 'for ($i = 0; $i -lt 3; $i++) { $i * 2 }'), '0\n2\n4');
+assert.equal(run(lst, lp, 'for ($i = 10; $i -gt 0; $i -= 4) { $i }'), '10\n6\n2');
+assert.equal(run(lst, lp, '$t = 0; foreach ($x in 1..4) { $t += $x }; $t'), '10');
+assert.equal(run(lst, lp, 'foreach ($f in Get-ChildItem Documentos -Filter *.txt) { $f.Name }'), 'apuntes.txt\ntareas.txt');
+assert.equal(run(lst, lp, 'foreach ($f in (Get-ChildItem Documentos -Name)) { $f.ToUpper() }'), 'APUNTES.TXT\nINFORME.DOCX\nTAREAS.TXT');
+assert.equal(run(lst, lp, '1..3 | ForEach-Object { $_ * 10 }'), '10\n20\n30');
+run(lst, lp, '1..2 | ForEach-Object { New-Item -ItemType Directory "Tema$_" }');
+assert.ok(E.walk(lst.fs, [...E.HOME, 'Tema2']), 'ForEach-Object debe poder ejecutar cmdlets');
+assert.match(run(lst, lp, 'for ($i = 0; $i -ge 0; $i++) { }'), /demasiadas vueltas/);
+assert.match(run(lst, lp, 'foreach ($x 1..3) { $x }'), /foreach/);
+console.log('OK: bucles');
+assert.match(run(E.createState(), E.newSession('ps'), 'Get-ChildItem Documentos\\*.txt'), /apuntes\.txt[\s\S]*tareas\.txt/);
+console.log('OK: comodines');
