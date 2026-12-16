@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulador de terminal</title>
+<meta name="claude:search" content="Simulador web de la terminal de Windows con dos pestañas, Símbolo del sistema (CMD) y PowerShell, sobre un disco C: virtual. Escribes comandos reales como dir, cd, copy, Get-ChildItem o Where-Object y ves respuestas y errores como en la consola. Incluye diez ejercicios guiados que se marcan solos y una chuleta de equivalencias CMD–PowerShell.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#f2f5f3,#0b1411);--ink:light-dark(#0f1d18,#e6efe9);--mute:light-dark(#4d5f57,#9fb3a9);
+  --panel:light-dark(#fff,#13201b);--line:light-dark(#d5ded9,#243630);
+  --deep:light-dark(#00463c,#02302a);--lime:#e6f5c8;--coral:#ff6f59;--ok:light-dark(#0a7a52,#7fdcaa);
+  --mono:'Cascadia Mono','Cascadia Code',Consolas,'JetBrains Mono',ui-monospace,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+
+header{background:var(--deep);color:#fff}
+header .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;padding-block:22px 20px}
+h1{font:700 clamp(32px,5vw,48px)/1.05 'Inter Tight',Inter,sans-serif;margin:0 0 6px}
+header p{margin:0;max-width:62ch;color:var(--lime)}
+#reset{background:transparent;color:#fff;border:2px solid var(--lime);border-radius:8px;min-height:44px;padding:0 16px;font-weight:600}
+#reset:hover{background:#ffffff1a}
+#reset.arm{background:var(--coral);border-color:var(--coral);color:#1a0a06}
+
+main{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:20px;padding-block:20px 40px!important}
+@media(max-width:960px){main{grid-template-columns:minmax(0,1fr)}}
+
+/* ventana de terminal */
+.win{background:#1f1f1f;border-radius:10px;overflow:hidden;box-shadow:0 12px 40px #0003;display:flex;flex-direction:column;height:min(78vh,760px);min-height:440px}
+.bar{display:flex;gap:2px;background:#2b2b2b;padding:6px 6px 0}
+.bar button{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border:0;border-radius:8px 8px 0 0;background:transparent;color:#bdbdbd;font-size:14px;max-width:50%}
+.bar button[aria-selected=true]{background:var(--tbg);color:#fff}
+.bar button:not([aria-selected=true]):hover{background:#383838}
+.bar .lbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ic{font:700 11px var(--mono);padding:2px 4px;border-radius:3px;background:#0c0c0c;color:#ccc;border:1px solid #555;flex:none}
+.ic.ps{background:#012456;color:#fff;border-color:#2f5aa0}
+.screen{flex:1;overflow-y:auto;padding:10px 12px 16px;background:var(--tbg);color:var(--tfg);font:15px/1.35 var(--mono);cursor:text;overflow-wrap:anywhere}
+.screen[hidden]{display:none}
+.screen.cmd{--tbg:#0c0c0c;--tfg:#cccccc}
+.screen.ps{--tbg:#012456;--tfg:#eeedf0}
+.win:has(.screen.ps:not([hidden])) .bar button[aria-selected=true]{background:#012456}
+.win:has(.screen.cmd:not([hidden])) .bar button[aria-selected=true]{background:#0c0c0c}
+.out div{white-space:pre-wrap;min-height:1.35em}
+.out .err{color:#ff8a80;background:#0006}
+.line{display:flex;align-items:baseline}
+.pr{white-space:pre;flex:none;max-width:70%;overflow:hidden;text-overflow:ellipsis}
+.line input{flex:1;background:transparent;border:0;outline:0;color:inherit;font:inherit;padding:0;caret-color:currentColor}
+.keys{margin:0;padding:8px 12px;background:#2b2b2b;color:#bdbdbd;font-size:13px}
+.keys kbd{font:12px var(--mono);background:#3a3a3a;border-radius:4px;padding:1px 5px;color:#eee}
+@media(max-width:600px){.screen{font-size:13px}.line input{font-size:16px}.win{height:68vh}}
+
+/* panel lateral */
+aside{background:var(--panel);border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;max-height:min(78vh,760px);min-height:0}
+@media(max-width:960px){aside{max-height:none}}
+.atabs{display:flex;border-bottom:1px solid var(--line)}
+.atabs button{flex:1;min-height:48px;border:0;background:none;color:var(--mute);font-weight:600;border-bottom:3px solid transparent}
+.atabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--coral)}
+.pane{overflow-y:auto;padding:16px}
+.pane[hidden]{display:none}
+.prog{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.prog b{font:700 28px/1 'Inter Tight',sans-serif;color:var(--ok)}
+.meter{flex:1;height:10px;border-radius:5px;background:var(--line);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--ok);width:0;transition:width .4s}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.ex{border:1px solid var(--line);border-radius:8px;padding:12px 12px 10px 44px;position:relative}
+.ex::before{content:attr(data-n);position:absolute;left:10px;top:11px;width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font:600 12px Inter,sans-serif;color:var(--mute)}
+.ex.done{border-color:var(--ok)}
+.ex.done::before{content:'✓';background:var(--ok);border-color:var(--ok);color:var(--panel);font-size:14px}
+.ex.flash{animation:flash 1.2s}
+@keyframes flash{0%{background:color-mix(in srgb,var(--ok) 30%,transparent)}100%{background:transparent}}
+.ex h3{margin:0 0 2px;font-size:16px}
+.ex p{margin:0;font-size:15px;color:var(--mute)}
+details{margin-top:6px;font-size:14px}
+summary{cursor:pointer;color:var(--coral);font-weight:600;min-height:32px;display:flex;align-items:center}
+.try{display:flex;flex-direction:column;gap:6px;margin-top:4px}
+.cmdbtn{display:flex;gap:8px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;padding:8px 10px;min-height:40px;font:13px var(--mono);overflow-wrap:anywhere}
+.cmdbtn:hover{border-color:var(--coral)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;color:var(--mute);font-weight:600;padding:6px 4px;border-bottom:1px solid var(--line)}
+td{padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+td .cmdbtn{padding:4px 6px;min-height:32px;width:100%}
+.note{font-size:13px;color:var(--mute);margin:14px 0 0}
+@media(prefers-reduced-motion:reduce){.meter i{transition:none}.ex.flash{animation:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div>
+      <h1>Simulador de terminal</h1>
+      <p>Practica CMD y PowerShell sin miedo: todo ocurre en un disco C: de mentira que se guarda en este navegador.</p>
+    </div>
+    <button id="reset" type="button">Reiniciar disco</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="win" aria-label="Terminal">
+    <div class="bar" role="tablist" aria-label="Consolas">
+      <button role="tab" id="tab-cmd" aria-controls="scr-cmd" aria-selected="true" data-s="cmd"><span class="ic">C:\</span><span class="lbl">Símbolo del sistema</span></button>
+      <button role="tab" id="tab-ps" aria-controls="scr-ps" aria-selected="false" tabindex="-1" data-s="ps"><span class="ic ps">PS</span><span class="lbl">PowerShell</span></button>
+    </div>
+    <div class="screen cmd" id="scr-cmd" role="tabpanel" aria-labelledby="tab-cmd">
+      <div class="out" role="log" aria-live="polite"></div>
+      <div class="line"><span class="pr"></span><input aria-label="Comando de CMD" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
+    </div>
+    <div class="screen ps" id="scr-ps" role="tabpanel" aria-labelledby="tab-ps" hidden>
+      <div class="out" role="log" aria-live="polite"></div>
+      <div class="line"><span class="pr"></span><input aria-label="Comando de PowerShell" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
+    </div>
+    <p class="keys"><kbd>↑</kbd> <kbd>↓</kbd> historial · <kbd>Tab</kbd> completa · <kbd>Ctrl</kbd>+<kbd>L</kbd> limpia · <kbd>Ctrl</kbd>+<kbd>C</kbd> cancela</p>
+  </section>
+
+  <aside>
+    <div class="atabs" role="tablist" aria-label="Panel">
+      <button role="tab" id="at-ex" aria-controls="p-ex" aria-selected="true">Ejercicios</button>
+      <button role="tab" id="at-ch" aria-controls="p-ch" aria-selected="false" tabindex="-1">Chuleta</button>
+    </div>
+    <div class="pane" id="p-ex" role="tabpanel" aria-labelledby="at-ex">
+      <div class="prog"><b id="count">0/10</b><div class="meter" role="progressbar" aria-label="Ejercicios completados" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0"><i></i></div></div>
+      <ol id="exlist"></ol>
+      <p class="note">Puedes resolverlos en CMD o en PowerShell. Se marcan solos cuando el disco queda como piden. Los ejercicios van en orden: cada uno usa lo que creaste antes.</p>
+    </div>
+    <div class="pane" id="p-ch" role="tabpanel" aria-labelledby="at-ch" hidden>
+      <table>
+        <thead><tr><th>Para</th><th>CMD</th><th>PowerShell</th></tr></thead>
+        <tbody id="cheat"></tbody>
+      </table>
+      <p class="note">Pulsa un comando para escribirlo en la consola. En PowerShell también funcionan muchos nombres de CMD (dir, cd, del) porque son alias.</p>
+    </div>
+  </aside>
+</main>
+
+<script src="engine.js"></script>
+<script>
+{
+const E = TermEngine, KEY = 'simterm-v1';
+let st;
+try { st = E.createState(JSON.parse(localStorage.getItem(KEY))); } catch (e) { st = E.createState(); }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ fs: st.fs, env: st.env, done: st.done })); } catch (e) {} };
+
+const TITLES = { cmd: 'Símbolo del sistema', ps: 'PowerShell' };
+const S = {};
+for (const t of ['cmd', 'ps']) {
+  const scr = document.getElementById('scr-' + t);
+  S[t] = { t, scr, out: scr.querySelector('.out'), pr: scr.querySelector('.pr'), inp: scr.querySelector('input'),
+    tab: document.getElementById('tab-' + t), se: E.newSession(t), hi: null, draft: '', comp: null };
+}
+let cur = S.cmd;
+
+function print(s, lines) {
+  const f = document.createDocumentFragment();
+  for (const l of lines) {
+    const d = document.createElement('div');
+    d.textContent = l.t;
+    if (l.c) d.className = l.c;
+    if (l.fg) d.style.color = l.fg;
+    f.appendChild(d);
+  }
+  s.out.appendChild(f);
+  while (s.out.childElementCount > 3000) s.out.firstChild.remove();
+}
+const refresh = s => { s.pr.textContent = E.prompt(s.se); s.scr.scrollTop = s.scr.scrollHeight; };
+function boot(s) {
+  s.out.textContent = ''; s.se = E.newSession(s.t);
+  s.scr.style.removeProperty('--tbg'); s.scr.style.removeProperty('--tfg');
+  s.tab.querySelector('.lbl').textContent = TITLES[s.t];
+  print(s, E.BANNER[s.t].split('\n').map(t => ({ t })));
+  refresh(s);
+}
+
+function run(s, line) {
+  print(s, [{ t: E.prompt(s.se) + line }]);
+  const r = E.exec(st, s.se, line);
+  if (r.clear) s.out.textContent = '';
+  print(s, r.out);
+  if (r.color !== undefined) {
+    if (r.color) { s.scr.style.setProperty('--tbg', r.color.bg); s.scr.style.setProperty('--tfg', r.color.fg); }
+    else { s.scr.style.removeProperty('--tbg'); s.scr.style.removeProperty('--tfg'); }
+  }
+  if (r.title !== undefined) s.tab.querySelector('.lbl').textContent = r.title || TITLES[s.t];
+  if (r.reset) print(s, [{ t: '' }, { t: '[La sesión terminó. Se abrió una nueva.]' }, { t: '' }]);
+  const fresh = E.checkExercises(st);
+  save();
+  renderEx(fresh);
+  refresh(s);
+}
+
+function pick(s) {
+  cur = s;
+  for (const x of Object.values(S)) {
+    const on = x === s;
+    x.tab.setAttribute('aria-selected', on); x.tab.tabIndex = on ? 0 : -1; x.scr.hidden = !on;
+  }
+  refresh(s);
+}
+
+for (const s of Object.values(S)) {
+  s.tab.addEventListener('click', () => { pick(s); s.inp.focus(); });
+  s.scr.addEventListener('click', () => { if (getSelection().isCollapsed) s.inp.focus({ preventScroll: true }); });
+  s.inp.addEventListener('input', () => { s.comp = null; });
+  s.inp.addEventListener('keydown', e => {
+    const h = s.se.hist, inp = s.inp;
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      const v = inp.value; inp.value = ''; s.hi = null; s.comp = null;
+      run(s, v);
+    } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+      if (!h.length) return;
+      e.preventDefault();
+      if (s.hi === null) { s.draft = inp.value; s.hi = h.length; }
+      s.hi = Math.max(0, Math.min(h.length, s.hi + (e.key === 'ArrowUp' ? -1 : 1)));
+      inp.value = s.hi === h.length ? s.draft : h[s.hi];
+      inp.setSelectionRange(inp.value.length, inp.value.length);
+    } else if (e.key === 'Tab') {
+      e.preventDefault();
+      if (!s.comp) { s.comp = { list: E.complete(st, s.se, inp.value), i: -1 }; }
+      const c = s.comp;
+      if (!c.list.length) return;
+      c.i = (c.i + (e.shiftKey ? -1 : 1) + c.list.length) % c.list.length;
+      inp.value = c.list[c.i];
+    } else if (e.ctrlKey && (e.key === 'l' || e.key === 'L')) {
+      e.preventDefault(); s.out.textContent = ''; refresh(s);
+    } else if (e.ctrlKey && (e.key === 'c' || e.key === 'C') && inp.selectionStart === inp.selectionEnd) {
+      e.preventDefault(); print(s, [{ t: E.prompt(s.se) + inp.value + '^C' }]); inp.value = ''; s.comp = null;
+      E.top(s.se).pending = null; refresh(s);
+    } else if (e.key === 'Escape') { inp.value = ''; s.comp = null; }
+  });
+}
+document.querySelector('.bar').addEventListener('keydown', e => {
+  if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+  const n = cur === S.cmd ? S.ps : S.cmd; pick(n); n.tab.focus();
+});
+
+// Inserta un comando en la consola indicada
+function put(t, text) { const s = S[t]; pick(s); s.inp.value = text; s.comp = null; s.inp.focus(); }
+const btn = (t, text) => `<button type="button" class="cmdbtn" data-t="${t}" data-c="${esc(text)}"><span class="ic${t === 'ps' ? ' ps' : ''}">${t === 'ps' ? 'PS' : 'C:\\'}</span><span>${esc(text)}</span></button>`;
+const esc = s => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+document.addEventListener('click', e => { const b = e.target.closest('.cmdbtn'); if (b) put(b.dataset.t, b.dataset.c); });
+
+// Ejercicios
+const list = document.getElementById('exlist');
+list.innerHTML = E.EXERCISES.map((x, i) => `<li class="ex" id="ex-${x.id}" data-n="${i + 1}"><h3>${esc(x.title)}</h3><p>${esc(x.text)}</p>
+  <details><summary>Ver solución</summary><div class="try">${btn('cmd', x.cmd)}${btn('ps', x.ps)}</div></details></li>`).join('');
+function renderEx(fresh = []) {
+  let n = 0;
+  for (const x of E.EXERCISES) {
+    const li = document.getElementById('ex-' + x.id), d = !!st.done[x.id];
+    li.classList.toggle('done', d); n += d;
+    li.querySelector('h3').setAttribute('aria-label', x.title + (d ? ' (hecho)' : ''));
+    if (fresh.includes(x.id)) { li.classList.remove('flash'); void li.offsetWidth; li.classList.add('flash'); }
+  }
+  document.getElementById('count').textContent = `${n}/${E.EXERCISES.length}`;
+  const m = document.querySelector('.meter'); m.setAttribute('aria-valuenow', n);
+  m.firstElementChild.style.width = (100 * n / E.EXERCISES.length) + '%';
+}
+
+// Chuleta
+const CHEAT = [
+  ['Ver dónde estás', 'cd', 'Get-Location'],
+  ['Listar archivos', 'dir', 'Get-ChildItem'],
+  ['Entrar en una carpeta', 'cd Documentos', 'Set-Location Documentos'],
+  ['Subir un nivel', 'cd ..', 'Set-Location ..'],
+  ['Crear carpeta', 'md Nueva', 'New-Item -ItemType Directory Nueva'],
+  ['Crear archivo con texto', 'echo hola> a.txt', 'Set-Content a.txt "hola"'],
+  ['Añadir texto', 'echo más>> a.txt', 'Add-Content a.txt "más"'],
+  ['Ver un archivo', 'type a.txt', 'Get-Content a.txt'],
+  ['Copiar', 'copy a.txt b.txt', 'Copy-Item a.txt b.txt'],
+  ['Mover', 'move b.txt Documentos', 'Move-Item b.txt Documentos'],
+  ['Renombrar', 'ren a.txt c.txt', 'Rename-Item a.txt c.txt'],
+  ['Borrar archivo', 'del c.txt', 'Remove-Item c.txt'],
+  ['Borrar carpeta llena', 'rd /s /q Nueva', 'Remove-Item Nueva -Recurse'],
+  ['Buscar texto', 'find "viernes" Documentos\\tareas.txt', 'Select-String viernes Documentos\\tareas.txt'],
+  ['Filtrar', 'dir /b | find ".txt"', 'Get-ChildItem | Where-Object { $_.Name -like "*.txt" }'],
+  ['Árbol de carpetas', 'tree /f', 'Get-ChildItem -Recurse'],
+  ['Variables', 'set X=5', '$x = 5'],
+  ['Usar variable', 'echo %X%', 'Write-Output $x'],
+  ['Procesos', 'tasklist', 'Get-Process'],
+  ['Red', 'ipconfig', 'Test-Connection localhost'],
+  ['Limpiar pantalla', 'cls', 'Clear-Host'],
+  ['Ayuda', 'help copy', 'Get-Help Copy-Item'],
+];
+document.getElementById('cheat').innerHTML = CHEAT.map(([w, c, p]) => `<tr><td>${esc(w)}</td><td>${btn('cmd', c)}</td><td>${btn('ps', p)}</td></tr>`).join('');
+
+// Pestañas del panel
+const atabs = [...document.querySelectorAll('.atabs button')];
+const showPane = b => atabs.forEach(x => { const on = x === b; x.setAttribute('aria-selected', on); x.tabIndex = on ? 0 : -1; document.getElementById(x.getAttribute('aria-controls')).hidden = !on; });
+atabs.forEach(b => b.addEventListener('click', () => showPane(b)));
+document.querySelector('.atabs').addEventListener('keydown', e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { const b = atabs[(atabs.indexOf(document.activeElement) + 1) % 2]; showPane(b); b.focus(); } });
+
+// Reiniciar con doble pulsación
+const rb = document.getElementById('reset');
+let armed = null;
+rb.addEventListener('click', () => {
+  if (!armed) { rb.classList.add('arm'); rb.textContent = 'Pulsa otra vez: se borra todo'; armed = setTimeout(() => { armed = null; rb.classList.remove('arm'); rb.textContent = 'Reiniciar disco'; }, 4000); return; }
+  clearTimeout(armed); armed = null; rb.classList.remove('arm'); rb.textContent = 'Reiniciar disco';
+  st = E.createState(); save(); Object.values(S).forEach(boot); renderEx(); cur.inp.focus();
+});
+
+Object.values(S).forEach(boot);
+renderEx();
+pick(S.cmd);
+S.cmd.inp.focus({ preventScroll: true });
+}
+</script>
+</body>
+</html>
