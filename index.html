@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Simulador de terminal</title>
-<meta name="claude:search" content="Simulador web de la terminal de Windows con dos pestañas, Símbolo del sistema (CMD) y PowerShell, sobre un disco C: virtual. Escribes comandos reales como dir, cd, copy, Get-ChildItem o Where-Object y ves respuestas y errores como en la consola. Incluye doce ejercicios guiados, con bucles for y foreach, que se marcan solos y una chuleta de equivalencias CMD–PowerShell.">
+<meta name="claude:search" content="Simulador web de la terminal de Windows con dos pestañas, Símbolo del sistema (CMD) y PowerShell, sobre un disco C: virtual. Escribes comandos reales como dir, cd, copy, Get-ChildItem o Where-Object y ves respuestas y errores como en la consola. Incluye trece ejercicios guiados, con bucles for, foreach y while y condiciones if, que se marcan solos y una chuleta de equivalencias CMD–PowerShell.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
@@ -86,6 +86,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}
 th{text-align:left;color:var(--mute);font-weight:600;padding:6px 4px;border-bottom:1px solid var(--line)}
 td{padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:top}
 td .cmdbtn{padding:4px 6px;min-height:32px;width:100%}
+.none{font-size:13px;color:var(--mute)}
 .note{font-size:13px;color:var(--mute);margin:14px 0 0}
 @media(prefers-reduced-motion:reduce){.meter i{transition:none}.ex.flash{animation:none}}
 </style>
@@ -124,7 +125,7 @@ td .cmdbtn{padding:4px 6px;min-height:32px;width:100%}
       <button role="tab" id="at-ch" aria-controls="p-ch" aria-selected="false" tabindex="-1">Chuleta</button>
     </div>
     <div class="pane" id="p-ex" role="tabpanel" aria-labelledby="at-ex">
-      <div class="prog"><b id="count">0/12</b><div class="meter" role="progressbar" aria-label="Ejercicios completados" aria-valuemin="0" aria-valuemax="12" aria-valuenow="0"><i></i></div></div>
+      <div class="prog"><b id="count">0/13</b><div class="meter" role="progressbar" aria-label="Ejercicios completados" aria-valuemin="0" aria-valuemax="13" aria-valuenow="0"><i></i></div></div>
       <ol id="exlist"></ol>
       <p class="note">Puedes resolverlos en CMD o en PowerShell. Se marcan solos cuando el disco queda como piden. Los ejercicios van en orden: cada uno usa lo que creaste antes.</p>
     </div>
@@ -284,6 +285,11 @@ const CHEAT = [
   ['Contar', 'for /l %n in (1,1,5) do @echo %n', 'for ($i = 1; $i -le 5; $i++) { $i }'],
   ['Cada archivo', 'for %f in (*.txt) do @echo %f', 'Get-ChildItem *.txt | ForEach-Object { $_.Name }'],
   ['Cada carpeta', 'for /d %d in (*) do @echo %d', 'Get-ChildItem -Directory | ForEach-Object { $_.Name }'],
+  ['Repetir mientras se cumpla', '', '$n = 3; while ($n -gt 0) { $n; $n-- }'],
+  ['Repetir hasta que se cumpla', '', '$n = 1; do { $n; $n++ } until ($n -gt 3)'],
+  ['Salir de un bucle', '', 'foreach ($i in 1..10) { if ($i -eq 4) { break }; $i }'],
+  ['Decidir', 'if exist Documentos (echo sí) else (echo no)', 'if (Test-Path Documentos) { "sí" } else { "no" }'],
+  ['Comparar números', 'if 5 GTR 3 echo mayor', 'if (5 -gt 3) { "mayor" }'],
   ['Variables', 'set X=5', '$x = 5'],
   ['Usar variable', 'echo %X%', 'Write-Output $x'],
   ['Procesos', 'tasklist', 'Get-Process'],
@@ -291,7 +297,7 @@ const CHEAT = [
   ['Limpiar pantalla', 'cls', 'Clear-Host'],
   ['Ayuda', 'help copy', 'Get-Help Copy-Item'],
 ];
-document.getElementById('cheat').innerHTML = CHEAT.map(([w, c, p]) => `<tr><td>${esc(w)}</td><td>${btn('cmd', c)}</td><td>${btn('ps', p)}</td></tr>`).join('');
+document.getElementById('cheat').innerHTML = CHEAT.map(([w, c, p]) => `<tr><td>${esc(w)}</td><td>${c ? btn('cmd', c) : '<span class="none">No existe en CMD</span>'}</td><td>${btn('ps', p)}</td></tr>`).join('');
 
 // Pestañas del panel
 const atabs = [...document.querySelectorAll('.atabs button')];

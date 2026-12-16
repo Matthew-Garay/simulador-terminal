@@ -172,6 +172,7 @@ const CMD_HELP = {
   date: ['Muestra la fecha.', 'DATE [/T]'],
   del: ['Elimina uno o más archivos.', 'DEL [/Q] archivos\n  /Q  No pide confirmación al borrar con comodines'],
   dir: ['Muestra los archivos y subdirectorios de un directorio.', 'DIR [ruta][nombre] [/B]\n  /B  Formato simple: solo nombres\nAdmite comodines: DIR *.txt'],
+  if: ['Ejecuta un comando solo si se cumple una condición.', 'IF [NOT] EXIST ruta comando             si existe (o no) un archivo o carpeta\nIF [/I] texto1==texto2 comando         si dos textos son iguales (/I: sin distinguir mayúsculas)\nIF n1 GTR n2 comando                   compara números: EQU NEQ LSS LEQ GTR GEQ\nIF condición (comando) ELSE (comando)  con alternativa (los paréntesis son obligatorios)\nEjemplo: IF EXIST notas.txt (TYPE notas.txt) ELSE (ECHO No hay notas)'],
   for: ['Repite un comando para cada elemento de un conjunto.', 'FOR %i IN (a b c) DO comando          para cada palabra\nFOR %f IN (*.txt) DO comando         para cada archivo\nFOR /D %d IN (*) DO comando          para cada carpeta\nFOR /L %n IN (inicio,paso,fin) DO comando   para contar\nVarios comandos: DO (comando1 & comando2)\nAnteponer @ al comando evita que se muestre cada vuelta.\nEjemplo: FOR /L %n IN (1,1,3) DO MD Tema%n'],
   doskey: ['Muestra el historial de comandos.', 'DOSKEY /HISTORY'],
   echo: ['Muestra un mensaje. Con > lo guarda en un archivo; con >> lo añade al final.', 'ECHO [mensaje]\nECHO texto > archivo.txt\nECHO texto >> archivo.txt\nECHO.   muestra una línea en blanco'],
@@ -553,8 +554,45 @@ function runFor(ctx, line) {
     if (ctx.exit || ctx.push || ctx.fr.pending) break;
   }
 }
+// IF [/I] [NOT] EXIST ruta | a==b | a EQU/NEQ/LSS/LEQ/GTR/GEQ b  comando  [ELSE comando]
+function runCmdIf(ctx, line) {
+  let r = line.replace(/^\s*@?if\s+/i, ''), ci = false, neg = false, m, cond;
+  for (;;) {
+    if ((m = /^\/i\s+/i.exec(r))) ci = true;
+    else if ((m = /^not\s+/i.exec(r))) neg = true;
+    else break;
+    r = r.slice(m[0].length);
+  }
+  const W = '("[^"]*"|[^\\s=]+)';
+  if ((m = /^exist\s+("[^"]*"|\S+)\s+/i.exec(r))) cond = (glob(ctx.fs, ctx.fr.cwd, m[1].replace(/"/g, '')) || []).length > 0;
+  else if ((m = new RegExp('^' + W + '\\s*==\\s*' + W + '\\s+').exec(r))) cond = ci ? lc(m[1]) === lc(m[2]) : m[1] === m[2];
+  else if ((m = new RegExp('^' + W + '\\s+(equ|neq|lss|leq|gtr|geq)\\s+' + W + '\\s+', 'i').exec(r))) {
+    const isInt = x => /^-?\d+$/.test(x), num = isInt(m[1]) && isInt(m[3]);
+    const a = num ? +m[1] : ci ? lc(m[1]) : m[1], b = num ? +m[3] : ci ? lc(m[3]) : m[3];
+    cond = { equ: a === b, neq: a !== b, lss: a < b, leq: a <= b, gtr: a > b, geq: a >= b }[lc(m[2])];
+  } else return ctx.e(SYNTAX);
+  if (neg) cond = !cond;
+  r = r.slice(m[0].length).trim();
+  let then = r, other = null;
+  if (r.startsWith('(')) {
+    const p = takePair(r, 0);
+    if (!p) return ctx.e(SYNTAX);
+    then = p.inner;
+    const after = r.slice(p.end + 1).trim();
+    if (after) {
+      const e = /^else\s*/i.exec(after);
+      if (!e) return ctx.e(SYNTAX);
+      other = after.slice(e[0].length).trim();
+      if (other.startsWith('(')) { const q = takePair(other, 0); if (!q) return ctx.e(SYNTAX); other = q.inner; }
+    }
+  }
+  if (!then.trim()) return ctx.e(SYNTAX);
+  const c = cond ? then : other;
+  if (c && c.trim()) runCmdChain(ctx, c.trim());
+}
 function runCmdChain(ctx, line) {
   if (/^\s*@?for\s/i.test(line)) return runFor(ctx, line);
+  if (/^\s*@?if\s/i.test(line)) return runCmdIf(ctx, line);
   let ok = true, prev = null;
   for (const { s, sep } of splitTop(line, ['&&', '||', '&'], false)) {
     if ((prev === '&&' && !ok) || (prev === '||' && ok)) { prev = sep; continue; }
@@ -720,7 +758,7 @@ function evalOne(ctx, s, cur) {
   if (/^-not\s+|^!/i.test(s)) return !evalOne(ctx, s.replace(/^-not\s+|^!/i, ''), cur);
   const m = /^(.+?)\s+-(eq|ne|gt|ge|lt|le|like|notlike|match|notmatch|contains)\s+(.+)$/i.exec(s);
   if (m) return cmp(evalExpr(ctx, m[1], cur), m[2], evalExpr(ctx, m[3], cur));
-  return truthy(evalExpr(ctx, s, cur));
+  return truthy(isExpr(s) ? evalExpr(ctx, s, cur) : evalPs(ctx, s, cur));
 }
 const isExpr = s => /^(\$|'|"|\(|\d|-\d)/.test(s.trim());
 function evalPs(ctx, s, cur) {
@@ -1006,7 +1044,7 @@ def('Get-Help', ['help', 'man'], { p: ['Name'], s: ['Examples', 'Full', 'Detaile
   if (!a.Name) {
     return ['', 'TEMA', '    Ayuda del simulador de PowerShell', '', 'DESCRIPCIÓN', '    Escribe Get-Help <cmdlet> para ver cómo se usa uno. Cmdlets disponibles:', '',
       ...Object.keys(P).map(n => '    ' + n.padEnd(16) + P[n].help[0]), '', '    Get-Alias muestra los nombres cortos (cd, ls, cat...).', '    La tubería | pasa objetos de un cmdlet al siguiente.', '',
-      'BUCLES', '    foreach ($i in 1..3) { "Vuelta $i" }', '    for ($i = 0; $i -lt 3; $i++) { $i }', '    Get-ChildItem | ForEach-Object { $_.Name }', ''];
+      'BUCLES Y CONDICIONES', '    foreach ($i in 1..3) { "Vuelta $i" }', '    for ($i = 0; $i -lt 3; $i++) { $i }', '    $n = 3; while ($n -gt 0) { $n; $n-- }', '    $n = 1; do { $n; $n++ } until ($n -gt 3)', '    if ($n -gt 2) { "grande" } elseif ($n -eq 2) { "dos" } else { "pequeño" }', '    break sale del bucle; continue pasa a la siguiente vuelta.', '    Get-ChildItem | ForEach-Object { $_.Name }', ''];
   }
   const name = PS_ALIAS[lc(a.Name)] || Object.keys(P).find(n => lc(n) === lc(a.Name));
   if (!name) throw new PsErr('Get-Help', `Get-Help no encuentra ayuda para el tema "${a.Name}".`);
@@ -1047,7 +1085,7 @@ def('Where-Object', ['where', '?'], { raw: true }, (ctx, raw, input) => {
 def('ForEach-Object', ['foreach', '%'], { raw: true }, (ctx, raw, input) => {
   if (!raw.length || raw[0].q !== '{') throw new PsErr('ForEach-Object', 'Falta el bloque. Ejemplo: ForEach-Object { $_.Name }');
   const body = raw[0].v.slice(1, -1), prev = ctx.cur, out = [];
-  try { for (const o of input || []) { tick(ctx); ctx.cur = o; out.push(...runBlock(ctx, body)); if (stopped(ctx)) break; } }
+  try { for (const o of input || []) { ctx.cur = o; if (iter(ctx, body, out)) break; } }
   finally { ctx.cur = prev; }
   return out;
 }, ['Ejecuta un bloque para cada objeto que llega por la tubería; $_ es el objeto actual.', 'comando | ForEach-Object { instrucciones con $_ }', 'Get-ChildItem | ForEach-Object { $_.Name.ToUpper() }']);
@@ -1097,62 +1135,112 @@ function runPsLine(ctx, line) {
     if (ctx.exit || ctx.push || ctx.fr.pending) break;
   }
 }
-function runPsStatement(ctx, t) { fmtLines(runStatement(ctx, t)).forEach(l => ctx.o(l)); }
+class LoopCtl { constructor(k) { this.k = k; } }
+function runPsStatement(ctx, t) {
+  const out = [];
+  try { runStatement(ctx, t, out); }
+  catch (e) { if (!(e instanceof LoopCtl)) throw e; } // break/continue fuera de un bucle: se ignora
+  finally { fmtLines(out).forEach(l => ctx.o(l)); }
+}
 const stopped = ctx => ctx.exit || ctx.push || ctx.fr.pending;
 const tick = ctx => { if ((ctx.steps = (ctx.steps || 0) + 1) > MAX_LOOP) throw new PsErr('', TOO_MANY); };
-function runBlock(ctx, body) {
-  const out = [];
-  for (const { s } of splitTop(body, [';'], true)) { const t = s.trim(); if (t) out.push(...runStatement(ctx, t)); if (stopped(ctx)) break; }
+function runBlock(ctx, body, out = []) {
+  for (const { s } of splitTop(body, [';'], true)) { const t = s.trim(); if (t) runStatement(ctx, t, out); if (stopped(ctx)) break; }
   return out;
 }
-// Contenido de los paréntesis que abren en s[i], respetando comillas y anidación.
-function takeParen(s, i) {
+// Una vuelta de bucle. Devuelve true si hay que salir (break o fin de sesión).
+function iter(ctx, body, out) {
+  tick(ctx);
+  try { runBlock(ctx, body, out); } catch (e) { if (e instanceof LoopCtl) return e.k === 'break'; throw e; }
+  return !!stopped(ctx);
+}
+// Contenido entre el símbolo de apertura en s[i] y su cierre, respetando comillas y anidación.
+function takePair(s, i, o = '(', c = ')') {
+  if (s[i] !== o) return null;
   let d = 0, q = null;
   for (let j = i; j < s.length; j++) {
     const ch = s[j];
     if (q) { if (ch === q) q = null; continue; }
     if (ch === '"' || ch === "'") q = ch;
-    else if (ch === '(') d++;
-    else if (ch === ')' && --d === 0) return { inner: s.slice(i + 1, j), end: j };
+    else if (ch === o) d++;
+    else if (ch === c && --d === 0) return { inner: s.slice(i + 1, j), end: j };
   }
   return null;
 }
+// palabra (cabecera) { cuerpo }
 function loopParts(t, kw) {
   const m = new RegExp('^' + kw + '\\s*\\(', 'i').exec(t);
   if (!m) return null;
-  const p = takeParen(t, m[0].length - 1), body = p && t.slice(p.end + 1).trim();
-  return p && /^\{[\s\S]*\}$/.test(body) ? { head: p.inner, body: body.slice(1, -1) } : { bad: true };
+  const p = takePair(t, m[0].length - 1), rest = p ? t.slice(p.end + 1).trim() : '';
+  const b = takePair(rest, 0, '{', '}');
+  return b && !rest.slice(b.end + 1).trim() ? { head: p.inner, body: b.inner } : { bad: true };
 }
-function runStatement(ctx, t) {
-  let lp = loopParts(t, 'foreach'), m;
-  if (lp) {
+const SYN = {
+  foreach: 'Sintaxis de foreach: foreach ($elemento in $coleccion) { ... }',
+  for: 'Sintaxis de for: for ($i = 0; $i -lt 5; $i++) { ... }',
+  while: 'Sintaxis de while: while ($n -gt 0) { ... }',
+  do: 'Sintaxis de do: do { ... } while (condición)   o   do { ... } until (condición)',
+  if: 'Sintaxis de if: if (condición) { ... } elseif (condición) { ... } else { ... }',
+};
+function runIf(ctx, t, out) {
+  let rest = t;
+  for (;;) {
+    const m = /^(?:if|elseif)\s*\(/i.exec(rest);
+    if (!m) throw new PsErr('', SYN.if);
+    const p = takePair(rest, m[0].length - 1), after = p ? rest.slice(p.end + 1).trim() : '';
+    const b = takePair(after, 0, '{', '}');
+    if (!b) throw new PsErr('', SYN.if);
+    if (truthy(evalCond(ctx, p.inner))) return runBlock(ctx, b.inner, out);
+    rest = after.slice(b.end + 1).trim();
+    if (!rest) return out;
+    if (/^elseif\b/i.test(rest)) continue;
+    const e = /^else\s*/i.exec(rest), eb = e && takePair(rest, e[0].length, '{', '}');
+    if (!eb || rest.slice(eb.end + 1).trim()) throw new PsErr('', SYN.if);
+    return runBlock(ctx, eb.inner, out);
+  }
+}
+function runStatement(ctx, t, out = []) {
+  let lp, m;
+  if (/^(break|continue)$/i.test(t)) throw new LoopCtl(lc(t));
+  if (/^if\s*\(/i.test(t)) return runIf(ctx, t, out);
+  if ((lp = loopParts(t, 'foreach'))) {
     const h = !lp.bad && /^\s*\$(\w+)\s+in\s+([\s\S]+)$/i.exec(lp.head);
-    if (!h) throw new PsErr('', 'Sintaxis de foreach: foreach ($elemento in $coleccion) { ... }');
+    if (!h) throw new PsErr('', SYN.foreach);
     let coll = evalPs(ctx, h[2]);
     coll = Array.isArray(coll) ? coll : coll == null ? [] : [coll];
-    const out = [];
-    for (const v of coll) { tick(ctx); ctx.fr.vars[lc(h[1])] = v; out.push(...runBlock(ctx, lp.body)); if (stopped(ctx)) break; }
+    for (const v of coll) { ctx.fr.vars[lc(h[1])] = v; if (iter(ctx, lp.body, out)) break; }
     return out;
   }
   if ((lp = loopParts(t, 'for'))) {
     const parts = lp.bad ? [] : splitTop(lp.head, [';'], true).map(x => x.s.trim());
-    if (parts.length !== 3) throw new PsErr('', 'Sintaxis de for: for ($i = 0; $i -lt 5; $i++) { ... }');
+    if (parts.length !== 3) throw new PsErr('', SYN.for);
     if (parts[0]) runStatement(ctx, parts[0]);
-    const out = [];
     while (!parts[1] || truthy(evalCond(ctx, parts[1]))) {
-      tick(ctx);
-      out.push(...runBlock(ctx, lp.body));
-      if (stopped(ctx)) break;
+      if (iter(ctx, lp.body, out)) break;
       if (parts[2]) runStatement(ctx, parts[2]);
     }
     return out;
   }
-  if ((m = /^\$(\w+)\s*(\+\+|--)$/.exec(t))) { ctx.fr.vars[lc(m[1])] = (Number(getVar(ctx, m[1])) || 0) + (m[2] === '++' ? 1 : -1); return []; }
+  if ((lp = loopParts(t, 'while'))) {
+    if (lp.bad || !lp.head.trim()) throw new PsErr('', SYN.while);
+    while (truthy(evalCond(ctx, lp.head))) if (iter(ctx, lp.body, out)) break;
+    return out;
+  }
+  if ((m = /^do\s*(?=\{)/i.exec(t))) {
+    const b = takePair(t, m[0].length, '{', '}'), rest = b ? t.slice(b.end + 1).trim() : '';
+    const k = /^(while|until)\s*(?=\()/i.exec(rest), p = k && takePair(rest, k[0].length);
+    if (!p || rest.slice(p.end + 1).trim()) throw new PsErr('', SYN.do);
+    const want = lc(k[1]) === 'while';
+    do { if (iter(ctx, b.inner, out)) break; } while (truthy(evalCond(ctx, p.inner)) === want);
+    return out;
+  }
+  if ((m = /^(foreach|for|while|do|if)\b/i.exec(t)) && !/^foreach\s*-|^foreach\s*\{/i.test(t)) throw new PsErr('', SYN[lc(m[1])]);
+  if ((m = /^\$(\w+)\s*(\+\+|--)$/.exec(t))) { ctx.fr.vars[lc(m[1])] = (Number(getVar(ctx, m[1])) || 0) + (m[2] === '++' ? 1 : -1); return out; }
   const asg = /^\$((?:env:)?\w+)\s*([+\-*/]?=)(?!=)\s*([\s\S]+)$/i.exec(t);
   if (asg) {
     let v = evalPs(ctx, asg[3]);
     const name = asg[1], op = asg[2][0];
-    if (/^env:/i.test(name)) { setEnv(ctx.st.env, name.slice(4), fmtCell(v)); return []; }
+    if (/^env:/i.test(name)) { setEnv(ctx.st.env, name.slice(4), fmtCell(v)); return out; }
     if (op === '+') { const old = getVar(ctx, name); v = typeof old === 'number' && typeof v === 'number' ? old + v : Array.isArray(old) ? old.concat(v) : old == null ? v : fmtCell(old) + fmtCell(v); }
     else if (op !== '=') {
       const a = Number(getVar(ctx, name)) || 0, b = Number(v);
@@ -1160,11 +1248,12 @@ function runStatement(ctx, t) {
       v = op === '-' ? a - b : op === '*' ? a * b : a / b;
     }
     ctx.fr.vars[lc(name)] = v;
-    return [];
+    return out;
   }
   const r = redirect(t, true);
-  const out = runPipeline(ctx, r.cmd);
-  if (r.file) { writeOut(ctx, r.file, fmtLines(out).filter((l, i, L) => !(l === '' && (i === 0 || i === L.length - 1))), r.append); return []; }
+  const res = runPipeline(ctx, r.cmd);
+  if (r.file) writeOut(ctx, r.file, fmtLines(res).filter((l, i, L) => !(l === '' && (i === 0 || i === L.length - 1))), r.append);
+  else out.push(...res);
   return out;
 }
 function runPipeline(ctx, s) {
@@ -1258,7 +1347,7 @@ function complete(st, se, line) {
   const isCmd = !pre.trim() || /[|;&]\s*$/.test(pre);
   let cands;
   if (isCmd && !/[\\/]/.test(word)) {
-    const names = ps ? [...Object.keys(P), ...Object.keys(PS_ALIAS).filter(k => /^[a-z]/.test(k)), ...PS_EXT, 'exit', 'cmd', 'for'] : [...Object.keys(C), ...Object.keys(CMD_ALIAS), 'for'];
+    const names = ps ? [...Object.keys(P), ...Object.keys(PS_ALIAS).filter(k => /^[a-z]/.test(k)), ...PS_EXT, 'exit', 'cmd', 'for', 'while', 'do', 'if', 'break', 'continue'] : [...Object.keys(C), ...Object.keys(CMD_ALIAS), 'for', 'if'];
     cands = [...new Set(names)].filter(n => lc(n).startsWith(lc(word))).sort((x, y) => x.length - y.length || x.localeCompare(y));
   } else {
     if (ps && word.startsWith('-')) return [];
@@ -1290,6 +1379,7 @@ const EXERCISES = [
   { id: 'borrar', title: 'Borra una carpeta llena', text: 'Borra la carpeta Practicas con todo lo que tenga dentro.', cmd: 'rd /s /q Practicas', ps: 'Remove-Item Practicas -Recurse', check: (fs, done) => !!done.carpeta && !at(fs, 'Practicas') },
   { id: 'bucle', title: 'Repite con un bucle', text: 'Con un solo comando que use un bucle, crea las carpetas Tema1, Tema2 y Tema3 dentro de Proyectos.', cmd: 'for /l %i in (1,1,3) do md Proyectos\\Tema%i', ps: 'foreach ($i in 1..3) { New-Item -ItemType Directory "Proyectos\\Tema$i" }', check: fs => [1, 2, 3].every(i => !!(at(fs, 'Proyectos\\Tema' + i) || {}).d) },
   { id: 'copias', title: 'Un bucle sobre archivos', text: 'Con un bucle, haz una copia .bak de cada archivo .txt de Documentos (quedarán apuntes.txt.bak y tareas.txt.bak).', cmd: 'for %f in (Documentos\\*.txt) do copy %f %f.bak', ps: 'Get-ChildItem Documentos\\*.txt | ForEach-Object { Copy-Item $_.FullName "$($_.FullName).bak" }', check: fs => !!at(fs, 'Documentos\\apuntes.txt.bak') && !!at(fs, 'Documentos\\tareas.txt.bak') },
+  { id: 'cuenta', title: 'Cuenta atrás', text: 'Crea cuenta.txt en tu carpeta personal con los números del 5 al 1, uno por línea. En PowerShell, hazlo con while; en CMD, con for /l contando hacia atrás.', cmd: 'for /l %n in (5,-1,1) do @echo %n >> cuenta.txt', ps: '$n = 5; while ($n -gt 0) { Add-Content cuenta.txt $n; $n-- }', check: fs => (txt(fs, 'cuenta.txt') || []).join(',') === '5,4,3,2,1' },
 ];
 function checkExercises(st) {
   const fresh = [];

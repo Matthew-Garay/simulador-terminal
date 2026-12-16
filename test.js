@@ -109,3 +109,34 @@ assert.match(run(lst, lp, 'foreach ($x 1..3) { $x }'), /foreach/);
 console.log('OK: bucles');
 assert.match(run(E.createState(), E.newSession('ps'), 'Get-ChildItem Documentos\\*.txt'), /apuntes\.txt[\s\S]*tareas\.txt/);
 console.log('OK: comodines');
+
+// while, do, if, break, continue
+const w = E.createState(), wp = E.newSession('ps');
+assert.equal(run(w, wp, '$n = 3; while ($n -gt 0) { $n; $n-- }'), '3\n2\n1');
+assert.equal(run(w, wp, '$n = 0; while ($n -gt 5) { $n }'), '');
+assert.equal(run(w, wp, '$n = 10; do { $n; $n++ } while ($n -lt 3)'), '10', 'do-while ejecuta al menos una vez');
+assert.equal(run(w, wp, '$n = 1; do { $n; $n++ } until ($n -gt 3)'), '1\n2\n3');
+assert.equal(run(w, wp, 'foreach ($i in 1..10) { if ($i -eq 4) { break }; $i }'), '1\n2\n3');
+assert.equal(run(w, wp, 'foreach ($i in 1..5) { if ($i % 2 -eq 0) { continue }; $i }'), '1\n3\n5');
+assert.equal(run(w, wp, '$i = 0; while ($true) { $i++; if ($i -ge 3) { break } }; $i'), '3');
+assert.equal(run(w, wp, '$x = 7; if ($x -lt 5) { "pequeño" } elseif ($x -lt 10) { "mediano" } else { "grande" }'), 'mediano');
+assert.equal(run(w, wp, 'if ($false) { "no" } else { "sí" }'), 'sí');
+assert.equal(run(w, wp, 'for ($i = 0; $i -lt 10; $i++) { if ($i -eq 2) { break }; $i }'), '0\n1');
+assert.match(run(w, wp, 'while ($true) { }'), /demasiadas vueltas/);
+assert.match(run(w, wp, 'do { 1 }'), /while|until/);
+assert.match(run(w, wp, 'while $true { 1 }'), /while/);
+console.log('OK: while/do/if');
+
+// if en CMD, y cmdlets como condición en PowerShell
+const ic = E.newSession('cmd');
+assert.equal(run(w, ic, 'if exist Documentos echo sí'), 'sí');
+assert.equal(run(w, ic, 'if not exist nada.txt echo falta'), 'falta');
+assert.equal(run(w, ic, 'if exist nada.txt (echo a) else (echo b)'), 'b');
+run(w, ic, 'set X=hola');
+assert.equal(run(w, ic, 'if /i "%X%"=="HOLA" echo igual'), 'igual');
+assert.equal(run(w, ic, 'if "%X%"=="HOLA" echo igual'), '');
+assert.equal(run(w, ic, 'if 5 GTR 10 (echo mayor) else (echo menor)'), 'menor');
+assert.equal(run(w, ic, 'for /l %n in (1,1,4) do @if %n GEQ 3 echo %n'), '3\n4');
+assert.match(run(w, ic, 'if exist'), /sintaxis/);
+assert.equal(run(w, wp, 'if (Test-Path Documentos) { "sí" } else { "no" }'), 'sí');
+console.log('OK: if');
