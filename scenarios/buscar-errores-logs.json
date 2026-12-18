@@ -1,0 +1,24 @@
+{
+  "id": "buscar-errores-logs",
+  "titulo": "Buscar errores en un log",
+  "consola": "lin",
+  "objetivo": "El programa ha escrito un registro en logs/app.log. Guarda en /home/alumno/errores.txt solo las líneas de error, sin cambiar el registro.",
+  "preparacion": {
+    "carpetas": ["/home/alumno/logs"],
+    "archivos": [
+      { "ruta": "/home/alumno/logs/app.log", "lineas": ["INFO arranque correcto", "ERROR no se pudo abrir config.ini", "INFO usuario conectado", "ERROR disco lleno", "WARN memoria alta"] }
+    ]
+  },
+  "pistas": [
+    "Necesitas un comando que busque un texto dentro de un archivo, y que guarde el resultado.",
+    "grep muestra las líneas que contienen un texto. Un > manda la salida a un archivo.",
+    "grep ERROR /home/alumno/logs/app.log > /home/alumno/errores.txt"
+  ],
+  "pruebas": [
+    { "tipo": "lineas", "ruta": "/home/alumno/errores.txt", "exactas": ["ERROR no se pudo abrir config.ini", "ERROR disco lleno"] },
+    { "tipo": "existe", "ruta": "/home/alumno/logs/app.log" },
+    { "tipo": "contiene", "ruta": "/home/alumno/logs/app.log", "texto": "INFO arranque correcto" },
+    { "tipo": "noContiene", "ruta": "/home/alumno/errores.txt", "texto": "INFO" }
+  ],
+  "solucion": ["grep ERROR /home/alumno/logs/app.log > /home/alumno/errores.txt"]
+}

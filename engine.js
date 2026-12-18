@@ -1,6 +1,11 @@
 // Motor del simulador: disco C: virtual + intérpretes de CMD y PowerShell. Sin DOM.
 (function (root) {
 'use strict';
+const VFS = typeof require === 'function' ? require('./core/vfs.js') : root.VFS;
+const { splitTop } = typeof require === 'function' ? require('./core/parser.js') : root.Parser;
+const TOPO = typeof require === 'function' ? require('./sim/topology.js') : root.Topology;
+const RT = typeof require === 'function' ? require('./core/runtime.js') : root.Runtime;
+const PROC = typeof require === 'function' ? require('./sim/procesos.js') : root.Procesos;
 const USER = 'Alumno', HOST = 'PC-PRACTICAS', SERIAL = '5A3C-91F2', FREE = 120034123776;
 const HOME = ['Users', USER];
 const lc = s => String(s).toLowerCase();
@@ -39,21 +44,14 @@ const addChild = (dir, node) => { dir.k[lc(node.n)] = node; touch(dir); };
 const delChild = (dir, name) => { delete dir.k[lc(name)]; touch(dir); };
 const clone = n => JSON.parse(JSON.stringify(n));
 const textLines = x => (x ? x.replace(/\n$/, '').split('\n') : []);
-const hasWild = s => /[*?]/.test(s);
-const wildRe = p => new RegExp('^' + String(p).replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\?/g, '.') + '$', 'i');
+const hasWild = VFS.tieneComodin;
+const wildRe = p => VFS.regexComodin(p, true);
 const startsWith = (a, b) => b.length <= a.length && b.every((s, i) => lc(s) === lc(a[i]));
 
-function walk(fs, parts) { let n = fs; for (const p of parts) { if (!n || !n.d) return null; n = n.k[lc(p)]; } return n || null; }
-function canon(fs, parts) { const out = []; let n = fs; for (const p of parts) { n = n.k[lc(p)]; out.push(n.n); } return out; }
+const walk = (fs, parts) => VFS.buscar(fs, parts, VFS.claveWin);
+const canon = (fs, parts) => VFS.canonico(fs, parts, VFS.claveWin);
 // Devuelve la ruta como lista de tramos (sin la unidad) o null si la unidad no existe.
-function resolve(cwd, p) {
-  p = String(p).replace(/\//g, '\\');
-  let parts;
-  if (/^[a-z]:/i.test(p)) { if (!/^c:/i.test(p)) return null; p = p.slice(2); parts = p.startsWith('\\') ? [] : cwd.slice(); }
-  else parts = p.startsWith('\\') ? [] : cwd.slice();
-  for (const s of p.split('\\')) { if (!s || s === '.') continue; if (s === '..') parts.pop(); else parts.push(s); }
-  return parts;
-}
+const resolve = (cwd, p) => VFS.resolverWin(cwd, p);
 // Rutas que existen (admite comodines en el último tramo).
 function glob(fs, cwd, p) {
   const parts = resolve(cwd, p);
@@ -83,6 +81,7 @@ function writeFile(fs, parts, text, append) {
   if (!par || !par.d || !parts.length) return 'nopath';
   const ex = par.k[lc(parts[parts.length - 1])];
   if (ex && ex.d) return 'isdir';
+  if (ex && ex.ro) return 'ro';
   if (ex) { if (ex.b != null) { delete ex.b; ex.x = ''; } ex.x = append ? ex.x + text : text; touch(ex); touch(par); }
   else addChild(par, F(parts[parts.length - 1], text));
   return null;
@@ -112,21 +111,6 @@ function tokenize(s, ps) {
   return out;
 }
 // Parte s por separadores que no estén entre comillas, llaves o paréntesis.
-function splitTop(s, seps, ps) {
-  const out = []; let q = null, depth = 0, start = 0;
-  for (let i = 0; i < s.length; i++) {
-    const ch = s[i];
-    if (q) { if (ch === q) q = null; continue; }
-    if (ch === '"' || (ps && ch === "'")) { q = ch; continue; }
-    if (ps && (ch === '{' || ch === '(')) { depth++; continue; }
-    if (ps && (ch === '}' || ch === ')')) { depth--; continue; }
-    if (depth) continue;
-    const sep = seps.find(x => s.startsWith(x, i));
-    if (sep) { out.push({ s: s.slice(start, i), sep }); i += sep.length - 1; start = i + 1; }
-  }
-  out.push({ s: s.slice(start), sep: null });
-  return out;
-}
 function redirect(s, ps) {
   const p = splitTop(s, ['>>', '>'], ps);
   if (p.length < 2) return { cmd: s };
@@ -142,13 +126,13 @@ const safeArith = s => {
 };
 
 // ---------- datos simulados ----------
-const PROCS = [['Idle', 0], ['System', 4], ['svchost', 1088], ['dwm', 1204], ['svchost', 1236], ['svchost', 1580], ['csrss', 652], ['winlogon', 740], ['lsass', 812], ['explorer', 4812], ['SearchHost', 6620], ['RuntimeBroker', 6044], ['notepad', 7720], ['cmd', 8840], ['conhost', 8852], ['powershell', 9056]];
-const procRows = () => PROCS.map(([n, id]) => ({ T: 'row', cols: ['Handles', 'NPM(K)', 'PM(K)', 'WS(K)', 'CPU(s)', 'Id', 'SI', 'ProcessName'],
+// Procesos del disco (st.procs si se han detenido algunos; si no, la lista de sim/procesos.js).
+const procRows = st => PROC.filasWindows(st && st.procs).map(({ nombre: n, id }) => ({ T: 'row', cols: ['Handles', 'NPM(K)', 'PM(K)', 'WS(K)', 'CPU(s)', 'Id', 'SI', 'ProcessName'],
   Handles: (id * 7) % 1900 + 120, 'NPM(K)': (id % 40) + 6, 'PM(K)': (id * 13) % 90000 + 2100, 'WS(K)': (id * 17) % 160000 + 4800,
   'CPU(s)': id ? ((id * 3) % 900) / 10 + 0.03 : 0, Id: id, SI: id < 700 ? 0 : 1, ProcessName: n, Name: n }));
 const SERVICES = [['Running', 'AudioSrv', 'Audio de Windows'], ['Running', 'BITS', 'Servicio de transferencia inteligente en segundo plano'], ['Running', 'Dhcp', 'Cliente DHCP'], ['Running', 'Dnscache', 'Cliente DNS'], ['Stopped', 'Fax', 'Fax'], ['Running', 'Spooler', 'Cola de impresión'], ['Running', 'Themes', 'Temas'], ['Stopped', 'W32Time', 'Hora de Windows'], ['Stopped', 'WinRM', 'Administración remota de Windows'], ['Running', 'WSearch', 'Windows Search'], ['Running', 'wuauserv', 'Windows Update']];
 const svcRows = () => SERVICES.map(([Status, Name, DisplayName]) => ({ T: 'row', cols: ['Status', 'Name', 'DisplayName'], Status, Name, DisplayName }));
-const fakeIp = h => { if (/^\d+\.\d+\.\d+\.\d+$/.test(h)) return h; if (lc(h) === 'localhost') return '127.0.0.1'; let x = 0; for (const c of lc(h)) x = (x * 31 + c.charCodeAt(0)) >>> 0; return `${(x % 120) + 20}.${(x >>> 8) % 250}.${(x >>> 16) % 250}.${(x >>> 24) % 250 + 1}`; };
+const fakeIp = h => TOPO.ipFalsa(h);
 const hostOk = h => /^\d+\.\d+\.\d+\.\d+$/.test(h) || lc(h) === 'localhost' || lc(h) === lc(HOST) || /^[\w-]+(\.[\w-]+)+$/.test(h);
 const PAL = '0c0c0c 0037da 13a10e 3a96dd c50f1f 881798 c19c00 cccccc 767676 3b78ff 16c60c 61d6d6 e74856 b4009e f9f1a5 f2f2f2'.split(' ');
 const PS_COLORS = { black: 0, darkblue: 1, darkgreen: 2, darkcyan: 3, darkred: 4, darkmagenta: 5, darkyellow: 6, gray: 7, darkgray: 8, blue: 9, green: 10, cyan: 11, red: 12, magenta: 13, yellow: 14, white: 15 };
@@ -184,7 +168,11 @@ const CMD_HELP = {
   md: ['Crea un directorio, y los intermedios que falten.', 'MD ruta   (también MKDIR)'],
   more: ['Muestra la salida pantalla a pantalla.', 'comando | MORE'],
   move: ['Mueve archivos y carpetas.', 'MOVE origen destino'],
-  ping: ['Comprueba la conexión con otro equipo (respuestas simuladas, sin red real).', 'PING [-n número] destino'],
+  ping: ['Comprueba la conexión con otro equipo (respuestas simuladas, sin red real). Con -t se repite hasta Ctrl+C.', 'PING [-n número | -t] destino'],
+  tracert: ['Muestra por qué equipos pasa la conexión hasta el destino (simulado).', 'TRACERT destino'],
+  nslookup: ['Pregunta al DNS la IP de un nombre (simulado).', 'NSLOOKUP nombre'],
+  netstat: ['Muestra las conexiones de red activas (simulado).', 'NETSTAT [-a]'],
+  attrib: ['Muestra o cambia los atributos de un archivo: R (solo lectura) y H (oculto).', 'ATTRIB [+r|-r] [+h|-h] ruta'],
   powershell: ['Abre PowerShell dentro de esta ventana. Escribe EXIT para volver.', 'POWERSHELL'],
   rd: ['Elimina un directorio.', 'RD [/S] [/Q] ruta   (también RMDIR)\n  /S  Elimina también todo su contenido\n  /Q  No pide confirmación con /S'],
   ren: ['Cambia el nombre de un archivo o carpeta.', 'REN ruta\\nombre nombre_nuevo   (también RENAME)'],
@@ -215,6 +203,7 @@ function ipconfig(ctx, all) {
   o('\nConfiguración IP de Windows\n');
   if (all) o(`   Nombre de host. . . . . . . . . : ${HOST}\n   Tipo de nodo. . . . . . . . . . : híbrido\n   Enrutamiento IP habilitado. . . : no\n`);
   o('Adaptador de Ethernet Ethernet:\n');
+  if (!redDe(ctx.st).interfaz) return o('   Estado de los medios. . . . . . . . . . . : medios desconectados');
   o('   Sufijo DNS específico para la conexión. . :');
   if (all) o('   Descripción . . . . . . . . . . . . . . . : Adaptador de red simulado\n   Dirección física. . . . . . . . . . . . . : 00-15-5D-4A-21-7C\n   DHCP habilitado . . . . . . . . . . . . . : sí');
   o('   Vínculo: dirección IPv6 local. . . : fe80::1c2b:3a4d:5e6f:7a8b%12\n   Dirección IPv4. . . . . . . . . . . . . . : 192.168.1.35\n   Máscara de subred . . . . . . . . . . . . : 255.255.255.0\n   Puerta de enlace predeterminada . . . . . : 192.168.1.1');
@@ -425,20 +414,93 @@ C.ver = ctx => ctx.o('\nSímbolo del sistema simulado [Versión 10.0.22631 · pr
 C.whoami = ctx => ctx.o(lc(HOST) + '\\' + lc(USER));
 C.hostname = ctx => ctx.o(HOST);
 C.ipconfig = (ctx, a) => ipconfig(ctx, switches(a).has('all'));
+// Red simulada del disco (se crea la primera vez que se usa).
+function redDe(st) { if (!st.red) st.red = TOPO.estadoInicial(); return st.red; }
+// Línea de estadísticas de un ping (igual para ping -n y para ping -t al pulsar Ctrl+C).
+function estadisticasPing(ip, resps) {
+  const n = resps.length, ok = resps.filter(x => x.ok), perdidos = n - ok.length;
+  let t = `\nEstadísticas de ping para ${ip}:\n    Paquetes: enviados = ${n}, recibidos = ${ok.length}, perdidos = ${perdidos}\n    (${n ? Math.round(100 * perdidos / n) : 0}% perdidos)`;
+  if (ok.length) { const ts = ok.map(x => x.ms); t += `,\nTiempos aproximados de ida y vuelta en milisegundos:\n    Mínimo = ${Math.min(...ts)}ms, Máximo = ${Math.max(...ts)}ms, Media = ${Math.round(ts.reduce((x, y) => x + y) / ok.length)}ms`; }
+  return t;
+}
 C.ping = (ctx, a) => {
-  let count = 4; const ps = [];
-  for (let i = 0; i < a.length; i++) { if (/^[-/]n$/i.test(a[i])) count = Math.min(10, Math.max(1, parseInt(a[++i], 10) || 4)); else if (a[i][0] !== '-' && a[i][0] !== '/') ps.push(a[i]); }
+  let count = 4, continuo = false; const ps = [];
+  for (let i = 0; i < a.length; i++) {
+    if (/^[-/]t$/i.test(a[i])) continuo = true;
+    else if (/^[-/]n$/i.test(a[i])) count = Math.min(10, Math.max(1, parseInt(a[++i], 10) || 4));
+    else if (a[i][0] !== '-' && a[i][0] !== '/') ps.push(a[i]);
+  }
   const h = ps[0];
   if (!h) return ctx.e('Uso: ping [-n número] destino');
-  if (!hostOk(h)) return ctx.e(`La solicitud de ping no pudo encontrar el host ${h}. Compruebe el nombre y vuelva a intentarlo.`);
-  const ip = fakeIp(h), ts = [];
+  const red = redDe(ctx.st);
+  const r = TOPO.resolver(h, red);
+  if (!r.ok) return ctx.e(r.motivo === 'dns' ? 'Error general de ping.' : `La solicitud de ping no pudo encontrar el host ${h}. Compruebe el nombre y vuelva a intentarlo.`);
+  const ip = r.ip;
+  const linea = x => x.ok ? `Respuesta desde ${ip}: bytes=32 tiempo${x.ms < 1 ? '<1' : '=' + x.ms}ms TTL=${x.ttl}` : 'Tiempo de espera agotado para esta solicitud.';
   ctx.o(`\nHaciendo ping a ${h === ip ? ip : `${h} [${ip}]`} con 32 bytes de datos:`);
-  for (let i = 0; i < count; i++) { const t = ip.startsWith('127.') ? 1 : 12 + ((ip.length * 7 + i * 5) % 9); ts.push(t); ctx.o(`Respuesta desde ${ip}: bytes=32 tiempo${t < 1 ? '<1' : '=' + t}ms TTL=${ip.startsWith('127.') ? 128 : 117}`); }
-  ctx.o(`\nEstadísticas de ping para ${ip}:\n    Paquetes: enviados = ${count}, recibidos = ${count}, perdidos = 0\n    (0% perdidos),\nTiempos aproximados de ida y vuelta en milisegundos:\n    Mínimo = ${Math.min(...ts)}ms, Máximo = ${Math.max(...ts)}ms, Media = ${Math.round(ts.reduce((x, y) => x + y) / count)}ms`);
+  if (!continuo) {
+    const resps = TOPO.ping(h, red, count).respuestas;
+    resps.forEach(x => ctx.o(linea(x)));
+    return ctx.o(estadisticasPing(ip, resps));
+  }
+  // -t: un ping por segundo hasta Ctrl+C; al cancelar se muestran las estadísticas acumuladas.
+  const resps = [];
+  ctx.job = new RT.Trabajo({
+    intervaloMs: 1000,
+    paso: i => { const x = TOPO.respuesta(ip, red, i); resps.push(x); return { lineas: [linea(x)], fin: false }; },
+    cierre: () => estadisticasPing(ip, resps).split('\n'),
+  });
 };
 C.tasklist = ctx => {
   ctx.o('\nNombre de imagen               PID Nombre de sesión Núm. de ses Uso de memor\n========================= ======== ================ =========== ============');
-  for (const r of procRows()) ctx.o(`${(r.ProcessName === 'Idle' ? 'System Idle Process' : r.ProcessName === 'System' ? 'System' : r.ProcessName + '.exe').padEnd(25)} ${String(r.Id).padStart(8)} ${(r.SI ? 'Console' : 'Services').padEnd(16)} ${String(r.SI).padStart(11)} ${(thou(r['WS(K)']) + ' KB').padStart(12)}`);
+  for (const r of procRows(ctx.st)) ctx.o(`${(r.ProcessName === 'Idle' ? 'System Idle Process' : r.ProcessName === 'System' ? 'System' : r.ProcessName + '.exe').padEnd(25)} ${String(r.Id).padStart(8)} ${(r.SI ? 'Console' : 'Services').padEnd(16)} ${String(r.SI).padStart(11)} ${(thou(r['WS(K)']) + ' KB').padStart(12)}`);
+};
+C.tracert = (ctx, a) => {
+  const h = plain(a).filter(x => !/^\d+$/.test(x))[0];
+  if (!h) return ctx.e('Uso: tracert [-d] [-h saltos máximos] [-w tiempo de espera] nombre_de_destino');
+  const t = TOPO.traza(h, redDe(ctx.st));
+  if (t.error) return ctx.e('No se pudo resolver el nombre de sistema de destino.');
+  ctx.o(`\nTraza a la ruta a ${h} [${t.ip}]\nsobre un máximo de 30 saltos:\n`);
+  for (const s of t.saltos) {
+    const n = String(s.n).padStart(3);
+    if (!s.ok) { ctx.o(`${n}     *        *        *     Tiempo de espera agotado para esta solicitud.`); continue; }
+    const ms = `${s.ms} ms`.padStart(8);
+    ctx.o(`${n}  ${ms}${ms}${ms}  ${s.nombre === s.ip ? s.ip : `${s.nombre} [${s.ip}]`}`);
+  }
+  ctx.o('\nTraza completa.');
+};
+C.nslookup = (ctx, a) => {
+  const h = plain(a)[0];
+  const red = redDe(ctx.st);
+  ctx.o(`\nServidor:  ${TOPO.DNS.nombre}\nAddress:  ${TOPO.DNS.ip}`);
+  if (!h) return;
+  if (!red.dns) return ctx.o(`\n*** ${TOPO.DNS.nombre} no responde: Tiempo de espera agotado`);
+  const c = TOPO.consulta(h, red);
+  if (!c.ok) return ctx.o(`\n*** ${TOPO.DNS.nombre} no puede encontrar ${h}: No existe el dominio`);
+  ctx.o(`\nNombre:    ${c.nombre}\nAddress:  ${c.ip}`);
+};
+C.netstat = (ctx, a) => {
+  const sw = switches(a);
+  ctx.o('\nConexiones activas\n\n  Proto  Dirección local          Dirección remota        Estado');
+  if (sw.has('a')) for (const p of [135, 445]) ctx.o(`  TCP    0.0.0.0:${String(p).padEnd(18)}0.0.0.0:0              LISTENING`);
+  for (const c of TOPO.conexiones(redDe(ctx.st))) ctx.o(`  TCP    ${c.local.padEnd(24)}${c.remota.padEnd(24)}${c.estado}`);
+};
+// attrib: muestra o cambia los atributos de solo lectura (+r / -r) y ocultos (+h / -h).
+C.attrib = (ctx, a) => {
+  const cambios = a.filter(x => /^[+-][rh]$/i.test(x));
+  const rutas = a.filter(x => !/^[+-][rh]$/i.test(x) && x[0] !== '/');
+  if (!rutas.length) return ctx.e(SYNTAX);
+  for (const p of rutas) {
+    const parts = resolve(ctx.fr.cwd, p);
+    const n = parts && walk(ctx.fs, parts);
+    if (!n) { ctx.e('El sistema no puede encontrar el archivo especificado.'); continue; }
+    for (const c of cambios) {
+      const on = c[0] === '+', k = lc(c[1]) === 'r' ? 'ro' : 'hid';
+      if (on) n[k] = true; else delete n[k];
+    }
+    const marca = `${n.d ? 'D' : 'A'}  ${n.ro ? 'R' : ' '}${n.hid ? 'H' : ' '}`;
+    ctx.o(`    ${marca}  ${pstr(canon(ctx.fs, parts))}`);
+  }
 };
 C.systeminfo = ctx => ctx.o(`\nNombre de host:                            ${HOST}\nNombre del sistema operativo:              Windows 11 Pro (simulado)\nVersión del sistema operativo:             10.0.22631 N/D Compilación 22631\nPropiedad de:                              ${USER}\nTipo de sistema:                           x64-based PC\nMemoria física total:                      16.231 MB\nMemoria física disponible:                 9.874 MB\nDominio:                                   WORKGROUP\nTarjeta(s) de red:                         1 Tarjeta(s) de red instaladas.\n                                           [01]: Adaptador de red simulado\n                                                 Dirección IP: 192.168.1.35`);
 C.date = (ctx, a) => {
@@ -518,6 +580,7 @@ function expandPct(ctx, line) {
       case 'date': return fdate(d);
       case 'time': return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())},${pad(Math.floor(d.getMilliseconds() / 10))}`;
       case 'random': return String(Math.floor(Math.random() * 32768));
+      case 'errorlevel': return String(ctx.st.nivel || 0);
       default: { const v = getEnv(ctx.st.env, k); return v == null ? m : v; }
     }
   });
@@ -564,7 +627,8 @@ function runCmdIf(ctx, line) {
     r = r.slice(m[0].length);
   }
   const W = '("[^"]*"|[^\\s=]+)';
-  if ((m = /^exist\s+("[^"]*"|\S+)\s+/i.exec(r))) cond = (glob(ctx.fs, ctx.fr.cwd, m[1].replace(/"/g, '')) || []).length > 0;
+  if ((m = /^errorlevel\s+(\d+)\s+/i.exec(r))) cond = (ctx.st.nivel || 0) >= +m[1];
+  else if ((m = /^exist\s+("[^"]*"|\S+)\s+/i.exec(r))) cond = (glob(ctx.fs, ctx.fr.cwd, m[1].replace(/"/g, '')) || []).length > 0;
   else if ((m = new RegExp('^' + W + '\\s*==\\s*' + W + '\\s+').exec(r))) cond = ci ? lc(m[1]) === lc(m[2]) : m[1] === m[2];
   else if ((m = new RegExp('^' + W + '\\s+(equ|neq|lss|leq|gtr|geq)\\s+' + W + '\\s+', 'i').exec(r))) {
     const isInt = x => /^-?\d+$/.test(x), num = isInt(m[1]) && isInt(m[3]);
@@ -607,7 +671,14 @@ function runCmdPipe(ctx, s) {
   segs.forEach((seg, i) => { const r = runCmdSimple(ctx, seg.s, input, i < segs.length - 1); if (Array.isArray(r)) input = r; else ok = r; });
   return ok;
 }
+// Nivel de error de CMD (%ERRORLEVEL%): 0 si el último comando fue bien, 1 si falló. Persiste en la sesión.
 function runCmdSimple(ctx, s, input, piped) {
+  const r = runCmdSimpleCore(ctx, s, input, piped);
+  const ok = Array.isArray(r) ? !ctx.err : r;
+  ctx.st.nivel = ok ? 0 : 1;
+  return r;
+}
+function runCmdSimpleCore(ctx, s, input, piped) {
   s = s.trim().replace(/^@/, '');
   if (!s) return piped ? [] : true;
   const r = redirect(s, false);
@@ -638,7 +709,8 @@ function writeOut(ctx, target, lines, append) {
   if (/^(nul|\$null)$/i.test(target)) return;
   const parts = resolve(ctx.fr.cwd, target);
   const err = !parts ? 'nopath' : writeFile(ctx.fs, parts, lines.length ? lines.join('\n') + '\n' : '', append);
-  if (err === 'isdir') ctx.e(ctx.fr.type === 'ps' ? `out-file : No se puede tener acceso a la ruta de acceso '${pstr(parts)}' porque es un directorio.` : 'Acceso denegado.');
+  if (err === 'ro') ctx.e(ctx.fr.type === 'ps' ? 'out-file : Acceso denegado.' : 'Acceso denegado.');
+  else if (err === 'isdir') ctx.e(ctx.fr.type === 'ps' ? `out-file : No se puede tener acceso a la ruta de acceso '${pstr(parts)}' porque es un directorio.` : 'Acceso denegado.');
   else if (err) ctx.e(ctx.fr.type === 'ps' ? `out-file : No se encuentra una parte de la ruta de acceso '${parts ? pstr(parts) : target}'.` : NOPATH);
 }
 
@@ -693,6 +765,7 @@ function getVar(ctx, name, cur) {
   switch (n) {
     case '_': return cur !== undefined ? cur : ctx.cur;
     case 'true': return true; case 'false': return false; case 'null': return null;
+    case 'lastexitcode': return ctx.st.codigoExterno || 0;
     case 'home': return pstr(HOME);
     case 'pwd': return { T: 'row', cols: ['Path'], Path: pstr(ctx.fr.cwd) };
     case 'psversiontable': return [['PSVersion', '5.1.22621.4391'], ['PSEdition', 'Desktop'], ['BuildVersion', '10.0.22621.4391'], ['CLRVersion', '4.0.30319.42000'], ['WSManStackVersion', '3.0'], ['PSRemotingProtocolVersion', '2.3'], ['SerializationVersion', '1.1.0.1']].map(([Name, Value]) => ({ T: 'row', cols: ['Name', 'Value'], Name, Value }));
@@ -702,6 +775,7 @@ function getVar(ctx, name, cur) {
 const STR_METHODS = { toupper: s => String(s).toUpperCase(), tolower: s => String(s).toLowerCase(), trim: s => String(s).trim(), tostring: s => fmtCell(s) };
 function evalExpr(ctx, s, cur) {
   s = s.trim();
+  if (s === '$?') return ctx.st.exito !== false;
   let m;
   if ((m = /^\(([\s\S]*)\)((?:\.\w+(?:\(\))?)*)$/.exec(s)) && balanced(m[1])) return chain(evalPs(ctx, m[1], cur), m[2]);
   if (/^'[\s\S]*'$/.test(s)) return s.slice(1, -1).replace(/''/g, "'");
@@ -742,6 +816,7 @@ function chain(v, props) {
 function balanced(s) { let d = 0; for (const c of s) { if (c === '(') d++; else if (c === ')' && --d < 0) return false; } return d === 0; }
 function expandStr(ctx, str, cur) {
   return str.replace(/`([nt`"$])/g, (m, c) => ({ n: '\n', t: '\t' })[c] || '\u0000' + c)
+    .replace(/\$\?/g, () => fmtCell(ctx.st.exito !== false))
     .replace(/\$\(([^)]*)\)|\$env:(\w+)|\$(\w+)/gi, (m, sub, env, v) => {
       const val = sub != null ? evalPs(ctx, sub, cur) : env ? getEnv(ctx.st.env, env) : getVar(ctx, v, cur);
       return Array.isArray(val) ? val.map(fmtCell).join(' ') : fmtCell(val);
@@ -944,6 +1019,7 @@ function setContent(cmd, append) {
     let pre = '';
     if (append && ex && !ex.d && ex.x && !ex.x.endsWith('\n')) pre = '\n';
     const err = parts ? writeFile(ctx.fs, parts, pre + (lines.length ? lines.join('\n') + '\n' : ''), append) : 'nopath';
+    if (err === 'ro') throw new PsErr(cmd, `Acceso denegado al escribir en '${pstr(parts)}': el archivo es de solo lectura.`);
     if (err === 'isdir') throw new PsErr(cmd, `No se puede tener acceso a la ruta de acceso '${pstr(parts)}' porque es un directorio.`);
     if (err) throw new PsErr(cmd, `No se encuentra una parte de la ruta de acceso '${parts ? pstr(parts) : a.Path}'.`);
     return [];
@@ -1019,7 +1095,7 @@ def('Get-Date', [], { p: ['Format'], s: [] }, (ctx, a) => {
   return [a.Format.replace(/yyyy|MM|dd|HH|mm|ss/g, t => ({ yyyy: d.getFullYear(), MM: pad(d.getMonth() + 1), dd: pad(d.getDate()), HH: pad(d.getHours()), mm: pad(d.getMinutes()), ss: pad(d.getSeconds()) })[t])];
 }, ['Muestra la fecha y la hora.', 'Get-Date [-Format <formato>]', 'Get-Date -Format "dd/MM/yyyy HH:mm"']);
 def('Get-Process', ['ps', 'gps'], { p: ['Name', 'Id'], pos: ['Name'] }, (ctx, a) => {
-  let r = procRows();
+  let r = procRows(ctx.st);
   if (a.Id != null) { r = r.filter(x => x.Id === +a.Id); if (!r.length) throw new PsErr('Get-Process', `No se encuentra ningún proceso con un identificador de ${a.Id}.`); }
   if (a.Name) { const re = wildRe(a.Name); r = r.filter(x => re.test(x.ProcessName)); if (!r.length && !hasWild(a.Name)) throw new PsErr('Get-Process', `No se encuentra ningún proceso con el nombre "${a.Name}". Compruebe el nombre del proceso y vuelva a llamar al cmdlet.`); }
   return r;
@@ -1055,10 +1131,37 @@ def('Get-History', ['h', 'history', 'ghy'], { p: [] }, ctx => ctx.se.hist.map((C
 def('Test-Connection', [], { p: ['ComputerName', 'Count'], pos: ['ComputerName'], a: { cn: 'ComputerName' } }, (ctx, a) => {
   const h = a.ComputerName;
   if (!h) throw new PsErr('Test-Connection', 'Falta el argumento del parámetro ComputerName.');
-  if (!hostOk(h)) throw new PsErr('Test-Connection', `Error de prueba de conexión con el equipo '${h}': No se puede resolver el nombre de destino.`);
-  const ip = fakeIp(h);
-  return Array.from({ length: Math.min(10, +a.Count || 4) }, (_, i) => ({ T: 'row', cols: ['Source', 'Destination', 'IPV4Address', 'Bytes', 'Time(ms)'], Source: HOST, Destination: h, IPV4Address: ip, Bytes: 32, 'Time(ms)': ip.startsWith('127.') ? 0 : 12 + ((ip.length * 7 + i * 5) % 9) }));
+  const t = TOPO.ping(h, redDe(ctx.st), Math.min(10, +a.Count || 4));
+  if (t.error) throw new PsErr('Test-Connection', `Error de prueba de conexión con el equipo '${h}': No se puede resolver el nombre de destino.`);
+  const ok = t.respuestas.filter(x => x.ok);
+  if (!ok.length) throw new PsErr('Test-Connection', `Error de prueba de conexión con el equipo '${h}': Se agotó el tiempo de espera de la solicitud.`);
+  return ok.map(x => ({ T: 'row', cols: ['Source', 'Destination', 'IPV4Address', 'Bytes', 'Time(ms)'], Source: HOST, Destination: h, IPV4Address: t.ip, Bytes: 32, 'Time(ms)': t.ip.startsWith('127.') ? 0 : x.ms }));
 }, ['Comprueba la conexión con otro equipo (simulado).', 'Test-Connection [-ComputerName] <equipo> [-Count <n>]', 'Test-Connection google.com -Count 2']);
+def('Resolve-DnsName', [], { p: ['Name', 'Type'], pos: ['Name'] }, (ctx, a) => {
+  const n = a.Name;
+  if (!n) throw new PsErr('Resolve-DnsName', 'Falta el argumento del parámetro Name.');
+  const c = TOPO.consulta(n, redDe(ctx.st));
+  if (!c.ok) throw new PsErr('Resolve-DnsName', c.motivo === 'dns'
+    ? `Resolve-DnsName : No se puede contactar con el servidor DNS ${TOPO.DNS.ip}.`
+    : `Resolve-DnsName : No se ha podido resolver el nombre '${n}': No existe el dominio.`);
+  return [{ T: 'row', cols: ['Name', 'Type', 'TTL', 'Section', 'IPAddress'], Name: c.nombre, Type: 'A', TTL: 3600, Section: 'Answer', IPAddress: c.ip }];
+}, ['Resuelve un nombre de equipo o dominio con el DNS.', 'Resolve-DnsName [-Name] <nombre>', 'Resolve-DnsName www.ejemplo.es']);
+def('Stop-Process', [], { p: ['Name', 'Id'], s: ['Force'], pos: ['Name'] }, (ctx, a) => {
+  const st = ctx.st;
+  const lista = PROC.filasWindows(st.procs);
+  let objetivos;
+  if (a.Id != null) objetivos = lista.filter(x => x.id === +a.Id);
+  else if (a.Name) { const re = wildRe(a.Name); objetivos = lista.filter(x => re.test(x.nombre)); }
+  else throw new PsErr('Stop-Process', 'Falta el argumento del parámetro Name o Id.');
+  if (!objetivos.length) throw new PsErr('Stop-Process', a.Id != null
+    ? `No se encuentra ningún proceso con un identificador de ${a.Id}.`
+    : `No se encuentra ningún proceso con el nombre "${a.Name}". Compruebe el nombre del proceso y vuelva a llamar al cmdlet.`);
+  const prot = objetivos.find(x => PROC.PROTEGIDOS_WIN.includes(x.nombre));
+  if (prot) throw new PsErr('Stop-Process', `Acceso denegado: no se puede detener el proceso ${prot.nombre} (${prot.id}) porque es del sistema.`);
+  const ids = new Set(objetivos.map(x => x.id));
+  st.procs = lista.filter(x => !ids.has(x.id)).map(x => [x.nombre, x.id]);
+  return [];
+}, ['Detiene procesos en marcha (simulado). Los procesos del sistema no se pueden detener.', 'Stop-Process [-Name] <nombre> | -Id <n>', 'Stop-Process -Name notepad']);
 def('Select-Object', ['select'], { p: ['Property', 'First', 'Last', 'Skip', 'ExpandProperty'], s: ['Unique'], pos: ['Property'] }, (ctx, a, input) => {
   let r = input || [];
   if (a.Skip) r = r.slice(+a.Skip);
@@ -1120,18 +1223,24 @@ def('Format-List', ['fl'], { p: ['Property'], pos: ['Property'] }, (ctx, a, inpu
 def('Format-Table', ['ft'], { p: ['Property'], s: ['AutoSize'], pos: ['Property'] }, (ctx, a, input) => (a.Property ? P['Select-Object'].fn(ctx, { Property: a.Property, _rest: [] }, input) : input || []), ['Muestra los objetos como tabla.', 'comando | Format-Table [<propiedades>]', 'Get-Process | Format-Table ProcessName, Id']);
 def('Out-Host', ['oh'], { p: [] }, (ctx, a, input) => input || [], ['Muestra la salida en pantalla.', 'comando | Out-Host', 'Get-Date | Out-Host']);
 
-const PS_EXT = ['ipconfig', 'ping', 'whoami', 'hostname', 'tasklist', 'systeminfo'];
+const PS_EXT = ['ipconfig', 'ping', 'whoami', 'hostname', 'tasklist', 'systeminfo', 'tracert', 'nslookup', 'netstat', 'attrib'];
 
 function runPsLine(ctx, line) {
   for (const { s } of splitTop(line, [';'], true)) {
     const t = s.trim();
     if (!t || t.startsWith('#')) continue;
-    try { runPsStatement(ctx, t); }
+    // $? indica si la última sentencia fue bien; $LASTEXITCODE, el código de un comando externo (ping, tracert...).
+    ctx.err = false;
+    let ok = true;
+    try { runPsStatement(ctx, t); ok = !ctx.err; }
     catch (er) {
       if (!(er instanceof PsErr)) throw er;
+      ok = false;
       const first = splitTop(t, ['|'], true)[0].s.trim();
       ctx.e(`${er.cmd ? er.cmd + ' : ' : ''}${er.msg}\nEn línea: 1 Carácter: 1\n+ ${t}\n+ ${'~'.repeat(Math.max(1, first.length))}`);
     }
+    ctx.st.exito = ok;
+    if (PS_EXT.includes(lc(t.split(/\s+/)[0]))) ctx.st.codigoExterno = ok ? 0 : 1;
     if (ctx.exit || ctx.push || ctx.fr.pending) break;
   }
 }
@@ -1310,7 +1419,7 @@ const BANNER = {
 };
 function newFrame(type, cwd) { return { type, cwd: (cwd || HOME).slice(), vars: {}, pending: null }; }
 function createState(saved) {
-  if (saved && saved.fs && saved.fs.d) return { fs: saved.fs, env: saved.env || defaultEnv(), done: saved.done || {} };
+  if (saved && saved.fs && saved.fs.d) return { fs: saved.fs, env: saved.env || defaultEnv(), done: saved.done || {}, red: saved.red, procs: saved.procs };
   return { fs: defaultFS(), env: defaultEnv(), done: {} };
 }
 function newSession(type) { return { frames: [newFrame(type)], hist: [], type }; }
@@ -1337,7 +1446,7 @@ function exec(st, se, line) {
   }
   if (ctx.exit) { se.frames.pop(); if (!se.frames.length) { se.frames.push(newFrame(se.type)); ctx.reset = true; } }
   if (ctx.push) se.frames.push(ctx.push);
-  return { out: ctx.out, clear: ctx.clear, color: ctx.color, title: ctx.title, reset: !!ctx.reset };
+  return { out: ctx.out, clear: ctx.clear, color: ctx.color, title: ctx.title, reset: !!ctx.reset, job: ctx.job || null };
 }
 
 function complete(st, se, line) {

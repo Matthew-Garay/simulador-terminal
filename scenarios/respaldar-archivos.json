@@ -1,0 +1,20 @@
+{
+  "id": "respaldar-archivos",
+  "titulo": "Respaldar archivos",
+  "consola": "ps",
+  "objetivo": "Crea una carpeta Respaldo en tu carpeta personal y copia en ella los .txt de Documentos. Los originales no se tocan.",
+  "preparacion": {},
+  "pistas": [
+    "Necesitas dos cosas: crear una carpeta y copiar archivos a ella.",
+    "New-Item crea carpetas y Copy-Item copia elementos. Un asterisco sirve para elegir solo los .txt.",
+    "New-Item -ItemType Directory Respaldo; Copy-Item Documentos\\*.txt Respaldo"
+  ],
+  "pruebas": [
+    { "tipo": "existe", "ruta": "C:\\Users\\Alumno\\Respaldo\\apuntes.txt" },
+    { "tipo": "existe", "ruta": "C:\\Users\\Alumno\\Respaldo\\tareas.txt" },
+    { "tipo": "igual", "ruta": "C:\\Users\\Alumno\\Respaldo\\tareas.txt", "otra": "C:\\Users\\Alumno\\Documentos\\tareas.txt" },
+    { "tipo": "noExiste", "ruta": "C:\\Users\\Alumno\\Respaldo\\informe.docx" },
+    { "tipo": "existe", "ruta": "C:\\Users\\Alumno\\Documentos\\apuntes.txt" }
+  ],
+  "solucion": ["New-Item -ItemType Directory Respaldo", "Copy-Item Documentos\\*.txt Respaldo"]
+}

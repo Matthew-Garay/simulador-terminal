@@ -1,0 +1,18 @@
+{
+  "id": "incidente-nginx-caido",
+  "titulo": "Incidente 3: nginx no arranca",
+  "consola": "srv",
+  "objetivo": "nginx está caído en web01. Mira el estado del servicio y el registro de errores, corrige la configuración y deja nginx activo.",
+  "preparacion": {},
+  "pistas": [
+    "Empieza por systemctl status nginx y después mira el registro de error de nginx con journalctl o tail.",
+    "El registro dice qué línea de /etc/nginx/nginx.conf tiene una directiva desconocida. Corrígela con sed -i y reinicia el servicio.",
+    "sudo sed -i 's/listn/listen/' /etc/nginx/nginx.conf; sudo systemctl restart nginx"
+  ],
+  "pruebas": [
+    { "tipo": "servicio", "nombre": "nginx", "estado": "active" },
+    { "tipo": "contiene", "ruta": "/etc/nginx/nginx.conf", "texto": "listen 80" },
+    { "tipo": "noContiene", "ruta": "/etc/nginx/nginx.conf", "texto": "listn" }
+  ],
+  "solucion": ["sudo sed -i 's/listn/listen/' /etc/nginx/nginx.conf", "sudo systemctl restart nginx"]
+}

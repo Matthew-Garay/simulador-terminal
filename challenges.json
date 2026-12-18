@@ -1,0 +1,421 @@
+{
+  "version": 1,
+  "retos": [
+    {
+      "id": "limpiar-temporales",
+      "titulo": "Limpiar temporales",
+      "consola": "cmd",
+      "objetivo": "En la carpeta Temp hay archivos .tmp que ya no sirven. Bórralos, pero deja notas.txt tal cual está.",
+      "preparacion": {
+        "carpetas": [
+          "C:\\Users\\Alumno\\AppData\\Local\\Temp"
+        ],
+        "archivos": [
+          {
+            "ruta": "C:\\Users\\Alumno\\AppData\\Local\\Temp\\sesion1.tmp",
+            "lineas": [
+              "datos temporales de la sesión"
+            ]
+          },
+          {
+            "ruta": "C:\\Users\\Alumno\\AppData\\Local\\Temp\\cache.tmp",
+            "lineas": [
+              "cache de la aplicación"
+            ]
+          },
+          {
+            "ruta": "C:\\Users\\Alumno\\AppData\\Local\\Temp\\notas.txt",
+            "lineas": [
+              "Revisar el informe",
+              "Entregar el viernes"
+            ]
+          }
+        ]
+      },
+      "pistas": [
+        "Hace falta un comando que borre archivos, y que acepte un patrón para elegir solo algunos.",
+        "El comando es del. Con un asterisco puedes elegir todos los archivos que acaben en .tmp.",
+        "del C:\\Users\\Alumno\\AppData\\Local\\Temp\\*.tmp"
+      ],
+      "pruebas": [
+        {
+          "tipo": "noExiste",
+          "ruta": "C:\\Users\\Alumno\\AppData\\Local\\Temp\\sesion1.tmp"
+        },
+        {
+          "tipo": "noExiste",
+          "ruta": "C:\\Users\\Alumno\\AppData\\Local\\Temp\\cache.tmp"
+        },
+        {
+          "tipo": "existe",
+          "ruta": "C:\\Users\\Alumno\\AppData\\Local\\Temp\\notas.txt"
+        },
+        {
+          "tipo": "lineas",
+          "ruta": "C:\\Users\\Alumno\\AppData\\Local\\Temp\\notas.txt",
+          "exactas": [
+            "Revisar el informe",
+            "Entregar el viernes"
+          ]
+        }
+      ],
+      "solucion": [
+        "del C:\\Users\\Alumno\\AppData\\Local\\Temp\\*.tmp"
+      ]
+    },
+    {
+      "id": "respaldar-archivos",
+      "titulo": "Respaldar archivos",
+      "consola": "ps",
+      "objetivo": "Crea una carpeta Respaldo en tu carpeta personal y copia en ella los .txt de Documentos. Los originales no se tocan.",
+      "preparacion": {},
+      "pistas": [
+        "Necesitas dos cosas: crear una carpeta y copiar archivos a ella.",
+        "New-Item crea carpetas y Copy-Item copia elementos. Un asterisco sirve para elegir solo los .txt.",
+        "New-Item -ItemType Directory Respaldo; Copy-Item Documentos\\*.txt Respaldo"
+      ],
+      "pruebas": [
+        {
+          "tipo": "existe",
+          "ruta": "C:\\Users\\Alumno\\Respaldo\\apuntes.txt"
+        },
+        {
+          "tipo": "existe",
+          "ruta": "C:\\Users\\Alumno\\Respaldo\\tareas.txt"
+        },
+        {
+          "tipo": "igual",
+          "ruta": "C:\\Users\\Alumno\\Respaldo\\tareas.txt",
+          "otra": "C:\\Users\\Alumno\\Documentos\\tareas.txt"
+        },
+        {
+          "tipo": "noExiste",
+          "ruta": "C:\\Users\\Alumno\\Respaldo\\informe.docx"
+        },
+        {
+          "tipo": "existe",
+          "ruta": "C:\\Users\\Alumno\\Documentos\\apuntes.txt"
+        }
+      ],
+      "solucion": [
+        "New-Item -ItemType Directory Respaldo",
+        "Copy-Item Documentos\\*.txt Respaldo"
+      ]
+    },
+    {
+      "id": "buscar-errores-logs",
+      "titulo": "Buscar errores en un log",
+      "consola": "lin",
+      "objetivo": "El programa ha escrito un registro en logs/app.log. Guarda en /home/alumno/errores.txt solo las líneas de error, sin cambiar el registro.",
+      "preparacion": {
+        "carpetas": [
+          "/home/alumno/logs"
+        ],
+        "archivos": [
+          {
+            "ruta": "/home/alumno/logs/app.log",
+            "lineas": [
+              "INFO arranque correcto",
+              "ERROR no se pudo abrir config.ini",
+              "INFO usuario conectado",
+              "ERROR disco lleno",
+              "WARN memoria alta"
+            ]
+          }
+        ]
+      },
+      "pistas": [
+        "Necesitas un comando que busque un texto dentro de un archivo, y que guarde el resultado.",
+        "grep muestra las líneas que contienen un texto. Un > manda la salida a un archivo.",
+        "grep ERROR /home/alumno/logs/app.log > /home/alumno/errores.txt"
+      ],
+      "pruebas": [
+        {
+          "tipo": "lineas",
+          "ruta": "/home/alumno/errores.txt",
+          "exactas": [
+            "ERROR no se pudo abrir config.ini",
+            "ERROR disco lleno"
+          ]
+        },
+        {
+          "tipo": "existe",
+          "ruta": "/home/alumno/logs/app.log"
+        },
+        {
+          "tipo": "contiene",
+          "ruta": "/home/alumno/logs/app.log",
+          "texto": "INFO arranque correcto"
+        },
+        {
+          "tipo": "noContiene",
+          "ruta": "/home/alumno/errores.txt",
+          "texto": "INFO"
+        }
+      ],
+      "solucion": [
+        "grep ERROR /home/alumno/logs/app.log > /home/alumno/errores.txt"
+      ]
+    },
+    {
+      "id": "diagnosticar-corte-red",
+      "titulo": "Diagnosticar un corte de red",
+      "consola": "cmd",
+      "objetivo": "Este equipo no llega a Internet. Comprueba la red por partes y escribe en C:\\Users\\Alumno\\diagnostico.txt qué parte falla.",
+      "preparacion": {
+        "red": {
+          "puerta": false
+        }
+      },
+      "pistas": [
+        "Prueba por partes: primero la puerta de enlace de tu red, después un servidor de Internet.",
+        "ipconfig muestra la puerta de enlace. Haz ping a esa IP y luego a 8.8.8.8 y compara los resultados.",
+        "echo El router responde pero no sale a Internet.> C:\\Users\\Alumno\\diagnostico.txt"
+      ],
+      "pruebas": [
+        {
+          "tipo": "existe",
+          "ruta": "C:\\Users\\Alumno\\diagnostico.txt"
+        },
+        {
+          "tipo": "contiene",
+          "ruta": "C:\\Users\\Alumno\\diagnostico.txt",
+          "texto": "router"
+        },
+        {
+          "tipo": "contiene",
+          "ruta": "C:\\Users\\Alumno\\diagnostico.txt",
+          "texto": "Internet"
+        }
+      ],
+      "solucion": [
+        "echo El router responde pero no sale a Internet.> C:\\Users\\Alumno\\diagnostico.txt"
+      ]
+    },
+    {
+      "id": "corregir-permisos",
+      "titulo": "Corregir permisos",
+      "consola": "lin",
+      "objetivo": "informe.txt está protegido contra escritura y no puedes añadirle nada. Haz que el dueño pueda escribir y añade la línea «Entrega: viernes» al final, sin borrar lo que ya tiene.",
+      "preparacion": {
+        "archivos": [
+          {
+            "ruta": "/home/alumno/informe.txt",
+            "lineas": [
+              "Borrador del informe"
+            ]
+          }
+        ],
+        "comandos": [
+          "chmod 444 /home/alumno/informe.txt"
+        ]
+      },
+      "pistas": [
+        "Mira los permisos del archivo con ls -l. Si no hay una w en la parte del dueño, nadie puede escribir.",
+        "chmod cambia los permisos. u+w da permiso de escritura al dueño del archivo.",
+        "chmod u+w /home/alumno/informe.txt; echo 'Entrega: viernes' >> /home/alumno/informe.txt"
+      ],
+      "pruebas": [
+        {
+          "tipo": "escribible",
+          "ruta": "/home/alumno/informe.txt"
+        },
+        {
+          "tipo": "lineas",
+          "ruta": "/home/alumno/informe.txt",
+          "exactas": [
+            "Borrador del informe",
+            "Entrega: viernes"
+          ]
+        }
+      ],
+      "solucion": [
+        "chmod u+w /home/alumno/informe.txt",
+        "echo 'Entrega: viernes' >> /home/alumno/informe.txt"
+      ]
+    },
+    {
+      "id": "incidente-espacio-tmp",
+      "titulo": "Incidente 1: libera espacio y respalda",
+      "consola": "lin",
+      "objetivo": "El disco se llena. En /home/alumno/tmp hay un archivo .tmp muy pesado. Localízalo, copia tareas.txt a /home/alumno/respaldo y borra el .tmp grande. Los originales no se tocan.",
+      "preparacion": {
+        "carpetas": [
+          "/home/alumno/tmp"
+        ],
+        "archivos": [
+          {
+            "ruta": "/home/alumno/tmp/cache.tmp",
+            "lineas": [
+              "cache pequena"
+            ]
+          },
+          {
+            "ruta": "/home/alumno/tmp/sesion.tmp",
+            "lineas": [
+              "Registro temporal de sesion linea 01 con datos de prueba",
+              "Registro temporal de sesion linea 02 con datos de prueba",
+              "Registro temporal de sesion linea 03 con datos de prueba",
+              "Registro temporal de sesion linea 04 con datos de prueba",
+              "Registro temporal de sesion linea 05 con datos de prueba",
+              "Registro temporal de sesion linea 06 con datos de prueba",
+              "Registro temporal de sesion linea 07 con datos de prueba",
+              "Registro temporal de sesion linea 08 con datos de prueba",
+              "Registro temporal de sesion linea 09 con datos de prueba",
+              "Registro temporal de sesion linea 10 con datos de prueba",
+              "Registro temporal de sesion linea 11 con datos de prueba",
+              "Registro temporal de sesion linea 12 con datos de prueba",
+              "Registro temporal de sesion linea 13 con datos de prueba",
+              "Registro temporal de sesion linea 14 con datos de prueba",
+              "Registro temporal de sesion linea 15 con datos de prueba",
+              "Registro temporal de sesion linea 16 con datos de prueba",
+              "Registro temporal de sesion linea 17 con datos de prueba",
+              "Registro temporal de sesion linea 18 con datos de prueba",
+              "Registro temporal de sesion linea 19 con datos de prueba",
+              "Registro temporal de sesion linea 20 con datos de prueba",
+              "Registro temporal de sesion linea 21 con datos de prueba",
+              "Registro temporal de sesion linea 22 con datos de prueba",
+              "Registro temporal de sesion linea 23 con datos de prueba",
+              "Registro temporal de sesion linea 24 con datos de prueba",
+              "Registro temporal de sesion linea 25 con datos de prueba",
+              "Registro temporal de sesion linea 26 con datos de prueba",
+              "Registro temporal de sesion linea 27 con datos de prueba",
+              "Registro temporal de sesion linea 28 con datos de prueba",
+              "Registro temporal de sesion linea 29 con datos de prueba",
+              "Registro temporal de sesion linea 30 con datos de prueba"
+            ]
+          }
+        ]
+      },
+      "pistas": [
+        "Primero busca el archivo grande: find filtra por nombre y por tamaño.",
+        "find ruta -name patron -size +1k lista los archivos de más de 1 KiB. Después cp copia y rm borra.",
+        "find /home/alumno/tmp -name '*.tmp' -size +1k; mkdir -p /home/alumno/respaldo; cp /home/alumno/Documentos/tareas.txt /home/alumno/respaldo/; rm /home/alumno/tmp/sesion.tmp"
+      ],
+      "pruebas": [
+        {
+          "tipo": "noExiste",
+          "ruta": "/home/alumno/tmp/sesion.tmp"
+        },
+        {
+          "tipo": "existe",
+          "ruta": "/home/alumno/tmp/cache.tmp"
+        },
+        {
+          "tipo": "existe",
+          "ruta": "/home/alumno/respaldo/tareas.txt"
+        },
+        {
+          "tipo": "igual",
+          "ruta": "/home/alumno/respaldo/tareas.txt",
+          "otra": "/home/alumno/Documentos/tareas.txt"
+        },
+        {
+          "tipo": "existe",
+          "ruta": "/home/alumno/Documentos/tareas.txt"
+        }
+      ],
+      "solucion": [
+        "find /home/alumno/tmp -name '*.tmp' -size +1k",
+        "mkdir -p /home/alumno/respaldo",
+        "cp /home/alumno/Documentos/tareas.txt /home/alumno/respaldo/",
+        "rm /home/alumno/tmp/sesion.tmp"
+      ]
+    },
+    {
+      "id": "incidente-fuerza-bruta",
+      "titulo": "Incidente 2: quién intenta entrar",
+      "consola": "srv",
+      "objetivo": "web01 recibe intentos de entrar por SSH. Lee /var/log/auth.log, averigua la IP que más lo intenta y escribe solo esa IP en /home/alumno/ip-atacante.txt.",
+      "preparacion": {},
+      "pistas": [
+        "El registro es de root, así que léelo con sudo. Busca las líneas con Failed y cuenta por IP.",
+        "grep filtra las líneas; awk sale la columna de la IP; sort y uniq -c cuentan; sort -rn ordena de mayor a menor.",
+        "sudo grep Failed /var/log/auth.log | awk '{print $11}' | sort | uniq -c | sort -rn | head -1, y después escribe la IP en el archivo."
+      ],
+      "pruebas": [
+        {
+          "tipo": "lineas",
+          "ruta": "/home/alumno/ip-atacante.txt",
+          "exactas": [
+            "203.0.113.45"
+          ]
+        },
+        {
+          "tipo": "noContiene",
+          "ruta": "/home/alumno/ip-atacante.txt",
+          "texto": "198.51.100.7"
+        }
+      ],
+      "solucion": [
+        "echo 203.0.113.45 > /home/alumno/ip-atacante.txt"
+      ]
+    },
+    {
+      "id": "incidente-nginx-caido",
+      "titulo": "Incidente 3: nginx no arranca",
+      "consola": "srv",
+      "objetivo": "nginx está caído en web01. Mira el estado del servicio y el registro de errores, corrige la configuración y deja nginx activo.",
+      "preparacion": {},
+      "pistas": [
+        "Empieza por systemctl status nginx y después mira el registro de error de nginx con journalctl o tail.",
+        "El registro dice qué línea de /etc/nginx/nginx.conf tiene una directiva desconocida. Corrígela con sed -i y reinicia el servicio.",
+        "sudo sed -i 's/listn/listen/' /etc/nginx/nginx.conf; sudo systemctl restart nginx"
+      ],
+      "pruebas": [
+        {
+          "tipo": "servicio",
+          "nombre": "nginx",
+          "estado": "active"
+        },
+        {
+          "tipo": "contiene",
+          "ruta": "/etc/nginx/nginx.conf",
+          "texto": "listen 80"
+        },
+        {
+          "tipo": "noContiene",
+          "ruta": "/etc/nginx/nginx.conf",
+          "texto": "listn"
+        }
+      ],
+      "solucion": [
+        "sudo sed -i 's/listn/listen/' /etc/nginx/nginx.conf",
+        "sudo systemctl restart nginx"
+      ]
+    },
+    {
+      "id": "incidente-reconocimiento",
+      "titulo": "Incidente 4: qué expone db01",
+      "consola": "srv",
+      "objetivo": "Desde web01, explora la red del laboratorio para ver qué equipos responden. Averigua qué servicio expone db01 además de SSH y escribe en /home/alumno/hallazgo.txt la IP, el puerto y el servicio.",
+      "preparacion": {},
+      "pistas": [
+        "Primero mira qué equipos hay en la red 192.168.56.0/24 y después explora db01.",
+        "nmap con una IP explora sus puertos. Busca un puerto abierto distinto del 22.",
+        "nmap 192.168.56.20 muestra el puerto 3306 abierto con el servicio mysql. Escribe: 192.168.56.20 3306 mysql."
+      ],
+      "pruebas": [
+        {
+          "tipo": "contiene",
+          "ruta": "/home/alumno/hallazgo.txt",
+          "texto": "192.168.56.20"
+        },
+        {
+          "tipo": "contiene",
+          "ruta": "/home/alumno/hallazgo.txt",
+          "texto": "3306"
+        },
+        {
+          "tipo": "contiene",
+          "ruta": "/home/alumno/hallazgo.txt",
+          "texto": "mysql"
+        }
+      ],
+      "solucion": [
+        "nmap 192.168.56.20",
+        "echo 192.168.56.20 3306 mysql > /home/alumno/hallazgo.txt"
+      ]
+    }
+  ]
+}

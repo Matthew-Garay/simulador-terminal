@@ -1,0 +1,2351 @@
+{
+  "version": 1,
+  "consolas": {
+    "cmd": [
+      {
+        "n": "cd",
+        "q": "Muestra el nombre del directorio actual o cambia a otro.",
+        "s": "CD [unidad:][ruta]\nCD ..   sube un nivel\nCD \\    va a la raíz del disco",
+        "o": [],
+        "ej": [
+          "cd Documentos",
+          "cd .."
+        ],
+        "t": ""
+      },
+      {
+        "n": "cls",
+        "q": "Borra la pantalla.",
+        "s": "CLS",
+        "o": [],
+        "ej": [
+          "cls"
+        ],
+        "t": ""
+      },
+      {
+        "n": "color",
+        "q": "Cambia los colores de la consola.",
+        "s": "COLOR [fondo][texto]   p. ej. COLOR 0A = texto verde sobre negro\n0 Negro  1 Azul  2 Verde  3 Aguamarina  4 Rojo  5 Púrpura  6 Amarillo  7 Blanco\n8 Gris   9 Azul claro  A Verde claro  B Aguamarina claro  C Rojo claro\nD Púrpura claro  E Amarillo claro  F Blanco brillante\nCOLOR sin nada vuelve a los colores originales.",
+        "o": [],
+        "ej": [
+          "color 0A",
+          "color"
+        ],
+        "t": ""
+      },
+      {
+        "n": "copy",
+        "q": "Copia uno o más archivos en otra ubicación.",
+        "s": "COPY origen [destino]",
+        "o": [],
+        "ej": [
+          "copy Documentos\\apuntes.txt Documentos\\copia.txt"
+        ],
+        "t": ""
+      },
+      {
+        "n": "date",
+        "q": "Muestra la fecha.",
+        "s": "DATE [/T]",
+        "o": [],
+        "ej": [
+          "date /T"
+        ],
+        "t": ""
+      },
+      {
+        "n": "del",
+        "q": "Elimina uno o más archivos.",
+        "s": "DEL [/Q] archivos\n  /Q  No pide confirmación al borrar con comodines",
+        "o": [],
+        "ej": [
+          "del Documentos\\copia.txt"
+        ],
+        "t": "Antes de borrar con comodines (*.txt), mira qué coincide con dir *.txt."
+      },
+      {
+        "n": "dir",
+        "q": "Muestra los archivos y subdirectorios de un directorio.",
+        "s": "DIR [ruta][nombre] [/B]\n  /B  Formato simple: solo nombres\nAdmite comodines: DIR *.txt",
+        "o": [],
+        "ej": [
+          "dir Documentos",
+          "dir Documentos /b"
+        ],
+        "t": ""
+      },
+      {
+        "n": "if",
+        "q": "Ejecuta un comando solo si se cumple una condición.",
+        "s": "IF [NOT] EXIST ruta comando             si existe (o no) un archivo o carpeta\nIF [/I] texto1==texto2 comando         si dos textos son iguales (/I: sin distinguir mayúsculas)\nIF n1 GTR n2 comando                   compara números: EQU NEQ LSS LEQ GTR GEQ\nIF condición (comando) ELSE (comando)  con alternativa (los paréntesis son obligatorios)\nEjemplo: IF EXIST notas.txt (TYPE notas.txt) ELSE (ECHO No hay notas)",
+        "o": [],
+        "ej": [
+          "if exist Documentos (echo sí) else (echo no)"
+        ],
+        "t": "En ELSE, los paréntesis son obligatorios."
+      },
+      {
+        "n": "for",
+        "q": "Repite un comando para cada elemento de un conjunto.",
+        "s": "FOR %i IN (a b c) DO comando          para cada palabra\nFOR %f IN (*.txt) DO comando         para cada archivo\nFOR /D %d IN (*) DO comando          para cada carpeta\nFOR /L %n IN (inicio,paso,fin) DO comando   para contar\nVarios comandos: DO (comando1 & comando2)\nAnteponer @ al comando evita que se muestre cada vuelta.\nEjemplo: FOR /L %n IN (1,1,3) DO MD Tema%n",
+        "o": [],
+        "ej": [
+          "for %i in (a b c) do @echo %i",
+          "for /l %n in (1,1,3) do @echo %n"
+        ],
+        "t": "Antepón @ al comando para no ver cada vuelta del bucle."
+      },
+      {
+        "n": "doskey",
+        "q": "Muestra el historial de comandos.",
+        "s": "DOSKEY /HISTORY",
+        "o": [],
+        "ej": [
+          "doskey /HISTORY"
+        ],
+        "t": ""
+      },
+      {
+        "n": "echo",
+        "q": "Muestra un mensaje. Con > lo guarda en un archivo; con >> lo añade al final.",
+        "s": "ECHO [mensaje]\nECHO texto > archivo.txt\nECHO texto >> archivo.txt\nECHO.   muestra una línea en blanco",
+        "o": [],
+        "ej": [
+          "echo Hola mundo",
+          "echo Hola > saludo.txt",
+          "echo más >> saludo.txt"
+        ],
+        "t": ""
+      },
+      {
+        "n": "exit",
+        "q": "Sale del intérprete de comandos.",
+        "s": "EXIT",
+        "o": [],
+        "ej": [],
+        "t": ""
+      },
+      {
+        "n": "find",
+        "q": "Busca una cadena de texto en archivos o en la salida de otro comando.",
+        "s": "FIND [/V] [/C] [/N] [/I] \"cadena\" [archivo...]\n  /V  Líneas que NO contienen la cadena\n  /C  Solo cuenta las líneas\n  /N  Muestra el número de línea\n  /I  No distingue mayúsculas\nEjemplo: TYPE notas.txt | FIND \"hola\"",
+        "o": [],
+        "ej": [
+          "find \"viernes\" Documentos\\tareas.txt",
+          "type Documentos\\tareas.txt | find /I \"VIERNES\""
+        ],
+        "t": "FIND distingue mayúsculas. Con /I las ignora."
+      },
+      {
+        "n": "help",
+        "q": "Muestra ayuda de los comandos.",
+        "s": "HELP [comando]   o   comando /?",
+        "o": [],
+        "ej": [
+          "help copy"
+        ],
+        "t": ""
+      },
+      {
+        "n": "hostname",
+        "q": "Muestra el nombre del equipo.",
+        "s": "HOSTNAME",
+        "o": [],
+        "ej": [
+          "hostname"
+        ],
+        "t": ""
+      },
+      {
+        "n": "ipconfig",
+        "q": "Muestra la configuración de red (simulada).",
+        "s": "IPCONFIG [/ALL]",
+        "o": [],
+        "ej": [
+          "ipconfig"
+        ],
+        "t": ""
+      },
+      {
+        "n": "md",
+        "q": "Crea un directorio, y los intermedios que falten.",
+        "s": "MD ruta   (también MKDIR)",
+        "o": [],
+        "ej": [
+          "md Practicas\\Nueva",
+          "md Proyectos\\Web\\css"
+        ],
+        "t": "MD crea también las carpetas intermedias: md Proyectos\\Web\\css crea las tres."
+      },
+      {
+        "n": "more",
+        "q": "Muestra la salida pantalla a pantalla.",
+        "s": "comando | MORE",
+        "o": [],
+        "ej": [
+          "type Documentos\\tareas.txt | more"
+        ],
+        "t": ""
+      },
+      {
+        "n": "move",
+        "q": "Mueve archivos y carpetas.",
+        "s": "MOVE origen destino",
+        "o": [],
+        "ej": [
+          "move saludo.txt Documentos"
+        ],
+        "t": ""
+      },
+      {
+        "n": "ping",
+        "q": "Comprueba la conexión con otro equipo (respuestas simuladas, sin red real). Con -t se repite hasta Ctrl+C.",
+        "s": "PING [-n número | -t] destino",
+        "o": [],
+        "ej": [
+          "ping -n 2 localhost"
+        ],
+        "t": ""
+      },
+      {
+        "n": "tracert",
+        "q": "Muestra por qué equipos pasa la conexión hasta el destino (simulado).",
+        "s": "TRACERT destino",
+        "o": [],
+        "ej": [],
+        "t": ""
+      },
+      {
+        "n": "nslookup",
+        "q": "Pregunta al DNS la IP de un nombre (simulado).",
+        "s": "NSLOOKUP nombre",
+        "o": [],
+        "ej": [],
+        "t": ""
+      },
+      {
+        "n": "netstat",
+        "q": "Muestra las conexiones de red activas (simulado).",
+        "s": "NETSTAT [-a]",
+        "o": [],
+        "ej": [],
+        "t": ""
+      },
+      {
+        "n": "attrib",
+        "q": "Muestra o cambia los atributos de un archivo: R (solo lectura) y H (oculto).",
+        "s": "ATTRIB [+r|-r] [+h|-h] ruta",
+        "o": [],
+        "ej": [],
+        "t": ""
+      },
+      {
+        "n": "powershell",
+        "q": "Abre PowerShell dentro de esta ventana. Escribe EXIT para volver.",
+        "s": "POWERSHELL",
+        "o": [],
+        "ej": [],
+        "t": ""
+      },
+      {
+        "n": "rd",
+        "q": "Elimina un directorio.",
+        "s": "RD [/S] [/Q] ruta   (también RMDIR)\n  /S  Elimina también todo su contenido\n  /Q  No pide confirmación con /S",
+        "o": [],
+        "ej": [
+          "rd /s /q Proyectos\\Web"
+        ],
+        "t": "Sin /s, rd solo borra carpetas vacías. Con /s borra todo lo que contengan, sin vuelta atrás."
+      },
+      {
+        "n": "ren",
+        "q": "Cambia el nombre de un archivo o carpeta.",
+        "s": "REN ruta\\nombre nombre_nuevo   (también RENAME)",
+        "o": [],
+        "ej": [
+          "ren Documentos\\copia.txt copia2.txt"
+        ],
+        "t": ""
+      },
+      {
+        "n": "set",
+        "q": "Muestra, crea o quita variables de entorno.",
+        "s": "SET                 lista las variables\nSET NOMBRE=valor    crea o cambia una\nSET NOMBRE=         la quita\nSET /A 2+3*4        calcula\nUsa %NOMBRE% para leerla: ECHO %USERNAME%",
+        "o": [],
+        "ej": [
+          "set NOMBRE=Ana",
+          "echo %NOMBRE%",
+          "set /A 2+3*4"
+        ],
+        "t": "Las variables que creas con SET solo existen mientras esta ventana está abierta."
+      },
+      {
+        "n": "sort",
+        "q": "Ordena líneas de texto.",
+        "s": "SORT [archivo]   o   comando | SORT",
+        "o": [],
+        "ej": [
+          "sort Documentos\\tareas.txt"
+        ],
+        "t": ""
+      },
+      {
+        "n": "systeminfo",
+        "q": "Muestra la configuración del equipo (simulada).",
+        "s": "SYSTEMINFO",
+        "o": [],
+        "ej": [
+          "systeminfo"
+        ],
+        "t": ""
+      },
+      {
+        "n": "tasklist",
+        "q": "Muestra los procesos en ejecución.",
+        "s": "TASKLIST",
+        "o": [],
+        "ej": [
+          "tasklist"
+        ],
+        "t": ""
+      },
+      {
+        "n": "time",
+        "q": "Muestra la hora.",
+        "s": "TIME [/T]",
+        "o": [],
+        "ej": [
+          "time /T"
+        ],
+        "t": ""
+      },
+      {
+        "n": "title",
+        "q": "Cambia el título de la ventana.",
+        "s": "TITLE texto",
+        "o": [],
+        "ej": [
+          "title Práctica"
+        ],
+        "t": ""
+      },
+      {
+        "n": "tree",
+        "q": "Muestra la estructura de carpetas como un árbol.",
+        "s": "TREE [ruta] [/F]\n  /F  Muestra también los archivos",
+        "o": [],
+        "ej": [
+          "tree /f"
+        ],
+        "t": "Con /f muestra también los archivos, no solo las carpetas."
+      },
+      {
+        "n": "type",
+        "q": "Muestra el contenido de un archivo de texto.",
+        "s": "TYPE archivo",
+        "o": [],
+        "ej": [
+          "type Documentos\\apuntes.txt"
+        ],
+        "t": ""
+      },
+      {
+        "n": "ver",
+        "q": "Muestra la versión.",
+        "s": "VER",
+        "o": [],
+        "ej": [
+          "ver"
+        ],
+        "t": ""
+      },
+      {
+        "n": "whoami",
+        "q": "Muestra el usuario actual.",
+        "s": "WHOAMI",
+        "o": [],
+        "ej": [
+          "whoami"
+        ],
+        "t": ""
+      }
+    ],
+    "ps": [
+      {
+        "n": "Get-ChildItem",
+        "q": "Lista los archivos y carpetas de una ruta.",
+        "s": "Get-ChildItem [[-Path] <ruta>] [-Filter <patrón>] [-Recurse] [-File] [-Directory] [-Name]",
+        "o": [],
+        "ej": [
+          "Get-ChildItem Documentos -Filter *.txt"
+        ],
+        "t": "Es el equivalente de dir y ls. Con -Recurse baja por todas las subcarpetas."
+      },
+      {
+        "n": "Set-Location",
+        "q": "Cambia la carpeta actual.",
+        "s": "Set-Location [[-Path] <ruta>]",
+        "o": [],
+        "ej": [
+          "Set-Location Documentos",
+          "Set-Location .."
+        ],
+        "t": ""
+      },
+      {
+        "n": "Get-Location",
+        "q": "Muestra la carpeta actual.",
+        "s": "Get-Location",
+        "o": [],
+        "ej": [
+          "Get-Location"
+        ],
+        "t": ""
+      },
+      {
+        "n": "New-Item",
+        "q": "Crea un archivo o una carpeta.",
+        "s": "New-Item [-Path] <ruta> [-ItemType File|Directory] [-Value <texto>] [-Force]",
+        "o": [],
+        "ej": [
+          "New-Item -ItemType Directory Proyectos"
+        ],
+        "t": ""
+      },
+      {
+        "n": "mkdir",
+        "q": "Crea una carpeta (atajo de New-Item -ItemType Directory).",
+        "s": "mkdir <ruta>",
+        "o": [],
+        "ej": [
+          "mkdir Proyectos\\Web"
+        ],
+        "t": ""
+      },
+      {
+        "n": "Remove-Item",
+        "q": "Borra archivos o carpetas.",
+        "s": "Remove-Item [-Path] <ruta> [-Recurse] [-Force]",
+        "o": [],
+        "ej": [
+          "New-Item -ItemType Directory Pruebas",
+          "Remove-Item Pruebas -Recurse"
+        ],
+        "t": "Igual que rm: no hay papelera. Para carpetas con contenido, usa -Recurse."
+      },
+      {
+        "n": "Get-Content",
+        "q": "Muestra el contenido de un archivo, línea a línea.",
+        "s": "Get-Content [-Path] <ruta> [-TotalCount <n>] [-Tail <n>]",
+        "o": [],
+        "ej": [
+          "Get-Content Documentos\\tareas.txt -Tail 2"
+        ],
+        "t": "Lee un archivo como texto. Su salida se puede pasar a Select-String con |."
+      },
+      {
+        "n": "Set-Content",
+        "q": "Escribe texto en un archivo (lo reemplaza).",
+        "s": "Set-Content [-Path] <ruta> [-Value] <texto>",
+        "o": [],
+        "ej": [
+          "Set-Content notas.txt \"Hola mundo\""
+        ],
+        "t": ""
+      },
+      {
+        "n": "Add-Content",
+        "q": "Añade texto al final de un archivo.",
+        "s": "Add-Content [-Path] <ruta> [-Value] <texto>",
+        "o": [],
+        "ej": [
+          "Add-Content notas.txt \"Otra línea\""
+        ],
+        "t": ""
+      },
+      {
+        "n": "Out-File",
+        "q": "Guarda en un archivo lo que llega por la tubería, tal como se vería en pantalla.",
+        "s": "comando | Out-File [-FilePath] <ruta> [-Append]",
+        "o": [],
+        "ej": [
+          "Get-Process | Out-File procesos.txt"
+        ],
+        "t": ""
+      },
+      {
+        "n": "Copy-Item",
+        "q": "Copia archivos o carpetas (para carpetas con contenido usa -Recurse).",
+        "s": "Copy-Item [-Path] <origen> [-Destination] <destino> [-Recurse]",
+        "o": [],
+        "ej": [
+          "Copy-Item notas.txt copia.txt"
+        ],
+        "t": ""
+      },
+      {
+        "n": "Move-Item",
+        "q": "Mueve archivos o carpetas.",
+        "s": "Move-Item [-Path] <origen> [-Destination] <destino>",
+        "o": [],
+        "ej": [
+          "Move-Item notas.txt Documentos"
+        ],
+        "t": ""
+      },
+      {
+        "n": "Rename-Item",
+        "q": "Cambia el nombre de un archivo o carpeta.",
+        "s": "Rename-Item [-Path] <ruta> [-NewName] <nombre>",
+        "o": [],
+        "ej": [
+          "Rename-Item copia.txt respaldo.txt"
+        ],
+        "t": ""
+      },
+      {
+        "n": "Test-Path",
+        "q": "Dice si una ruta existe (True o False).",
+        "s": "Test-Path [-Path] <ruta> [-PathType Leaf|Container]",
+        "o": [],
+        "ej": [
+          "Test-Path Documentos\\tareas.txt"
+        ],
+        "t": ""
+      },
+      {
+        "n": "Write-Output",
+        "q": "Envía texto a la tubería (o a la pantalla).",
+        "s": "Write-Output <texto>",
+        "o": [],
+        "ej": [
+          "Write-Output \"Hola\""
+        ],
+        "t": ""
+      },
+      {
+        "n": "Write-Host",
+        "q": "Escribe texto en pantalla, opcionalmente en color.",
+        "s": "Write-Host <texto> [-ForegroundColor <color>]",
+        "o": [],
+        "ej": [
+          "Write-Host \"Listo\" -ForegroundColor Green"
+        ],
+        "t": ""
+      },
+      {
+        "n": "Clear-Host",
+        "q": "Borra la pantalla.",
+        "s": "Clear-Host",
+        "o": [],
+        "ej": [
+          "cls"
+        ],
+        "t": ""
+      },
+      {
+        "n": "Get-Date",
+        "q": "Muestra la fecha y la hora.",
+        "s": "Get-Date [-Format <formato>]",
+        "o": [],
+        "ej": [
+          "Get-Date -Format \"dd/MM/yyyy HH:mm\""
+        ],
+        "t": ""
+      },
+      {
+        "n": "Get-Process",
+        "q": "Lista los procesos en ejecución (simulados).",
+        "s": "Get-Process [[-Name] <nombre>] [-Id <n>]",
+        "o": [],
+        "ej": [
+          "Get-Process | Sort-Object WS -Descending | Select-Object -First 5"
+        ],
+        "t": ""
+      },
+      {
+        "n": "Get-Service",
+        "q": "Lista los servicios (simulados).",
+        "s": "Get-Service [[-Name] <nombre>]",
+        "o": [],
+        "ej": [
+          "Get-Service | Where-Object Status -eq Running"
+        ],
+        "t": ""
+      },
+      {
+        "n": "Get-Command",
+        "q": "Lista los comandos disponibles.",
+        "s": "Get-Command [[-Name] <patrón>]",
+        "o": [],
+        "ej": [
+          "Get-Command *-Item"
+        ],
+        "t": "Lista lo que puedes ejecutar. Es la forma de descubrir comandos nuevos."
+      },
+      {
+        "n": "Get-Alias",
+        "q": "Lista los alias (nombres cortos) de los cmdlets.",
+        "s": "Get-Alias [[-Name] <alias>]",
+        "o": [],
+        "ej": [
+          "Get-Alias dir"
+        ],
+        "t": ""
+      },
+      {
+        "n": "Get-Help",
+        "q": "Muestra la ayuda de un cmdlet.",
+        "s": "Get-Help [[-Name] <cmdlet>]",
+        "o": [],
+        "ej": [
+          "Get-Help Copy-Item"
+        ],
+        "t": "Con -Examples ves solo los ejemplos de un cmdlet."
+      },
+      {
+        "n": "Get-History",
+        "q": "Muestra los comandos que has escrito.",
+        "s": "Get-History",
+        "o": [],
+        "ej": [
+          "Get-History"
+        ],
+        "t": ""
+      },
+      {
+        "n": "Test-Connection",
+        "q": "Comprueba la conexión con otro equipo (simulado).",
+        "s": "Test-Connection [-ComputerName] <equipo> [-Count <n>]",
+        "o": [],
+        "ej": [
+          "Test-Connection google.com -Count 2"
+        ],
+        "t": ""
+      },
+      {
+        "n": "Resolve-DnsName",
+        "q": "Resuelve un nombre de equipo o dominio con el DNS.",
+        "s": "Resolve-DnsName [-Name] <nombre>",
+        "o": [],
+        "ej": [
+          "Resolve-DnsName www.ejemplo.es"
+        ],
+        "t": ""
+      },
+      {
+        "n": "Stop-Process",
+        "q": "Detiene procesos en marcha (simulado). Los procesos del sistema no se pueden detener.",
+        "s": "Stop-Process [-Name] <nombre> | -Id <n>",
+        "o": [],
+        "ej": [
+          "Stop-Process -Name notepad"
+        ],
+        "t": ""
+      },
+      {
+        "n": "Select-Object",
+        "q": "Elige propiedades o los primeros/últimos elementos.",
+        "s": "comando | Select-Object [-Property] <p1,p2> [-First <n>] [-Last <n>]",
+        "o": [],
+        "ej": [
+          "Get-ChildItem | Select-Object Name, Length"
+        ],
+        "t": "Elige propiedades (-Property) o las primeras N (-First N)."
+      },
+      {
+        "n": "Sort-Object",
+        "q": "Ordena los objetos.",
+        "s": "comando | Sort-Object [[-Property] <propiedad>] [-Descending]",
+        "o": [],
+        "ej": [
+          "Get-ChildItem | Sort-Object Length -Descending"
+        ],
+        "t": "Ordena por una propiedad. Con -Descending, de mayor a menor."
+      },
+      {
+        "n": "Where-Object",
+        "q": "Filtra los objetos que cumplen una condición.",
+        "s": "comando | Where-Object { $_.Propiedad -operador valor }",
+        "o": [],
+        "ej": [
+          "Get-ChildItem | Where-Object { $_.Name -like \"*.txt\" }"
+        ],
+        "t": "Filtra objetos. Dentro de las llaves, $_ es el objeto que se está mirando."
+      },
+      {
+        "n": "ForEach-Object",
+        "q": "Ejecuta un bloque para cada objeto que llega por la tubería; $_ es el objeto actual.",
+        "s": "comando | ForEach-Object { instrucciones con $_ }",
+        "o": [],
+        "ej": [
+          "Get-ChildItem | ForEach-Object { $_.Name.ToUpper() }"
+        ],
+        "t": ""
+      },
+      {
+        "n": "Measure-Object",
+        "q": "Cuenta objetos y calcula sumas o medias.",
+        "s": "comando | Measure-Object [[-Property] <p>] [-Sum] [-Average] [-Maximum] [-Minimum]",
+        "o": [],
+        "ej": [
+          "Get-ChildItem -File | Measure-Object Length -Sum"
+        ],
+        "t": ""
+      },
+      {
+        "n": "Select-String",
+        "q": "Busca texto en archivos o en lo que llega por la tubería.",
+        "s": "Select-String [-Pattern] <texto> [[-Path] <ruta>]",
+        "o": [],
+        "ej": [
+          "Select-String viernes Documentos\\*.txt"
+        ],
+        "t": ""
+      },
+      {
+        "n": "Format-List",
+        "q": "Muestra cada objeto como lista de propiedades.",
+        "s": "comando | Format-List",
+        "o": [],
+        "ej": [
+          "Get-ChildItem Documentos | Format-List"
+        ],
+        "t": ""
+      },
+      {
+        "n": "Format-Table",
+        "q": "Muestra los objetos como tabla.",
+        "s": "comando | Format-Table [<propiedades>]",
+        "o": [],
+        "ej": [
+          "Get-Process | Format-Table ProcessName, Id"
+        ],
+        "t": ""
+      },
+      {
+        "n": "Out-Host",
+        "q": "Muestra la salida en pantalla.",
+        "s": "comando | Out-Host",
+        "o": [],
+        "ej": [
+          "Get-Date | Out-Host"
+        ],
+        "t": ""
+      }
+    ],
+    "lin": [
+      {
+        "n": "pwd",
+        "q": "muestra la carpeta en la que estás.",
+        "s": "pwd",
+        "o": [],
+        "ej": [
+          "pwd"
+        ],
+        "t": ""
+      },
+      {
+        "n": "cd",
+        "q": "cambia de carpeta.",
+        "s": "cd [ruta]",
+        "o": [
+          "cd              va a tu carpeta personal (~)",
+          "cd ..            sube una carpeta",
+          "cd /             va a la raíz del sistema",
+          "cd ~/Documentos  entra en una carpeta de tu carpeta personal"
+        ],
+        "ej": [
+          "cd Documentos",
+          "cd ../.."
+        ],
+        "t": "cd sin nada te lleva a tu carpeta personal. Si te pierdes, pwd te dice dónde estás."
+      },
+      {
+        "n": "ls",
+        "q": "lista archivos y carpetas.",
+        "s": "ls [opciones] [ruta ...]",
+        "o": [
+          "-l   formato largo: permisos, dueño, tamaño y fecha",
+          "-a   incluye los ocultos (los que empiezan por punto)",
+          "-h   tamaños legibles (K, M, G); úsalo con -l",
+          "-1   una entrada por línea"
+        ],
+        "ej": [
+          "ls -la",
+          "ls -lh Documentos",
+          "ls Documentos | sort -r"
+        ],
+        "t": "Usa ls -la para ver también los archivos ocultos y los permisos. Es lo primero que haces al entrar en una carpeta."
+      },
+      {
+        "n": "cat",
+        "q": "muestra el contenido de uno o varios archivos.",
+        "s": "cat [opciones] [archivo ...]",
+        "o": [
+          "-n   numera las líneas",
+          "Sin archivo, lee la entrada estándar (lo que llega por | o <)"
+        ],
+        "ej": [
+          "cat apuntes.txt",
+          "cat -n tareas.txt"
+        ],
+        "t": "cat sirve para archivos cortos. Para archivos largos, usa head o tail."
+      },
+      {
+        "n": "echo",
+        "q": "escribe texto en la salida.",
+        "s": "echo [-n] [texto ...]",
+        "o": [
+          "-n   no añade salto de línea al final",
+          "Con > o >> lo guarda en un archivo"
+        ],
+        "ej": [
+          "echo \"Hola mundo\"",
+          "echo \"más\" >> notas.txt"
+        ],
+        "t": "Las comillas agrupan el texto. Con > reemplazas el archivo; con >> añades al final."
+      },
+      {
+        "n": "printf",
+        "q": "escribe texto con formato (%s, %d, \\n, \\t).",
+        "s": "printf 'formato' [argumentos]",
+        "o": [
+          "%s   texto",
+          "%d   número",
+          "\\n  salto de línea"
+        ],
+        "ej": [
+          "printf 'Hola %s\\n' Ana"
+        ],
+        "t": ""
+      },
+      {
+        "n": "mkdir",
+        "q": "crea carpetas.",
+        "s": "mkdir [-p] carpeta ...",
+        "o": [
+          "-p   crea también las carpetas intermedias que falten"
+        ],
+        "ej": [
+          "mkdir practica",
+          "mkdir -p proyectos/web/css"
+        ],
+        "t": "Con -p creas una ruta completa de una vez: mkdir -p proyectos/web/css."
+      },
+      {
+        "n": "rmdir",
+        "q": "borra carpetas vacías.",
+        "s": "rmdir carpeta ...",
+        "o": [
+          "Solo borra carpetas que ya no tienen nada dentro"
+        ],
+        "ej": [
+          "rmdir vacia"
+        ],
+        "t": ""
+      },
+      {
+        "n": "rm",
+        "q": "borra archivos y carpetas. No hay papelera: lo borrado no vuelve.",
+        "s": "rm [-f] [-r] archivo ...",
+        "o": [
+          "-r   borra carpetas y todo lo que contengan",
+          "-f   no se queja si el archivo no existe"
+        ],
+        "ej": [
+          "rm tareas.txt",
+          "rm -r proyectos"
+        ],
+        "t": "No hay papelera: lo que borras con rm no vuelve. Mira antes con ls lo que vas a borrar."
+      },
+      {
+        "n": "cp",
+        "q": "copia archivos o carpetas.",
+        "s": "cp [-r] origen ... destino",
+        "o": [
+          "-r   copia carpetas completas"
+        ],
+        "ej": [
+          "cp a.txt b.txt",
+          "cp -r proyectos copia_proyectos",
+          "cp Documentos/*.txt practica/"
+        ],
+        "t": "Sin -r, cp no copia carpetas. Si el destino es una carpeta existente, los archivos entran dentro."
+      },
+      {
+        "n": "mv",
+        "q": "mueve o renombra archivos y carpetas.",
+        "s": "mv origen ... destino",
+        "o": [
+          "Si el destino es una carpeta existente, mete dentro los orígenes",
+          "Si el destino no existe, renombra el origen"
+        ],
+        "ej": [
+          "mv a.txt b.txt",
+          "mv a.txt Documentos/"
+        ],
+        "t": "mv también renombra: el mismo comando sirve para mover y para cambiar de nombre."
+      },
+      {
+        "n": "touch",
+        "q": "crea un archivo vacío, o actualiza su fecha si ya existe.",
+        "s": "touch archivo ...",
+        "o": [],
+        "ej": [
+          "touch nuevo.txt"
+        ],
+        "t": ""
+      },
+      {
+        "n": "head",
+        "q": "muestra las primeras líneas.",
+        "s": "head [-n N] [archivo]",
+        "o": [
+          "-n N   N líneas (por defecto 10)"
+        ],
+        "ej": [
+          "head -n 3 tareas.txt"
+        ],
+        "t": "Úsalo para ver el principio de un archivo grande sin abrirlo entero."
+      },
+      {
+        "n": "tail",
+        "q": "muestra las últimas líneas.",
+        "s": "tail [-n N] [archivo]",
+        "o": [
+          "-n N   N líneas (por defecto 10)"
+        ],
+        "ej": [
+          "tail -n 3 /var/log/syslog"
+        ],
+        "t": "tail muestra el final, ideal para leer las últimas líneas de un registro."
+      },
+      {
+        "n": "wc",
+        "q": "cuenta líneas (-l), palabras (-w) y bytes (-c).",
+        "s": "wc [-lwc] [archivo ...]",
+        "o": [
+          "-l   solo líneas",
+          "-w   solo palabras",
+          "-c   solo bytes"
+        ],
+        "ej": [
+          "wc -l tareas.txt",
+          "wc -l < tareas.txt"
+        ],
+        "t": "wc -l cuenta líneas: sirve para comprobar que un resultado tiene el tamaño que esperas."
+      },
+      {
+        "n": "grep",
+        "q": "busca líneas que contengan un patrón.",
+        "s": "grep [opciones] patrón [archivo ...]",
+        "o": [
+          "-i   no distingue mayúsculas",
+          "-n   muestra el número de línea",
+          "-v   muestra las líneas que NO coinciden",
+          "-c   cuenta las coincidencias",
+          "-r   busca dentro de carpetas",
+          "-l   solo muestra los nombres de archivo"
+        ],
+        "ej": [
+          "grep -i viernes tareas.txt",
+          "grep -rn \"TODO\" proyectos"
+        ],
+        "t": "Es el buscador de texto de Linux. Combínalo con | para filtrar la salida de cualquier comando."
+      },
+      {
+        "n": "find",
+        "q": "busca archivos y carpetas por nombre o tipo.",
+        "s": "find [ruta] [-name patrón] [-type f|d]",
+        "o": [
+          "-name patrón   coincide con el nombre (admite * y ?)",
+          "-iname          igual, sin distinguir mayúsculas",
+          "-type f         solo archivos",
+          "-type d         solo carpetas"
+        ],
+        "ej": [
+          "find . -name \"*.txt\"",
+          "find Documentos -type d"
+        ],
+        "t": "Escribe el patrón entre comillas (-name \"*.txt\") para que el shell no lo expanda antes de tiempo."
+      },
+      {
+        "n": "sort",
+        "q": "ordena líneas.",
+        "s": "sort [-rnu] [archivo]",
+        "o": [
+          "-r   orden inverso (de Z a A)",
+          "-n   ordena como números",
+          "-u   quita las líneas repetidas"
+        ],
+        "ej": [
+          "sort nombres.txt",
+          "ls | sort -r"
+        ],
+        "t": "sort ordena las líneas de texto. Combínalo con uniq para contar las repetidas."
+      },
+      {
+        "n": "uniq",
+        "q": "quita líneas repetidas seguidas. Casi siempre va después de sort.",
+        "s": "uniq [-c] [archivo]",
+        "o": [
+          "-c   cuenta cuántas veces aparece cada línea"
+        ],
+        "ej": [
+          "sort lista.txt | uniq -c"
+        ],
+        "t": "uniq solo quita las líneas repetidas que están seguidas: ordena antes con sort."
+      },
+      {
+        "n": "cut",
+        "q": "corta columnas de cada línea.",
+        "s": "cut -d 'separador' -f N[,M]",
+        "o": [
+          "-d X   separador de columnas (por defecto tabulador)",
+          "-f N   número de columna (1 es la primera)"
+        ],
+        "ej": [
+          "cut -d ':' -f 1 /etc/passwd"
+        ],
+        "t": "cut trabaja por columnas. Con -d eliges el separador y con -f la columna."
+      },
+      {
+        "n": "tr",
+        "q": "cambia o borra caracteres. Trabaja con la entrada estándar.",
+        "s": "tr origen destino   |   tr -d caracteres",
+        "o": [
+          "a-z A-Z   cambia minúsculas por mayúsculas",
+          "-d         borra esos caracteres"
+        ],
+        "ej": [
+          "echo hola | tr a-z A-Z"
+        ],
+        "t": ""
+      },
+      {
+        "n": "sed",
+        "q": "edita texto línea a línea. Aquí solo sustitución s/patrón/texto/.",
+        "s": "sed [-i] 's/patrón/texto/[g]' [archivo]",
+        "o": [
+          "g    cambia todas las coincidencias de cada línea",
+          "-i   edita el archivo en su sitio (sin -i, solo muestra el resultado)"
+        ],
+        "ej": [
+          "sed 's/viernes/lunes/g' tareas.txt"
+        ],
+        "t": "Sin -i, sed no cambia el archivo: solo muestra el resultado. Compruébalo antes de usar -i."
+      },
+      {
+        "n": "awk",
+        "q": "procesa columnas. Aquí solo se admite {print ...}.",
+        "s": "awk [-F sep] '{print $1, $2}' [archivo]",
+        "o": [
+          "$0   línea completa",
+          "$1, $2 ...   columnas",
+          "-F X   separador de columnas"
+        ],
+        "ej": [
+          "awk '{print $1}' tareas.txt"
+        ],
+        "t": ""
+      },
+      {
+        "n": "tee",
+        "q": "muestra la entrada y además la guarda en archivos.",
+        "s": "tee [-a] archivo",
+        "o": [
+          "-a   añade al final en vez de sobrescribir"
+        ],
+        "ej": [
+          "ls | tee lista.txt"
+        ],
+        "t": ""
+      },
+      {
+        "n": "chmod",
+        "q": "cambia los permisos de archivos y carpetas.",
+        "s": "chmod modo archivo ...",
+        "o": [
+          "Octal: 755 = rwxr-xr-x (r=4, w=2, x=1)",
+          "Simbólico: u+x (dueño), g-w (grupo), o=r (otros), a+r (todos), +x"
+        ],
+        "ej": [
+          "chmod +x hola.sh",
+          "chmod 644 notas.md"
+        ],
+        "t": "Mira los permisos actuales con ls -l antes de cambiarlos. Con 755 o 644 cubres la mayoría de casos."
+      },
+      {
+        "n": "file",
+        "q": "dice qué tipo de archivo es.",
+        "s": "file archivo ...",
+        "o": [],
+        "ej": [
+          "file hola.sh"
+        ],
+        "t": ""
+      },
+      {
+        "n": "du",
+        "q": "muestra cuánto ocupa cada carpeta.",
+        "s": "du [-h] [-s] [ruta]",
+        "o": [
+          "-h   tamaños legibles",
+          "-s   solo el total de cada ruta"
+        ],
+        "ej": [
+          "du -sh Documentos"
+        ],
+        "t": ""
+      },
+      {
+        "n": "df",
+        "q": "muestra el espacio libre de cada disco montado (datos simulados).",
+        "s": "df [-h]",
+        "o": [
+          "-h   tamaños legibles"
+        ],
+        "ej": [
+          "df -h"
+        ],
+        "t": ""
+      },
+      {
+        "n": "free",
+        "q": "muestra la memoria RAM y swap (datos simulados).",
+        "s": "free [-h]",
+        "o": [
+          "-h   tamaños legibles"
+        ],
+        "ej": [
+          "free -h"
+        ],
+        "t": ""
+      },
+      {
+        "n": "ps",
+        "q": "lista procesos en ejecución.",
+        "s": "ps [aux | -ef]",
+        "o": [
+          "aux   todos los procesos con más detalle",
+          "-ef   todos, con el proceso padre"
+        ],
+        "ej": [
+          "ps aux | grep bash"
+        ],
+        "t": ""
+      },
+      {
+        "n": "kill",
+        "q": "envía una señal a un proceso (por defecto, terminarlo).",
+        "s": "kill [-señal] PID",
+        "o": [
+          "Solo puedes cerrar procesos de tu usuario, salvo con sudo",
+          "El PID de tu propia terminal cierra la sesión"
+        ],
+        "ej": [
+          "kill 1234"
+        ],
+        "t": "Busca el PID con ps antes de cerrar un proceso. Prueba primero la señal normal, sin -9."
+      },
+      {
+        "n": "uname",
+        "q": "muestra información del sistema.",
+        "s": "uname [-a|-r|-m|-n]",
+        "o": [
+          "-a   todo",
+          "-r   versión del kernel",
+          "-m   arquitectura",
+          "-n   nombre del equipo"
+        ],
+        "ej": [
+          "uname -a"
+        ],
+        "t": ""
+      },
+      {
+        "n": "hostname",
+        "q": "muestra el nombre del equipo.",
+        "s": "hostname",
+        "o": [],
+        "ej": [
+          "hostname"
+        ],
+        "t": ""
+      },
+      {
+        "n": "whoami",
+        "q": "muestra tu nombre de usuario.",
+        "s": "whoami",
+        "o": [],
+        "ej": [
+          "whoami"
+        ],
+        "t": ""
+      },
+      {
+        "n": "id",
+        "q": "muestra tu identificador de usuario y tus grupos.",
+        "s": "id",
+        "o": [],
+        "ej": [
+          "id"
+        ],
+        "t": ""
+      },
+      {
+        "n": "date",
+        "q": "muestra la fecha y la hora.",
+        "s": "date [+formato]",
+        "o": [
+          "+%F   2026-12-18",
+          "+%T   hora:minutos:segundos"
+        ],
+        "ej": [
+          "date +%F"
+        ],
+        "t": ""
+      },
+      {
+        "n": "uptime",
+        "q": "muestra cuánto lleva encendido el equipo.",
+        "s": "uptime",
+        "o": [],
+        "ej": [
+          "uptime"
+        ],
+        "t": ""
+      },
+      {
+        "n": "env",
+        "q": "lista las variables de entorno.",
+        "s": "env",
+        "o": [],
+        "ej": [
+          "env | grep HOME"
+        ],
+        "t": ""
+      },
+      {
+        "n": "export",
+        "q": "crea o cambia una variable de entorno.",
+        "s": "export NOMBRE=valor",
+        "o": [
+          "Sin =, no hace nada en este simulador"
+        ],
+        "ej": [
+          "export NOMBRE=Ana"
+        ],
+        "t": ""
+      },
+      {
+        "n": "unset",
+        "q": "borra una variable.",
+        "s": "unset NOMBRE",
+        "o": [],
+        "ej": [
+          "unset NOMBRE"
+        ],
+        "t": ""
+      },
+      {
+        "n": "history",
+        "q": "muestra los comandos anteriores de esta sesión.",
+        "s": "history",
+        "o": [],
+        "ej": [
+          "history"
+        ],
+        "t": ""
+      },
+      {
+        "n": "clear",
+        "q": "limpia la pantalla (el historial sigue igual).",
+        "s": "clear",
+        "o": [],
+        "ej": [
+          "clear"
+        ],
+        "t": ""
+      },
+      {
+        "n": "man",
+        "q": "muestra el manual de un comando.",
+        "s": "man comando",
+        "o": [],
+        "ej": [
+          "man grep"
+        ],
+        "t": "man es la primera fuente cuando no recuerdas una opción. En un Linux real, sales del manual con q."
+      },
+      {
+        "n": "which",
+        "q": "dice dónde está un comando.",
+        "s": "which comando ...",
+        "o": [],
+        "ej": [
+          "which ls"
+        ],
+        "t": ""
+      },
+      {
+        "n": "seq",
+        "q": "genera una lista de números.",
+        "s": "seq [inicio [paso]] fin",
+        "o": [
+          "seq 5        → 1 2 3 4 5",
+          "seq 5 -1 1  → 5 4 3 2 1"
+        ],
+        "ej": [
+          "seq 1 3 | sort -r"
+        ],
+        "t": ""
+      },
+      {
+        "n": "sudo",
+        "q": "ejecuta un comando como administrador (root).",
+        "s": "sudo comando [argumentos]",
+        "o": [
+          "En un equipo real te pediría tu contraseña; aquí se ejecuta directamente",
+          "Úsalo con cuidado: root puede borrar o cambiar cualquier cosa"
+        ],
+        "ej": [
+          "sudo tail -n 3 /var/log/syslog"
+        ],
+        "t": "Úsalo solo cuando haga falta. Como root puedes romper el sistema sin que nadie te avise."
+      },
+      {
+        "n": "test",
+        "q": "comprueba una condición (archivo, texto o número). Devuelve 0 si es verdadera.",
+        "s": "test expresión   o   [ expresión ]",
+        "o": [
+          "-e -f -d   existe / es archivo / es carpeta",
+          "-r -w -x   permiso de lectura / escritura / ejecución",
+          "-z -n      texto vacío / no vacío",
+          "= !=       textos iguales / distintos",
+          "-eq -ne -lt -le -gt -ge   números"
+        ],
+        "ej": [
+          "[ -f tareas.txt ] && echo \"existe\"",
+          "[ 5 -gt 3 ] && echo mayor"
+        ],
+        "t": ""
+      },
+      {
+        "n": "sleep",
+        "q": "espera unos segundos (aquí no espera de verdad).",
+        "s": "sleep segundos",
+        "o": [],
+        "ej": [
+          "sleep 1"
+        ],
+        "t": ""
+      },
+      {
+        "n": "basename",
+        "q": "quita la ruta y deja el nombre.",
+        "s": "basename ruta [sufijo]",
+        "o": [],
+        "ej": [
+          "basename Documentos/tareas.txt"
+        ],
+        "t": ""
+      },
+      {
+        "n": "dirname",
+        "q": "quita el nombre y deja la ruta.",
+        "s": "dirname ruta",
+        "o": [],
+        "ej": [
+          "dirname Documentos/tareas.txt"
+        ],
+        "t": ""
+      },
+      {
+        "n": "tree",
+        "q": "dibuja las carpetas en forma de árbol. (En Ubuntu real hay que instalarlo: sudo apt install tree.)",
+        "s": "tree [ruta]",
+        "o": [],
+        "ej": [
+          "tree ~"
+        ],
+        "t": ""
+      },
+      {
+        "n": "bash",
+        "q": "ejecuta un script o una orden entre comillas.",
+        "s": "bash archivo   |   bash -c \"orden\"",
+        "o": [
+          "No necesita permiso de ejecución: el archivo solo tiene que poder leerse"
+        ],
+        "ej": [
+          "bash hola.sh",
+          "bash -c \"echo hola\""
+        ],
+        "t": ""
+      },
+      {
+        "n": "help",
+        "q": "lista los comandos disponibles en el simulador.",
+        "s": "help",
+        "o": [],
+        "ej": [
+          "help"
+        ],
+        "t": ""
+      },
+      {
+        "n": "exit",
+        "q": "cierra la terminal. En el simulador se abre una nueva.",
+        "s": "exit",
+        "o": [],
+        "ej": [
+          "exit"
+        ],
+        "t": ""
+      }
+    ],
+    "srv": [
+      {
+        "n": "pwd",
+        "q": "muestra la carpeta en la que estás.",
+        "s": "pwd",
+        "o": [],
+        "ej": [
+          "pwd"
+        ],
+        "t": ""
+      },
+      {
+        "n": "cd",
+        "q": "cambia de carpeta.",
+        "s": "cd [ruta]",
+        "o": [
+          "cd              va a tu carpeta personal (~)",
+          "cd ..            sube una carpeta",
+          "cd /             va a la raíz del sistema",
+          "cd ~/Documentos  entra en una carpeta de tu carpeta personal"
+        ],
+        "ej": [
+          "cd Documentos",
+          "cd ../.."
+        ],
+        "t": "cd sin nada te lleva a tu carpeta personal. Si te pierdes, pwd te dice dónde estás."
+      },
+      {
+        "n": "ls",
+        "q": "lista archivos y carpetas.",
+        "s": "ls [opciones] [ruta ...]",
+        "o": [
+          "-l   formato largo: permisos, dueño, tamaño y fecha",
+          "-a   incluye los ocultos (los que empiezan por punto)",
+          "-h   tamaños legibles (K, M, G); úsalo con -l",
+          "-1   una entrada por línea"
+        ],
+        "ej": [
+          "ls -la",
+          "ls -lh Documentos",
+          "ls Documentos | sort -r"
+        ],
+        "t": "Usa ls -la para ver también los archivos ocultos y los permisos. Es lo primero que haces al entrar en una carpeta."
+      },
+      {
+        "n": "cat",
+        "q": "muestra el contenido de uno o varios archivos.",
+        "s": "cat [opciones] [archivo ...]",
+        "o": [
+          "-n   numera las líneas",
+          "Sin archivo, lee la entrada estándar (lo que llega por | o <)"
+        ],
+        "ej": [
+          "cat apuntes.txt",
+          "cat -n tareas.txt"
+        ],
+        "t": "cat sirve para archivos cortos. Para archivos largos, usa head o tail."
+      },
+      {
+        "n": "echo",
+        "q": "escribe texto en la salida.",
+        "s": "echo [-n] [texto ...]",
+        "o": [
+          "-n   no añade salto de línea al final",
+          "Con > o >> lo guarda en un archivo"
+        ],
+        "ej": [
+          "echo \"Hola mundo\"",
+          "echo \"más\" >> notas.txt"
+        ],
+        "t": "Las comillas agrupan el texto. Con > reemplazas el archivo; con >> añades al final."
+      },
+      {
+        "n": "printf",
+        "q": "escribe texto con formato (%s, %d, \\n, \\t).",
+        "s": "printf 'formato' [argumentos]",
+        "o": [
+          "%s   texto",
+          "%d   número",
+          "\\n  salto de línea"
+        ],
+        "ej": [
+          "printf 'Hola %s\\n' Ana"
+        ],
+        "t": ""
+      },
+      {
+        "n": "mkdir",
+        "q": "crea carpetas.",
+        "s": "mkdir [-p] carpeta ...",
+        "o": [
+          "-p   crea también las carpetas intermedias que falten"
+        ],
+        "ej": [
+          "mkdir practica",
+          "mkdir -p proyectos/web/css"
+        ],
+        "t": "Con -p creas una ruta completa de una vez: mkdir -p proyectos/web/css."
+      },
+      {
+        "n": "rmdir",
+        "q": "borra carpetas vacías.",
+        "s": "rmdir carpeta ...",
+        "o": [
+          "Solo borra carpetas que ya no tienen nada dentro"
+        ],
+        "ej": [
+          "rmdir vacia"
+        ],
+        "t": ""
+      },
+      {
+        "n": "rm",
+        "q": "borra archivos y carpetas. No hay papelera: lo borrado no vuelve.",
+        "s": "rm [-f] [-r] archivo ...",
+        "o": [
+          "-r   borra carpetas y todo lo que contengan",
+          "-f   no se queja si el archivo no existe"
+        ],
+        "ej": [
+          "rm tareas.txt",
+          "rm -r proyectos"
+        ],
+        "t": "No hay papelera: lo que borras con rm no vuelve. Mira antes con ls lo que vas a borrar."
+      },
+      {
+        "n": "cp",
+        "q": "copia archivos o carpetas.",
+        "s": "cp [-r] origen ... destino",
+        "o": [
+          "-r   copia carpetas completas"
+        ],
+        "ej": [
+          "cp a.txt b.txt",
+          "cp -r proyectos copia_proyectos",
+          "cp Documentos/*.txt practica/"
+        ],
+        "t": "Sin -r, cp no copia carpetas. Si el destino es una carpeta existente, los archivos entran dentro."
+      },
+      {
+        "n": "mv",
+        "q": "mueve o renombra archivos y carpetas.",
+        "s": "mv origen ... destino",
+        "o": [
+          "Si el destino es una carpeta existente, mete dentro los orígenes",
+          "Si el destino no existe, renombra el origen"
+        ],
+        "ej": [
+          "mv a.txt b.txt",
+          "mv a.txt Documentos/"
+        ],
+        "t": "mv también renombra: el mismo comando sirve para mover y para cambiar de nombre."
+      },
+      {
+        "n": "touch",
+        "q": "crea un archivo vacío, o actualiza su fecha si ya existe.",
+        "s": "touch archivo ...",
+        "o": [],
+        "ej": [
+          "touch nuevo.txt"
+        ],
+        "t": ""
+      },
+      {
+        "n": "head",
+        "q": "muestra las primeras líneas.",
+        "s": "head [-n N] [archivo]",
+        "o": [
+          "-n N   N líneas (por defecto 10)"
+        ],
+        "ej": [
+          "head -n 3 tareas.txt"
+        ],
+        "t": "Úsalo para ver el principio de un archivo grande sin abrirlo entero."
+      },
+      {
+        "n": "tail",
+        "q": "muestra las últimas líneas.",
+        "s": "tail [-n N] [archivo]",
+        "o": [
+          "-n N   N líneas (por defecto 10)"
+        ],
+        "ej": [
+          "tail -n 3 /var/log/syslog"
+        ],
+        "t": "tail muestra el final, ideal para leer las últimas líneas de un registro."
+      },
+      {
+        "n": "wc",
+        "q": "cuenta líneas (-l), palabras (-w) y bytes (-c).",
+        "s": "wc [-lwc] [archivo ...]",
+        "o": [
+          "-l   solo líneas",
+          "-w   solo palabras",
+          "-c   solo bytes"
+        ],
+        "ej": [
+          "wc -l tareas.txt",
+          "wc -l < tareas.txt"
+        ],
+        "t": "wc -l cuenta líneas: sirve para comprobar que un resultado tiene el tamaño que esperas."
+      },
+      {
+        "n": "grep",
+        "q": "busca líneas que contengan un patrón.",
+        "s": "grep [opciones] patrón [archivo ...]",
+        "o": [
+          "-i   no distingue mayúsculas",
+          "-n   muestra el número de línea",
+          "-v   muestra las líneas que NO coinciden",
+          "-c   cuenta las coincidencias",
+          "-r   busca dentro de carpetas",
+          "-l   solo muestra los nombres de archivo"
+        ],
+        "ej": [
+          "grep -i viernes tareas.txt",
+          "grep -rn \"TODO\" proyectos"
+        ],
+        "t": "Es el buscador de texto de Linux. Combínalo con | para filtrar la salida de cualquier comando."
+      },
+      {
+        "n": "find",
+        "q": "busca archivos y carpetas por nombre o tipo.",
+        "s": "find [ruta] [-name patrón] [-type f|d]",
+        "o": [
+          "-name patrón   coincide con el nombre (admite * y ?)",
+          "-iname          igual, sin distinguir mayúsculas",
+          "-type f         solo archivos",
+          "-type d         solo carpetas"
+        ],
+        "ej": [
+          "find . -name \"*.txt\"",
+          "find Documentos -type d"
+        ],
+        "t": "Escribe el patrón entre comillas (-name \"*.txt\") para que el shell no lo expanda antes de tiempo."
+      },
+      {
+        "n": "sort",
+        "q": "ordena líneas.",
+        "s": "sort [-rnu] [archivo]",
+        "o": [
+          "-r   orden inverso (de Z a A)",
+          "-n   ordena como números",
+          "-u   quita las líneas repetidas"
+        ],
+        "ej": [
+          "sort nombres.txt",
+          "ls | sort -r"
+        ],
+        "t": "sort ordena las líneas de texto. Combínalo con uniq para contar las repetidas."
+      },
+      {
+        "n": "uniq",
+        "q": "quita líneas repetidas seguidas. Casi siempre va después de sort.",
+        "s": "uniq [-c] [archivo]",
+        "o": [
+          "-c   cuenta cuántas veces aparece cada línea"
+        ],
+        "ej": [
+          "sort lista.txt | uniq -c"
+        ],
+        "t": "uniq solo quita las líneas repetidas que están seguidas: ordena antes con sort."
+      },
+      {
+        "n": "cut",
+        "q": "corta columnas de cada línea.",
+        "s": "cut -d 'separador' -f N[,M]",
+        "o": [
+          "-d X   separador de columnas (por defecto tabulador)",
+          "-f N   número de columna (1 es la primera)"
+        ],
+        "ej": [
+          "cut -d ':' -f 1 /etc/passwd"
+        ],
+        "t": "cut trabaja por columnas. Con -d eliges el separador y con -f la columna."
+      },
+      {
+        "n": "tr",
+        "q": "cambia o borra caracteres. Trabaja con la entrada estándar.",
+        "s": "tr origen destino   |   tr -d caracteres",
+        "o": [
+          "a-z A-Z   cambia minúsculas por mayúsculas",
+          "-d         borra esos caracteres"
+        ],
+        "ej": [
+          "echo hola | tr a-z A-Z"
+        ],
+        "t": ""
+      },
+      {
+        "n": "sed",
+        "q": "edita texto línea a línea. Aquí solo sustitución s/patrón/texto/.",
+        "s": "sed [-i] 's/patrón/texto/[g]' [archivo]",
+        "o": [
+          "g    cambia todas las coincidencias de cada línea",
+          "-i   edita el archivo en su sitio (sin -i, solo muestra el resultado)"
+        ],
+        "ej": [
+          "sed 's/viernes/lunes/g' tareas.txt"
+        ],
+        "t": "Sin -i, sed no cambia el archivo: solo muestra el resultado. Compruébalo antes de usar -i."
+      },
+      {
+        "n": "awk",
+        "q": "procesa columnas. Aquí solo se admite {print ...}.",
+        "s": "awk [-F sep] '{print $1, $2}' [archivo]",
+        "o": [
+          "$0   línea completa",
+          "$1, $2 ...   columnas",
+          "-F X   separador de columnas"
+        ],
+        "ej": [
+          "awk '{print $1}' tareas.txt"
+        ],
+        "t": ""
+      },
+      {
+        "n": "tee",
+        "q": "muestra la entrada y además la guarda en archivos.",
+        "s": "tee [-a] archivo",
+        "o": [
+          "-a   añade al final en vez de sobrescribir"
+        ],
+        "ej": [
+          "ls | tee lista.txt"
+        ],
+        "t": ""
+      },
+      {
+        "n": "chmod",
+        "q": "cambia los permisos de archivos y carpetas.",
+        "s": "chmod modo archivo ...",
+        "o": [
+          "Octal: 755 = rwxr-xr-x (r=4, w=2, x=1)",
+          "Simbólico: u+x (dueño), g-w (grupo), o=r (otros), a+r (todos), +x"
+        ],
+        "ej": [
+          "chmod +x hola.sh",
+          "chmod 644 notas.md"
+        ],
+        "t": "Mira los permisos actuales con ls -l antes de cambiarlos. Con 755 o 644 cubres la mayoría de casos."
+      },
+      {
+        "n": "file",
+        "q": "dice qué tipo de archivo es.",
+        "s": "file archivo ...",
+        "o": [],
+        "ej": [
+          "file hola.sh"
+        ],
+        "t": ""
+      },
+      {
+        "n": "du",
+        "q": "muestra cuánto ocupa cada carpeta.",
+        "s": "du [-h] [-s] [ruta]",
+        "o": [
+          "-h   tamaños legibles",
+          "-s   solo el total de cada ruta"
+        ],
+        "ej": [
+          "du -sh Documentos"
+        ],
+        "t": ""
+      },
+      {
+        "n": "df",
+        "q": "muestra el espacio libre de cada disco montado (datos simulados).",
+        "s": "df [-h]",
+        "o": [
+          "-h   tamaños legibles"
+        ],
+        "ej": [
+          "df -h"
+        ],
+        "t": ""
+      },
+      {
+        "n": "free",
+        "q": "muestra la memoria RAM y swap (datos simulados).",
+        "s": "free [-h]",
+        "o": [
+          "-h   tamaños legibles"
+        ],
+        "ej": [
+          "free -h"
+        ],
+        "t": ""
+      },
+      {
+        "n": "ps",
+        "q": "lista procesos en ejecución.",
+        "s": "ps [aux | -ef]",
+        "o": [
+          "aux   todos los procesos con más detalle",
+          "-ef   todos, con el proceso padre"
+        ],
+        "ej": [
+          "ps aux | grep bash"
+        ],
+        "t": ""
+      },
+      {
+        "n": "kill",
+        "q": "envía una señal a un proceso (por defecto, terminarlo).",
+        "s": "kill [-señal] PID",
+        "o": [
+          "Solo puedes cerrar procesos de tu usuario, salvo con sudo",
+          "El PID de tu propia terminal cierra la sesión"
+        ],
+        "ej": [
+          "kill 1234"
+        ],
+        "t": "Busca el PID con ps antes de cerrar un proceso. Prueba primero la señal normal, sin -9."
+      },
+      {
+        "n": "uname",
+        "q": "muestra información del sistema.",
+        "s": "uname [-a|-r|-m|-n]",
+        "o": [
+          "-a   todo",
+          "-r   versión del kernel",
+          "-m   arquitectura",
+          "-n   nombre del equipo"
+        ],
+        "ej": [
+          "uname -a"
+        ],
+        "t": ""
+      },
+      {
+        "n": "hostname",
+        "q": "muestra el nombre del equipo.",
+        "s": "hostname",
+        "o": [],
+        "ej": [
+          "hostname"
+        ],
+        "t": ""
+      },
+      {
+        "n": "whoami",
+        "q": "muestra tu nombre de usuario.",
+        "s": "whoami",
+        "o": [],
+        "ej": [
+          "whoami"
+        ],
+        "t": ""
+      },
+      {
+        "n": "id",
+        "q": "muestra tu identificador de usuario y tus grupos.",
+        "s": "id",
+        "o": [],
+        "ej": [
+          "id"
+        ],
+        "t": ""
+      },
+      {
+        "n": "date",
+        "q": "muestra la fecha y la hora.",
+        "s": "date [+formato]",
+        "o": [
+          "+%F   2026-12-18",
+          "+%T   hora:minutos:segundos"
+        ],
+        "ej": [
+          "date +%F"
+        ],
+        "t": ""
+      },
+      {
+        "n": "uptime",
+        "q": "muestra cuánto lleva encendido el equipo.",
+        "s": "uptime",
+        "o": [],
+        "ej": [
+          "uptime"
+        ],
+        "t": ""
+      },
+      {
+        "n": "env",
+        "q": "lista las variables de entorno.",
+        "s": "env",
+        "o": [],
+        "ej": [
+          "env | grep HOME"
+        ],
+        "t": ""
+      },
+      {
+        "n": "export",
+        "q": "crea o cambia una variable de entorno.",
+        "s": "export NOMBRE=valor",
+        "o": [
+          "Sin =, no hace nada en este simulador"
+        ],
+        "ej": [
+          "export NOMBRE=Ana"
+        ],
+        "t": ""
+      },
+      {
+        "n": "unset",
+        "q": "borra una variable.",
+        "s": "unset NOMBRE",
+        "o": [],
+        "ej": [
+          "unset NOMBRE"
+        ],
+        "t": ""
+      },
+      {
+        "n": "history",
+        "q": "muestra los comandos anteriores de esta sesión.",
+        "s": "history",
+        "o": [],
+        "ej": [
+          "history"
+        ],
+        "t": ""
+      },
+      {
+        "n": "clear",
+        "q": "limpia la pantalla (el historial sigue igual).",
+        "s": "clear",
+        "o": [],
+        "ej": [
+          "clear"
+        ],
+        "t": ""
+      },
+      {
+        "n": "man",
+        "q": "muestra el manual de un comando.",
+        "s": "man comando",
+        "o": [],
+        "ej": [
+          "man grep"
+        ],
+        "t": "man es la primera fuente cuando no recuerdas una opción. En un Linux real, sales del manual con q."
+      },
+      {
+        "n": "which",
+        "q": "dice dónde está un comando.",
+        "s": "which comando ...",
+        "o": [],
+        "ej": [
+          "which ls"
+        ],
+        "t": ""
+      },
+      {
+        "n": "seq",
+        "q": "genera una lista de números.",
+        "s": "seq [inicio [paso]] fin",
+        "o": [
+          "seq 5        → 1 2 3 4 5",
+          "seq 5 -1 1  → 5 4 3 2 1"
+        ],
+        "ej": [
+          "seq 1 3 | sort -r"
+        ],
+        "t": ""
+      },
+      {
+        "n": "sudo",
+        "q": "ejecuta un comando como administrador (root).",
+        "s": "sudo comando [argumentos]",
+        "o": [
+          "En un equipo real te pediría tu contraseña; aquí se ejecuta directamente",
+          "Úsalo con cuidado: root puede borrar o cambiar cualquier cosa"
+        ],
+        "ej": [
+          "sudo tail -n 3 /var/log/syslog"
+        ],
+        "t": "Úsalo solo cuando haga falta. Como root puedes romper el sistema sin que nadie te avise."
+      },
+      {
+        "n": "test",
+        "q": "comprueba una condición (archivo, texto o número). Devuelve 0 si es verdadera.",
+        "s": "test expresión   o   [ expresión ]",
+        "o": [
+          "-e -f -d   existe / es archivo / es carpeta",
+          "-r -w -x   permiso de lectura / escritura / ejecución",
+          "-z -n      texto vacío / no vacío",
+          "= !=       textos iguales / distintos",
+          "-eq -ne -lt -le -gt -ge   números"
+        ],
+        "ej": [
+          "[ -f tareas.txt ] && echo \"existe\"",
+          "[ 5 -gt 3 ] && echo mayor"
+        ],
+        "t": ""
+      },
+      {
+        "n": "sleep",
+        "q": "espera unos segundos (aquí no espera de verdad).",
+        "s": "sleep segundos",
+        "o": [],
+        "ej": [
+          "sleep 1"
+        ],
+        "t": ""
+      },
+      {
+        "n": "basename",
+        "q": "quita la ruta y deja el nombre.",
+        "s": "basename ruta [sufijo]",
+        "o": [],
+        "ej": [
+          "basename Documentos/tareas.txt"
+        ],
+        "t": ""
+      },
+      {
+        "n": "dirname",
+        "q": "quita el nombre y deja la ruta.",
+        "s": "dirname ruta",
+        "o": [],
+        "ej": [
+          "dirname Documentos/tareas.txt"
+        ],
+        "t": ""
+      },
+      {
+        "n": "systemctl",
+        "q": "consulta y controla los servicios del sistema (solo en el servidor).",
+        "s": "systemctl status|start|stop|restart|enable|disable|is-active unidad",
+        "o": [
+          "status muestra el estado; no necesita sudo",
+          "start, stop y restart necesitan sudo",
+          "restart de nginx comprueba la configuración antes: si hay un error, el servicio queda en fallo"
+        ],
+        "ej": [
+          "systemctl status nginx",
+          "sudo systemctl restart nginx"
+        ],
+        "t": ""
+      },
+      {
+        "n": "journalctl",
+        "q": "muestra los registros del sistema o de una unidad.",
+        "s": "journalctl [-u unidad] [-n líneas] [-p err]",
+        "o": [
+          "-u filtra por servicio",
+          "-n muestra solo las últimas líneas",
+          "-p err muestra solo los errores"
+        ],
+        "ej": [
+          "sudo journalctl -u nginx -p err",
+          "sudo journalctl -u sshd -n 5"
+        ],
+        "t": ""
+      },
+      {
+        "n": "ss",
+        "q": "muestra los sockets: puertos en escucha y conexiones.",
+        "s": "ss [-tulnp]",
+        "o": [
+          "-l puertos en escucha",
+          "-t TCP, -u UDP",
+          "-n números en vez de nombres",
+          "-p programa dueño del puerto"
+        ],
+        "ej": [
+          "ss -tulnp"
+        ],
+        "t": ""
+      },
+      {
+        "n": "nmap",
+        "q": "explora una red o un host para ver qué puertos están abiertos (simulado: solo la red 192.168.56.0/24).",
+        "s": "nmap [-p puertos] [-sn] objetivo",
+        "o": [
+          "-p 22,80 o -p 1-1000 o -p- (todos)",
+          "-sn solo indica qué equipos responden",
+          "El objetivo puede ser una IP, un nombre o 192.168.56.0/24"
+        ],
+        "ej": [
+          "nmap 192.168.56.20",
+          "nmap -sn 192.168.56.0/24"
+        ],
+        "t": ""
+      },
+      {
+        "n": "tree",
+        "q": "dibuja las carpetas en forma de árbol. (En Ubuntu real hay que instalarlo: sudo apt install tree.)",
+        "s": "tree [ruta]",
+        "o": [],
+        "ej": [
+          "tree ~"
+        ],
+        "t": ""
+      },
+      {
+        "n": "bash",
+        "q": "ejecuta un script o una orden entre comillas.",
+        "s": "bash archivo   |   bash -c \"orden\"",
+        "o": [
+          "No necesita permiso de ejecución: el archivo solo tiene que poder leerse"
+        ],
+        "ej": [
+          "bash hola.sh",
+          "bash -c \"echo hola\""
+        ],
+        "t": ""
+      },
+      {
+        "n": "help",
+        "q": "lista los comandos disponibles en el simulador.",
+        "s": "help",
+        "o": [],
+        "ej": [
+          "help"
+        ],
+        "t": ""
+      },
+      {
+        "n": "exit",
+        "q": "cierra la terminal. En el simulador se abre una nueva.",
+        "s": "exit",
+        "o": [],
+        "ej": [
+          "exit"
+        ],
+        "t": ""
+      }
+    ]
+  },
+  "equivalencias": {
+    "titulo": "Equivalencias entre CMD, PowerShell y Linux (bash)",
+    "dominios": [
+      {
+        "id": "navegacion",
+        "titulo": "Navegación y sistema de archivos",
+        "concepto": "Rutas absolutas frente a relativas, archivos ocultos, comodines (* y ?), borrado recursivo y diferencias entre \\ y /.",
+        "filas": [
+          {
+            "accion": "Ruta actual",
+            "cmd": "cd",
+            "ps": "Get-Location (pwd)",
+            "lin": "pwd"
+          },
+          {
+            "accion": "Listar archivos",
+            "cmd": "dir",
+            "ps": "Get-ChildItem (ls, dir)",
+            "lin": "ls -la"
+          },
+          {
+            "accion": "Cambiar carpeta",
+            "cmd": "cd",
+            "ps": "Set-Location (cd)",
+            "lin": "cd"
+          },
+          {
+            "accion": "Crear carpeta",
+            "cmd": "mkdir / md",
+            "ps": "New-Item -ItemType Directory",
+            "lin": "mkdir -p"
+          },
+          {
+            "accion": "Crear archivo vacío",
+            "cmd": "type nul > a.txt",
+            "ps": "New-Item a.txt",
+            "lin": "touch a.txt"
+          },
+          {
+            "accion": "Copiar / mover",
+            "cmd": "copy, xcopy, robocopy, move",
+            "ps": "Copy-Item, Move-Item",
+            "lin": "cp -r, mv"
+          },
+          {
+            "accion": "Borrar",
+            "cmd": "del, rmdir /s",
+            "ps": "Remove-Item -Recurse",
+            "lin": "rm -rf"
+          },
+          {
+            "accion": "Árbol de directorios",
+            "cmd": "tree",
+            "ps": "tree",
+            "lin": "tree"
+          }
+        ]
+      },
+      {
+        "id": "texto",
+        "titulo": "Lectura, búsqueda y texto (la base de los logs)",
+        "concepto": "No abrir archivos gigantes en el bloc de notas: filtrar, contar y cortar desde la consola.",
+        "filas": [
+          {
+            "accion": "Ver contenido",
+            "cmd": "type, more",
+            "ps": "Get-Content (cat)",
+            "lin": "cat, less"
+          },
+          {
+            "accion": "Inicio / final de log",
+            "cmd": "(limitado)",
+            "ps": "Get-Content -Head / -Tail",
+            "lin": "head, tail -f"
+          },
+          {
+            "accion": "Buscar texto o patrón",
+            "cmd": "find, findstr",
+            "ps": "Select-String",
+            "lin": "grep -rnE"
+          },
+          {
+            "accion": "Ordenar y contar",
+            "cmd": "sort",
+            "ps": "Sort-Object, Measure-Object",
+            "lin": "sort, uniq, wc -l"
+          },
+          {
+            "accion": "Columnas y reemplazo",
+            "cmd": "for /f",
+            "ps": "-split, -replace",
+            "lin": "cut, awk, sed"
+          },
+          {
+            "accion": "Comparar archivos",
+            "cmd": "fc",
+            "ps": "Compare-Object",
+            "lin": "diff"
+          }
+        ]
+      },
+      {
+        "id": "sistema",
+        "titulo": "Usuarios, permisos y sistema",
+        "concepto": "Principio de mínimo privilegio, quién ejecuta el comando y qué procesos consumen recursos.",
+        "filas": [
+          {
+            "accion": "Usuario y equipo",
+            "cmd": "whoami, hostname",
+            "ps": "whoami, hostname",
+            "lin": "whoami, id, hostname"
+          },
+          {
+            "accion": "Información del sistema operativo",
+            "cmd": "systeminfo, ver",
+            "ps": "Get-ComputerInfo",
+            "lin": "uname -a, lsb_release -a"
+          },
+          {
+            "accion": "Espacio en disco",
+            "cmd": "wmic logicaldisk",
+            "ps": "Get-PSDrive",
+            "lin": "df -h, du -sh"
+          },
+          {
+            "accion": "Memoria y CPU",
+            "cmd": "tasklist",
+            "ps": "Get-Process",
+            "lin": "free -h, ps aux, top"
+          },
+          {
+            "accion": "Matar un proceso",
+            "cmd": "taskkill /PID /F",
+            "ps": "Stop-Process",
+            "lin": "kill -9, pkill"
+          },
+          {
+            "accion": "Permisos y atributos",
+            "cmd": "attrib, icacls",
+            "ps": "Get-Acl, Set-Acl",
+            "lin": "chmod, chown"
+          }
+        ]
+      },
+      {
+        "id": "red",
+        "titulo": "Redes y diagnóstico",
+        "concepto": "Seguir el flujo de diagnóstico: interfaz, puerta de enlace, DNS y puerto o servicio.",
+        "filas": [
+          {
+            "accion": "Ver IP y adaptadores",
+            "cmd": "ipconfig /all",
+            "ps": "Get-NetIPAddress",
+            "lin": "ip a (ifconfig)"
+          },
+          {
+            "accion": "Conectividad ICMP",
+            "cmd": "ping",
+            "ps": "Test-Connection",
+            "lin": "ping -c 4"
+          },
+          {
+            "accion": "Ruta de paquetes",
+            "cmd": "tracert",
+            "ps": "Test-NetConnection -TraceRoute",
+            "lin": "traceroute"
+          },
+          {
+            "accion": "Consulta DNS",
+            "cmd": "nslookup",
+            "ps": "Resolve-DnsName",
+            "lin": "dig, nslookup"
+          },
+          {
+            "accion": "Puertos abiertos y conexiones",
+            "cmd": "netstat -ano",
+            "ps": "Get-NetTCPConnection",
+            "lin": "ss -tulnp, netstat"
+          },
+          {
+            "accion": "Peticiones HTTP",
+            "cmd": "curl",
+            "ps": "Invoke-RestMethod (irm)",
+            "lin": "curl -I"
+          }
+        ]
+      },
+      {
+        "id": "archivos",
+        "titulo": "Compresión, empaquetado y utilidades de archivo",
+        "concepto": "Respaldos, integridad de archivos y empaquetado para envíos o servidores.",
+        "filas": [
+          {
+            "accion": "Empaquetar y comprimir",
+            "cmd": "tar (Windows moderno)",
+            "ps": "Compress-Archive / Expand-Archive",
+            "lin": "tar"
+          },
+          {
+            "accion": "Hash de integridad",
+            "cmd": "certutil -hashfile",
+            "ps": "Get-FileHash",
+            "lin": "sha256sum"
+          }
+        ]
+      }
+    ]
+  }
+}

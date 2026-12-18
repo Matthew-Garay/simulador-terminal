@@ -8,151 +8,183 @@
 <meta name="claude:search" content="Simulador web de terminal con tres consolas: Símbolo del sistema (CMD), PowerShell y Linux (bash), sobre un disco virtual. Incluye la referencia de todos los comandos con sintaxis y ejemplos, lecciones paso a paso y retos que se marcan solos.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{
-  color-scheme:light;
-  --bg:#eceff3;--ink:#121212;--mute:#515b68;--line:#d2d8e0;--panel:#ffffff;--soft:#e2e6ec;
-  --amber:#f2a900;--amber-soft:#fdf1c7;--ok:#16794a;--ok-soft:#dcf1e4;--err:#c0321b;
-  --term:#0c0c0b;--term-2:#161614;--term-rule:#2a2922;--term-ink:#ecebe4;--term-mute:#8f8d84;
-  --head:'Archivo',system-ui,-apple-system,'Segoe UI',sans-serif;
-  --body:'Atkinson Hyperlegible',system-ui,-apple-system,'Segoe UI',sans-serif;
+  color-scheme:dark;
+  --bg:#0B1120;--panel:#0F172A;--soft:#1E293B;--line:#1E293B;--line-2:#334155;
+  --ink:#E2E8F0;--mute:#94A3B8;--on-ink:#0B1120;
+  --ok:#34D399;--ok-soft:rgba(52,211,153,.14);--err:#F87171;--err-soft:rgba(248,113,113,.14);
+  --warn-soft:rgba(245,158,11,.14);--warn-ink:#FBBF24;
+  --accent:#F59E0B;--accent-soft:color-mix(in srgb,var(--accent) 16%,transparent);
+  --term:#0c0c0b;--term-ink:#ecebe4;
+  --head:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
   --mono:'JetBrains Mono','Cascadia Mono',Consolas,ui-monospace,monospace;
 }
+/* tema claro: mismos tokens con otros valores */
+:root[data-tema=claro]{
+  color-scheme:light;
+  --bg:#F1F5F9;--panel:#FFFFFF;--soft:#F1F5F9;--line:#E2E8F0;--line-2:#CBD5E1;
+  --ink:#0F172A;--mute:#475569;--on-ink:#FFFFFF;
+  --ok:#047857;--ok-soft:#D1FAE5;--err:#B91C1C;--err-soft:#FEE2E2;
+  --warn-soft:#FEF3C7;--warn-ink:#92400E;
+}
+/* acento por consola: lo cambia pick() en <html data-s> */
+:root[data-s=ps]{--accent:#3B82F6}
+:root[data-s=lin]{--accent:#10B981}
+:root[data-s=srv]{--accent:#22D3EE}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.6 var(--body);min-height:100vh;overflow-x:clip}
+body{background:var(--bg);color:var(--ink);font:15px/1.6 var(--body);min-height:100vh;overflow-x:clip;transition:background-color .25s ease}
 button,input{font:inherit}
 button{cursor:pointer}
 code,kbd,pre{font-family:var(--mono)}
-:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+kbd{font:11px var(--mono);background:var(--soft);border:1px solid var(--line-2);border-bottom-width:2px;border-radius:4px;padding:0 5px;color:var(--ink)}
 
 .app{max-width:1280px;margin:0 auto;padding:24px 24px 64px}
 
 /* cabecera */
 .top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px 32px;padding:8px 0 22px}
-.top h1{display:flex;align-items:center;gap:.4em;font:800 clamp(28px,4vw,40px)/1 var(--head);letter-spacing:-.025em;margin:0 0 8px}
+.top h1{display:flex;align-items:center;gap:.4em;font:700 clamp(24px,3.4vw,34px)/1.1 var(--head);letter-spacing:-.02em;margin:0 0 6px}
 .marca{width:1.05em;height:1.05em;flex:none}
 .top p{margin:0;color:var(--mute);max-width:62ch}
-.estado{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
-.prog-global{margin:0;display:flex;align-items:baseline;gap:6px;font-size:15px;color:var(--mute)}
-.prog-global b{font:800 28px/1 var(--head);color:var(--ink)}
-.barra{width:170px;height:6px;background:var(--line);border-radius:99px;overflow:hidden}
-.barra i{display:block;height:100%;width:0;background:var(--amber);border-radius:99px;transition:width .5s ease}
-#reset{background:transparent;border:1px solid var(--ink);border-radius:99px;padding:0 16px;min-height:40px;font-weight:700;font-size:14.5px;color:var(--ink)}
-#reset:hover{background:var(--ink);color:#fff}
+.estado{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.prog-global{margin:0;font-size:14px;color:var(--mute);white-space:nowrap}
+.prog-global b{font:600 16px/1 var(--mono);color:var(--ink)}
+.barra{width:140px;height:6px;background:var(--line-2);border-radius:99px;overflow:hidden}
+.barra i{display:block;height:100%;width:0;background:var(--accent);border-radius:99px;transition:width .5s ease}
+.ajustes{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ajustes button,.outline{min-height:36px;padding:0 13px;border-radius:8px;border:1px solid var(--line-2);background:transparent;color:var(--ink);font:600 13.5px var(--body);white-space:nowrap}
+.ajustes button:hover{border-color:var(--accent);color:var(--accent)}
+.ajustes button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
 #reset.arm{background:var(--err);border-color:var(--err);color:#fff}
+.sinayuda{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 10px;font-size:13.5px;color:var(--mute);cursor:pointer;white-space:nowrap}
+.sinayuda input{accent-color:var(--accent);width:16px;height:16px;margin:0}
 
 /* terminal */
-.stage{background:#0c0c0c;border:1px solid #2b2b2b;border-radius:10px;overflow:hidden;display:flex;flex-direction:column;height:min(60vh,620px);min-height:420px;box-shadow:0 18px 40px -28px rgba(0,0,0,.55)}
-.bar{display:flex;background:#1f1f1f;border-bottom:1px solid #000;overflow-x:auto;overflow-y:hidden;padding:6px 6px 0 6px;gap:2px}
-.bar button{display:flex;align-items:center;gap:8px;min-height:36px;padding:0 14px;border:0;background:transparent;color:#a0a0a0;font:600 13px var(--body);white-space:nowrap;border-radius:7px 7px 0 0}
-.bar button[aria-selected=true]{color:#f2f2f2;background:#0c0c0c}
-#tab-ps[aria-selected=true]{background:#012456}
-#tab-lin[aria-selected=true]{background:#300a24}
-.bar button:not([aria-selected=true]):hover{color:#f2f2f2;background:#2b2b2b}
+.stage{background:#0c0c0c;border:1px solid var(--line-2);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;height:min(60vh,620px);min-height:420px}
+.bar{display:flex;background:#161616;border-bottom:1px solid #000;overflow-x:auto;overflow-y:hidden;padding:6px 6px 0;gap:2px}
+.bar button{display:flex;align-items:center;gap:8px;min-height:36px;padding:0 14px;border:0;background:transparent;color:#9aa3ad;font:600 13px var(--body);white-space:nowrap;border-radius:7px 7px 0 0}
+.bar button[aria-selected=true]{color:#f2f4f7;background:#0c0c0c;box-shadow:inset 0 2px 0 var(--accent)}
+#tab-ps[aria-selected=true]{background:#012456;box-shadow:inset 0 2px 0 var(--accent)}
+#tab-lin[aria-selected=true]{background:#300a24;box-shadow:inset 0 2px 0 var(--accent)}
+#tab-srv[aria-selected=true]{background:#062e33;box-shadow:inset 0 2px 0 var(--accent)}
+.bar button:not([aria-selected=true]):hover{color:#f2f4f7;background:#262626}
 .bar .lbl{overflow:hidden;text-overflow:ellipsis}
 .ic{font:600 11px var(--mono);padding:1px 6px;border-radius:4px;background:#3a3a3a;color:#e6e6e6;flex:none}
 .screen{--tbg:#0c0c0c;--tfg:#cccccc;flex:1;min-height:0;overflow-y:auto;padding:10px 12px;background:var(--tbg);color:var(--tfg);font:14.5px/1.25 'Cascadia Mono',Consolas,'JetBrains Mono',monospace;cursor:text;overflow-wrap:anywhere}
 .screen.cmd{--tbg:#0c0c0c;--tfg:#cccccc}
 .screen.ps{--tbg:#012456;--tfg:#eeedf0}
 .screen.lin{--tbg:#300a24;--tfg:#eeeeec}
+.screen.srv{--tbg:#04262b;--tfg:#d8f6f8}
 .screen[hidden]{display:none}
 .out div{white-space:pre-wrap;min-height:1.25em}
-.out .err{color:#e74856}
+.out .err{color:#f87171}
 .out .hl{color:inherit}
 .line{display:flex;align-items:baseline}
 .pr{white-space:pre;flex:none;max-width:70%;overflow:hidden;text-overflow:ellipsis;color:inherit}
 .line input{flex:1;background:transparent;border:0;outline:0;color:inherit;font:inherit;padding:0;caret-color:currentColor}
-.status{display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:space-between;align-items:center;padding:6px 12px;background:#1f1f1f;border-top:1px solid #000;color:#a0a0a0;font-size:12px}
-.status kbd{font:11px var(--mono);background:#2e2e2e;border-radius:3px;padding:0 4px;color:#e6e6e6}
+.status{display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:space-between;align-items:center;padding:6px 12px;background:#161616;border-top:1px solid #000;color:#9aa3ad;font-size:12px}
+.status kbd{background:#2a2a2a;border-color:#3a3a3a;color:#e6e6e6}
 .status .keys{display:flex;flex-wrap:wrap;gap:3px 6px;align-items:center}
 .lbl-corto{display:none}
 @media(max-width:700px){.screen{font-size:13.5px;padding:10px 12px}.line input{font-size:16px}.status .keys{display:none}.bar button{flex:1 1 0;justify-content:center;gap:6px;padding:0 6px;min-height:48px;font-size:13px}.bar .lbl{display:none}.bar .lbl-corto{display:inline}}
 @media(max-width:400px){.bar .ic{display:none}}
 
 /* panel de referencia */
-.deck{display:grid;grid-template-columns:330px minmax(0,1fr);margin-top:20px;background:var(--panel);border-radius:16px;min-height:480px;overflow:hidden}
+.deck{display:grid;grid-template-columns:330px minmax(0,1fr);margin-top:20px;background:var(--panel);border:1px solid var(--line);border-radius:12px;min-height:480px;overflow:hidden}
 @media(max-width:920px){.deck{grid-template-columns:1fr}}
 .menu{border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
 @media(max-width:920px){.menu{border-right:0;border-bottom:1px solid var(--line)}}
-.seg{display:flex;gap:4px;padding:4px;margin:14px 14px 0;background:var(--soft);border-radius:99px}
-.seg button{flex:1;min-height:38px;border:0;background:transparent;border-radius:99px;font:700 14px var(--body);color:var(--mute);padding:0 8px}
-.seg button[aria-selected=true]{background:var(--ink);color:#fff}
+.seg{display:flex;flex-wrap:wrap;gap:4px;padding:4px;margin:14px 14px 0;background:var(--soft);border-radius:10px}
+.seg button{flex:1 1 calc(50% - 4px);min-height:36px;border:0;background:transparent;border-radius:7px;font:600 13.5px var(--body);color:var(--mute);padding:0 8px;white-space:nowrap}
+.seg button[aria-selected=true]{background:var(--panel);color:var(--ink);box-shadow:0 0 0 1px var(--line-2),inset 0 -2px 0 var(--accent)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;padding:12px 14px 0}
-.chip{min-height:32px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:var(--panel);font:600 13px var(--body);color:var(--ink)}
-.chip[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:#fff}
-.buscar{margin:12px 14px 0;min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 14px;background:#fff;color:var(--ink);font-size:15px}
-.buscar:focus{outline:2px solid var(--amber);outline-offset:0;border-color:transparent}
+.chip{min-height:30px;padding:0 11px;border-radius:7px;border:1px solid var(--line-2);background:transparent;font:600 13px var(--body);color:var(--ink)}
+.chip[aria-pressed=true]{border-color:var(--accent);background:var(--accent-soft)}
+.buscar{margin:12px 14px 0;min-height:40px;border:1px solid var(--line-2);border-radius:8px;padding:0 12px;background:var(--bg);color:var(--ink);font-size:14.5px}
+.buscar:focus{outline:2px solid var(--accent);outline-offset:0;border-color:transparent}
 .meta{margin:12px 16px 0;font-size:13px;color:var(--mute)}
 .items{overflow-y:auto;padding:8px 8px 16px;flex:1;min-height:0;max-height:min(58vh,600px)}
 @media(max-width:920px){.items{max-height:340px}}
-.item{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:left;border:0;background:transparent;padding:10px 12px;border-radius:10px;color:var(--ink)}
+.item{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:left;border:0;background:transparent;padding:10px 12px;border-radius:8px;color:var(--ink)}
 .item:hover{background:var(--soft)}
-.item[aria-current=true]{background:var(--amber-soft);box-shadow:inset 3px 0 0 var(--amber)}
-.items.mono .it-t{font-family:var(--mono);font-weight:600;font-size:14.5px}
-.it-t{font-weight:700;font-size:15px;line-height:1.3}
+.item[aria-current=true]{background:var(--accent-soft);box-shadow:inset 3px 0 0 var(--accent)}
+.items.mono .it-t{font-family:var(--mono);font-weight:600;font-size:14px}
+.it-t{font-weight:600;font-size:14.5px;line-height:1.3}
 .it-s{font-size:13px;color:var(--mute);line-height:1.35}
-.item.done .it-s{color:var(--ok);font-weight:700}
+.item.done .it-s{color:var(--ok);font-weight:600}
 .vacio{padding:16px;color:var(--mute)}
 
-/* ficha */
-.doc{padding:32px 38px 40px;min-width:0}
+/* panel de sintaxis (ficha) */
+.doc{padding:28px 32px 36px;min-width:0}
 @media(max-width:600px){.doc{padding:22px 18px 30px}}
-.doc h2{font:800 clamp(28px,3.6vw,36px)/1.1 var(--head);letter-spacing:-.02em;margin:0 0 10px;overflow-wrap:anywhere}
-.doc h2 code{font:700 .9em var(--mono);letter-spacing:0}
-.doc-q{margin:0 0 22px;font-size:18px;color:var(--mute);max-width:58ch}
-.doc h3{font:700 17px var(--head);margin:28px 0 10px}
-.badge{display:inline-block;font:700 12.5px var(--body);padding:3px 11px;border-radius:99px;background:var(--soft);color:var(--mute);margin:0 0 6px}
+.doc h2{font:700 clamp(24px,3vw,30px)/1.15 var(--head);letter-spacing:-.02em;margin:0 0 10px;overflow-wrap:anywhere}
+.doc h2 code{font:600 .9em var(--mono);letter-spacing:0}
+.doc-q{margin:0 0 20px;font-size:16px;color:var(--mute);max-width:58ch}
+.doc h3{font:600 15px var(--head);margin:26px 0 10px;color:var(--ink)}
+.badge{display:inline-block;font:600 12.5px var(--body);padding:2px 10px;border-radius:6px;background:var(--soft);color:var(--mute);margin:0 0 6px}
 .badge.b{background:var(--ok-soft);color:var(--ok)}
-.badge.i{background:var(--amber-soft);color:#6b4b00}
-.badge.a{background:#fbe3dd;color:var(--err)}
-.sint{margin:0;background:var(--term);color:var(--term-ink);border-radius:12px;padding:14px 16px;font:14px/1.6 var(--mono);white-space:pre-wrap;overflow-x:auto}
+.badge.i{background:var(--warn-soft);color:var(--warn-ink)}
+.badge.a{background:var(--err-soft);color:var(--err)}
+.sint{margin:0;background:var(--term);color:var(--term-ink);border:1px solid var(--line);border-radius:8px;padding:12px 14px;font:13.5px/1.6 var(--mono);white-space:pre-wrap;overflow-x:auto}
 .opc{margin:0;padding-left:20px}
 .opc li{margin:6px 0}
 .ejs{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-.ejs li{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;padding:10px 12px;border:1px solid var(--line);border-radius:12px}
-.ejs code{font:14px var(--mono);overflow-wrap:anywhere}
-.ejs .sl{font-size:13px;color:var(--mute);font-weight:700}
-.ej{min-height:38px;padding:0 15px;border-radius:99px;border:1px solid var(--ink);background:var(--panel);font:700 14px var(--body);color:var(--ink);white-space:nowrap}
-.ej:hover{background:var(--amber);border-color:var(--amber)}
-.consejo{margin:26px 0 0;padding:14px 16px;background:var(--amber-soft);border-radius:12px;font-size:15.5px}
+.ejs li{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;padding:10px 12px;border:1px solid var(--line-2);border-radius:8px}
+.ejs code{font:13.5px var(--mono);overflow-wrap:anywhere}
+.ejs .sl{font-size:12.5px;color:var(--mute);font-weight:600}
+.ej{min-height:36px;padding:0 14px;border-radius:8px;border:1px solid var(--line-2);background:transparent;font:600 13.5px var(--body);color:var(--ink);white-space:nowrap}
+.ej:hover{border-color:var(--accent);color:var(--accent)}
+.consejo{margin:24px 0 0;padding:12px 14px;background:var(--accent-soft);border-left:3px solid var(--accent);border-radius:6px;font-size:15px}
 .paso-cmd{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
-.paso-cmd code{background:var(--soft);padding:6px 10px;border-radius:8px;font:14px var(--mono);overflow-wrap:anywhere}
-.tag-err{font:700 12.5px var(--body);color:var(--err);background:#fbe3dd;padding:3px 10px;border-radius:99px}
-.pasos{list-style:none;counter-reset:p;margin:0;padding:0;display:grid;gap:20px}
-.pasos>li{counter-increment:p;position:relative;padding-left:40px;font-size:16px}
-.pasos>li::before{content:counter(p);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font:700 13px/1 var(--head)}
+.paso-cmd code{background:var(--soft);padding:5px 9px;border-radius:6px;font:13.5px var(--mono);overflow-wrap:anywhere}
+.tag-err{font:600 12.5px var(--body);color:var(--err);background:var(--err-soft);padding:2px 9px;border-radius:6px}
+.pasos{list-style:none;counter-reset:p;margin:0;padding:0;display:grid;gap:18px}
+.pasos>li{counter-increment:p;position:relative;padding-left:38px;font-size:15px}
+.pasos>li::before{content:counter(p);position:absolute;left:0;top:0;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--on-ink);display:grid;place-items:center;font:600 12.5px/1 var(--head)}
 .pasos p{margin:0 0 4px}
-.salida{margin:10px 0 0;background:var(--term);color:var(--term-ink);border-radius:10px;padding:10px 13px;font:13px/1.55 var(--mono);white-space:pre-wrap;overflow-x:auto}
+.salida{margin:10px 0 0;background:var(--term);color:var(--term-ink);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font:13px/1.55 var(--mono);white-space:pre-wrap;overflow-x:auto}
 .errs{margin:0;display:grid;gap:12px}
-.errs>div{border-left:3px solid var(--err);padding:2px 0 2px 14px}
+.errs>div{border-left:2px solid var(--err);padding:2px 0 2px 14px}
 .errs dt{margin:0 0 2px}
-.errs dd{margin:0;font-size:15px}
+.errs dd{margin:0;font-size:14.5px}
 .doc code{background:var(--soft);padding:1px 6px;border-radius:5px;font-size:.92em}
 .doc .sint code,.doc .salida code{background:none;padding:0}
 details.sol{margin-top:6px}
-details.sol>summary{cursor:pointer;font-weight:700;min-height:38px;display:flex;align-items:center;text-decoration:underline;text-underline-offset:4px}
-.ex-estado{display:inline-flex;align-items:center;font:700 14px var(--body);padding:5px 13px;border-radius:99px;background:var(--soft);color:var(--mute);margin:0 0 6px}
+details.sol>summary{cursor:pointer;font-weight:600;min-height:36px;display:flex;align-items:center;color:var(--accent);text-decoration:underline;text-underline-offset:4px}
+.ex-estado{display:inline-flex;align-items:center;font:600 13px var(--body);padding:3px 10px;border-radius:6px;background:var(--soft);color:var(--mute);margin:0 0 6px}
 .ex-estado.ok{background:var(--ok-soft);color:var(--ok)}
-.pager{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:36px;padding-top:18px;border-top:1px solid var(--line)}
-.pager button{min-height:42px;padding:0 16px;border-radius:99px;border:1px solid var(--line);background:var(--panel);font:700 14px var(--body);color:var(--ink)}
-.pager button:not(:disabled):hover{border-color:var(--ink)}
+.pager{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:32px;padding-top:16px;border-top:1px solid var(--line)}
+.pager button{min-height:38px;padding:0 14px;border-radius:8px;border:1px solid var(--line-2);background:transparent;font:600 13.5px var(--body);color:var(--ink)}
+.pager button:not(:disabled):hover{border-color:var(--accent);color:var(--accent)}
 .pager button:disabled{opacity:.35;cursor:default}
-.pager span{font-size:14px;color:var(--mute)}
+.pager span{font-size:13.5px;color:var(--mute)}
 
 /* pie */
-.pie{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:40px;margin-top:56px;padding-top:30px;border-top:1px solid var(--line)}
+.pie{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:40px;margin-top:48px;padding-top:26px;border-top:1px solid var(--line)}
 @media(max-width:800px){.pie{grid-template-columns:1fr}}
-.pie h2{font:800 20px/1.2 var(--head);margin:0 0 10px}
+.pie h2{font:600 15px/1.2 var(--head);margin:0 0 8px}
 .pie p{margin:0;color:var(--mute);max-width:60ch}
-.pend{font-style:italic}
-.redes{display:flex;gap:16px;margin:0;padding:0;list-style:none}
-.redes a{display:block}
-.redes img{display:block;width:48px;height:48px}
-.redes a:hover{opacity:.8}
+.redes{display:flex;gap:12px;margin:0;padding:0;list-style:none}
+.redes a{display:block;border-radius:10px;border:1px solid var(--line-2);background:var(--panel);padding:5px}
+.redes img{display:block;width:40px;height:40px}
+.redes a:hover{border-color:var(--accent)}
+.disco{display:flex;flex-direction:column;gap:6px;min-width:0}
+.disco h2{margin:0;font:600 15px/1.2 var(--head)}
+.disco-botones{display:flex;flex-wrap:wrap;gap:8px}
+.disco-botones button{min-height:36px;padding:0 14px;border-radius:8px;border:1px solid var(--line-2);background:transparent;font:600 13.5px var(--body);color:var(--ink)}
+.disco-botones button:hover{border-color:var(--accent);color:var(--accent)}
+.acc{min-height:36px;padding:0 14px;border-radius:8px;border:1px solid var(--line-2);background:transparent;font:600 13.5px var(--body);color:var(--ink)}
+.acc:hover{border-color:var(--accent);color:var(--accent)}
+.esc-acc{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:12px 0 0}
+.pistas{margin:8px 0 12px;padding-left:22px;font-size:15px;line-height:1.5}
+.aviso{margin:0;font-size:13.5px;color:var(--mute);min-height:1.4em}
+.aviso.err{color:var(--err)}
 
-/* escritorio: menú, ficha y terminal a la vista a la vez, sin desplazar la página */
+/* escritorio: terminal (48), menú (24) y sintaxis (28) a la vista a la vez */
 @media (min-width:1180px) and (max-width:1259px){
   .bar .lbl{display:none}
   .bar .lbl-corto{display:inline}
@@ -163,25 +195,28 @@ details.sol>summary{cursor:pointer;font-weight:700;min-height:38px;display:flex;
   .app{max-width:none;height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:14px;padding:16px 16px 12px}
   .top{padding:0;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"title estado" "sub estado";align-items:center;column-gap:24px;row-gap:2px}
   .top>div:first-child{display:contents}
-  .top h1{grid-area:title;margin:0;font-size:26px;white-space:nowrap}
-  .top p{grid-area:sub;margin:0;font-size:14.5px;max-width:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .top h1{grid-area:title;margin:0;font-size:24px;white-space:nowrap}
+  .top p{grid-area:sub;margin:0;font-size:14px;max-width:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
   .estado{grid-area:estado}
-  .seg button{padding:0 4px;font-size:13.5px}
+  .seg button{padding:0 4px;font-size:13px}
   .bar button{padding:0 14px}
-  .work{display:grid;grid-template-columns:minmax(0,1.2fr) 270px minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:14px;min-height:0}
-  .deck{display:contents;margin:0}
-  .menu{grid-column:2;grid-row:1;border-right:0;min-height:0;height:100%;background:var(--panel);border-radius:16px;overflow:hidden}
+  .work{display:grid;grid-template-columns:minmax(0,48fr) minmax(0,24fr) minmax(0,28fr);grid-template-rows:minmax(0,1fr);gap:14px;min-height:0}
+  .work.plegado{grid-template-columns:minmax(0,48fr) minmax(0,24fr)}
+  .deck{display:contents;margin:0;border:0;background:none}
+  .menu{grid-column:2;grid-row:1;border:1px solid var(--line);min-height:0;height:100%;background:var(--panel);border-radius:12px;overflow:hidden}
   .items{max-height:none}
-  .doc{grid-column:3;grid-row:1;min-height:0;height:100%;overflow-y:auto;background:var(--panel);border-radius:16px;padding:24px 26px 26px}
+  .doc{grid-column:3;grid-row:1;min-height:0;height:100%;overflow-y:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px 24px 24px}
   .stage{grid-column:1;grid-row:1;height:auto;min-height:0}
   .screen{min-height:0}
-  .pie{margin:0;padding:12px 0 0;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:nowrap}
+  .pie{margin:0;padding:10px 0 0;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:nowrap}
   .pie>section{display:flex;align-items:center;gap:14px;min-width:0}
-  .pie h2{margin:0;font-size:15px;white-space:nowrap}
-  .pie p{font-size:14px}
-  .redes{gap:10px}
-  .redes img{width:32px;height:32px}
+  .pie h2{margin:0;font-size:14px;white-space:nowrap}
+  .pie p{font-size:13.5px}
+  .redes{gap:8px}
+  .redes img{width:28px;height:28px}
+  .redes a{padding:4px}
 }
+.work.plegado .doc{display:none}
 </style>
 </head>
 <body>
@@ -189,13 +224,18 @@ details.sol>summary{cursor:pointer;font-weight:700;min-height:38px;display:flex;
 
   <header class="top">
     <div>
-      <h1><svg class="marca" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#121212"/><path d="M8.5 11.5 14 16l-5.5 4.5" fill="none" stroke="#f2a900" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M16.5 21.5h7" stroke="#f3f3ef" stroke-width="2.8" stroke-linecap="round"/></svg>Simulador de terminal</h1>
-      <p>Practica CMD, PowerShell y Linux en un disco virtual. Nada de lo que escribes toca tu equipo.</p>
+      <h1><svg class="marca" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#1E293B"/><path d="M8.5 11.5 14 16l-5.5 4.5" fill="none" style="stroke:var(--accent)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M16.5 21.5h7" stroke="#E2E8F0" stroke-width="2.8" stroke-linecap="round"/></svg>Simulador de terminal</h1>
+      <p>Practica CMD, PowerShell, Linux y un servidor de laboratorio en un disco virtual. Nada de lo que escribes toca tu equipo.</p>
     </div>
     <div class="estado">
-      <p class="prog-global" aria-live="polite"><b id="total">0/28</b> completados</p>
+      <p class="prog-global" aria-live="polite">Retos: <b id="total">0/28</b></p>
       <div class="barra" aria-hidden="true"><i id="gfill"></i></div>
-      <button id="reset" type="button">Reiniciar discos</button>
+      <div class="ajustes">
+        <button id="tema" type="button" aria-pressed="false">Tema claro</button>
+        <button id="plegar" type="button" aria-pressed="false">Ocultar sintaxis</button>
+        <label class="sinayuda"><input type="checkbox" id="sinayuda"> Sin ayuda</label>
+        <button id="reset" type="button">Reiniciar discos</button>
+      </div>
     </div>
   </header>
 
@@ -205,6 +245,7 @@ details.sol>summary{cursor:pointer;font-weight:700;min-height:38px;display:flex;
       <button role="tab" id="tab-cmd" aria-controls="scr-cmd" aria-selected="true" tabindex="0" data-s="cmd"><span class="ic">C:\</span><span class="lbl">Símbolo del sistema</span><span class="lbl-corto">CMD</span></button>
       <button role="tab" id="tab-ps" aria-controls="scr-ps" aria-selected="false" tabindex="-1" data-s="ps"><span class="ic ps">PS</span><span class="lbl">PowerShell</span><span class="lbl-corto">PowerShell</span></button>
       <button role="tab" id="tab-lin" aria-controls="scr-lin" aria-selected="false" tabindex="-1" data-s="lin"><span class="ic lin">bash</span><span class="lbl">Linux</span><span class="lbl-corto">Linux</span></button>
+      <button role="tab" id="tab-srv" aria-controls="scr-srv" aria-selected="false" tabindex="-1" data-s="srv"><span class="ic srv">web01</span><span class="lbl">Servidor</span><span class="lbl-corto">Servidor</span></button>
     </div>
     <div class="screen cmd" id="scr-cmd" role="tabpanel" aria-labelledby="tab-cmd">
       <div class="out" role="log" aria-live="polite"></div>
@@ -218,6 +259,10 @@ details.sol>summary{cursor:pointer;font-weight:700;min-height:38px;display:flex;
       <div class="out" role="log" aria-live="polite"></div>
       <div class="line"><span class="pr"></span><input aria-label="Comando de Linux" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
     </div>
+    <div class="screen srv" id="scr-srv" role="tabpanel" aria-labelledby="tab-srv" hidden>
+      <div class="out" role="log" aria-live="polite"></div>
+      <div class="line"><span class="pr"></span><input aria-label="Comando del servidor" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
+    </div>
     <div class="status">
       <span><span id="st-shell">Símbolo del sistema</span> · <span id="st-runs">0 comandos en esta sesión</span></span>
       <span class="keys"><kbd>↑</kbd><kbd>↓</kbd> historial <kbd>Tab</kbd> completa <kbd>Ctrl</kbd>+<kbd>L</kbd> limpia <kbd>Ctrl</kbd>+<kbd>C</kbd> cancela</span>
@@ -230,6 +275,7 @@ details.sol>summary{cursor:pointer;font-weight:700;min-height:38px;display:flex;
         <button type="button" role="tab" data-mode="com" aria-selected="true">Comandos</button>
         <button type="button" role="tab" data-mode="lec" aria-selected="false">Lecciones</button>
         <button type="button" role="tab" data-mode="ex" aria-selected="false">Retos</button>
+        <button type="button" role="tab" data-mode="esc" aria-selected="false">Escenarios</button>
       </div>
       <div class="chips" id="chips" role="group" aria-label="Consola"></div>
       <input class="buscar" id="buscar" type="search" placeholder="Buscar" aria-label="Buscar en la lista">
@@ -243,7 +289,16 @@ details.sol>summary{cursor:pointer;font-weight:700;min-height:38px;display:flex;
   <footer class="pie">
     <section aria-labelledby="h-valor">
       <h2 id="h-valor">Concepto de valor</h2>
-      <p class="pend">Pendiente: aquí irá el concepto de valor del proyecto.</p>
+      <p>Sandbox multi-shell seguro para entrenar administración, soporte y diagnóstico en CMD, PowerShell y Linux mediante disco virtual aislado y retos basados en escenarios reales.</p>
+    </section>
+    <section class="disco" aria-labelledby="h-disco">
+      <h2 id="h-disco">Disco virtual</h2>
+      <div class="disco-botones">
+        <button id="exportar" type="button">Exportar</button>
+        <button id="importar" type="button">Importar</button>
+        <input id="fichero" type="file" accept=".json,application/json" hidden>
+      </div>
+      <p id="aviso" class="aviso" role="status"></p>
     </section>
     <section aria-labelledby="h-cred">
       <h2 id="h-cred">Créditos</h2>
@@ -258,7 +313,14 @@ details.sol>summary{cursor:pointer;font-weight:700;min-height:38px;display:flex;
 
 </div>
 
+<script src="core/vfs.js"></script>
+<script src="core/runtime.js"></script>
+<script src="sim/topology.js"></script>
+<script src="sim/procesos.js"></script>
+<script src="core/parser.js"></script>
+<script src="core/escenarios.js"></script>
 <script src="engine.js"></script>
+<script src="sim/laboratorio.js"></script>
 <script src="linux.js"></script>
 <script src="lecciones.js"></script>
 <script src="comandos.js"></script>
@@ -266,35 +328,40 @@ details.sol>summary{cursor:pointer;font-weight:700;min-height:38px;display:flex;
 {
 const CMD = TermEngine, LIN = LinuxEngine, LEC = LECCIONES;
 const COM = ComandosRef.buildComandos(CMD, LIN);
-const KEY = 'simterm-v1', KEY_LIN = 'simterm-lin-v1';
-const ORDER = ['cmd', 'ps', 'lin'];
-const TITLES = { cmd: 'Símbolo del sistema', ps: 'PowerShell', lin: 'Linux · bash' };
+const KEY = 'simterm-v1', KEY_LIN = 'simterm-lin-v1', KEY_SRV = 'simterm-srv-v1';
+const SRV = { createState: LIN.createStateServidor };
+const ORDER = ['cmd', 'ps', 'lin', 'srv'];
+const TITLES = { cmd: 'Símbolo del sistema', ps: 'PowerShell', lin: 'Linux · bash', srv: 'Servidor · web01' };
 const NIVEL = { 'Básico': 'b', 'Intermedio': 'i', 'Avanzado': 'a' };
-const SHELL_NAME = { cmd: 'CMD', ps: 'PowerShell', lin: 'Linux', win: 'Windows' };
-const SHELLS = { com: ['cmd', 'ps', 'lin'], lec: ['cmd', 'ps', 'lin'], ex: ['win', 'lin'] };
+const SHELL_NAME = { cmd: 'CMD', ps: 'PowerShell', lin: 'Linux', srv: 'Servidor', win: 'Windows' };
+const SHELLS = { com: ['cmd', 'ps', 'lin', 'srv'], lec: ['cmd', 'ps', 'lin'], ex: ['win', 'lin'], esc: ['cmd', 'ps', 'lin', 'srv'] };
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const load = (k, E) => { try { return E.createState(JSON.parse(localStorage.getItem(k))); } catch (e) { return E.createState(); } };
-let st = load(KEY, CMD), lst = load(KEY_LIN, LIN);
+let st = load(KEY, CMD), lst = load(KEY_LIN, LIN), sst = load(KEY_SRV, SRV);
 const save = () => {
   try {
-    localStorage.setItem(KEY, JSON.stringify({ fs: st.fs, env: st.env, done: st.done }));
-    localStorage.setItem(KEY_LIN, JSON.stringify({ fs: lst.fs, env: lst.env, done: lst.done, procs: lst.procs }));
+    localStorage.setItem(KEY, JSON.stringify({ fs: st.fs, env: st.env, done: st.done, red: st.red, procs: st.procs }));
+    localStorage.setItem(KEY_LIN, JSON.stringify({ fs: lst.fs, env: lst.env, done: lst.done, procs: lst.procs, red: lst.red }));
+    localStorage.setItem(KEY_SRV, JSON.stringify({ fs: sst.fs, env: sst.env, done: sst.done, procs: sst.procs, red: sst.red, servicios: sst.servicios }));
   } catch (e) {}
 };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const md = s => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>');
 const doneEx = (sh, x) => (sh === 'lin' ? !!lst.done[x.id] : !!st.done[x.id]);
+// Disco (estado) de una sesión y de una consola de escenario.
+const discoDe = s => (s.t === 'srv' ? sst : s.t === 'lin' ? lst : st);
+const discoPorConsola = c => (c === 'srv' ? sst : c === 'lin' ? lst : st);
 
 // ---------- consolas ----------
 const S = {};
 for (const t of ORDER) {
   const scr = document.getElementById('scr-' + t);
   S[t] = { t, scr, out: scr.querySelector('.out'), pr: scr.querySelector('.pr'), inp: scr.querySelector('input'),
-    tab: document.getElementById('tab-' + t), se: t === 'lin' ? LIN.newSession() : CMD.newSession(t), hi: null, draft: '', comp: null, runs: 0 };
+    tab: document.getElementById('tab-' + t), se: t === 'cmd' || t === 'ps' ? CMD.newSession(t) : LIN.newSession(t === 'srv'), hi: null, draft: '', comp: null, runs: 0, job: null, timer: null };
 }
 let cur = S.cmd;
-const isLin = s => s.t === 'lin';
+const isLin = s => s.t === 'lin' || s.t === 'srv';   // Linux del PC y servidor: misma gramática de comandos
 const eng = s => (isLin(s) ? LIN : CMD);
 
 function print(s, arr) {
@@ -309,13 +376,31 @@ function print(s, arr) {
   while (s.out.childElementCount > 3000) s.out.firstChild.remove();
 }
 const refresh = s => { s.pr.textContent = eng(s).prompt(s.se); s.scr.scrollTop = s.scr.scrollHeight; };
+// ---------- trabajos en marcha (ping -t): una línea por intervalo, Ctrl+C para parar ----------
+function mostrar(s, lineas) { print(s, lineas.map(t => ({ t }))); }
+function pararTrabajo(s) { clearInterval(s.timer); s.timer = null; s.job = null; }
+function empezarTrabajo(s, job) {
+  s.job = job;
+  s.timer = setInterval(() => {
+    const x = job.avanzar();
+    mostrar(s, x.lineas);
+    if (x.fin) { pararTrabajo(s); refresh(s); }
+  }, job.intervaloMs);
+}
+function cancelarTrabajo(s) {
+  const x = s.job.cancelar();
+  pararTrabajo(s);
+  mostrar(s, x.lineas);
+  refresh(s);
+}
 function boot(s) {
+  pararTrabajo(s);
   s.out.textContent = '';
   s.runs = 0;
-  s.se = isLin(s) ? LIN.newSession() : CMD.newSession(s.t);
+  s.se = isLin(s) ? LIN.newSession(s.t === 'srv') : CMD.newSession(s.t);
   s.scr.style.removeProperty('--tbg'); s.scr.style.removeProperty('--tfg');
   s.tab.querySelector('.lbl').textContent = TITLES[s.t];
-  const banner = isLin(s) ? LIN.BANNER : CMD.BANNER[s.t];
+  const banner = isLin(s) ? (s.t === 'srv' ? LIN.BANNER_SERVIDOR : LIN.BANNER) : CMD.BANNER[s.t];
   print(s, banner.split('\n').map((t, i) => ({ t, c: i === 0 ? 'hl' : '' })));
   refresh(s);
 }
@@ -326,16 +411,19 @@ function updateStatus() {
 function run(s, line) {
   print(s, [{ t: eng(s).prompt(s.se) + line }]);
   s.runs++;
-  const r = isLin(s) ? LIN.exec(lst, s.se, line) : CMD.exec(st, s.se, line);
+  ESC.registrarUso(discoDe(s).done, line);
+  const r = isLin(s) ? LIN.exec(discoDe(s), s.se, line) : CMD.exec(st, s.se, line);
   if (r.clear) s.out.textContent = '';
   print(s, r.out);
+  if (r.job) empezarTrabajo(s, r.job);
   if (r.color !== undefined) {
     if (r.color) { s.scr.style.setProperty('--tbg', r.color.bg); s.scr.style.setProperty('--tfg', r.color.fg); }
     else { s.scr.style.removeProperty('--tbg'); s.scr.style.removeProperty('--tfg'); }
   }
   if (r.title !== undefined) s.tab.querySelector('.lbl').textContent = r.title || TITLES[s.t];
   if (r.reset) print(s, [{ t: '' }, { t: isLin(s) ? '[Sesión cerrada con exit. Se abrió una terminal nueva.]' : '[La sesión terminó. Se abrió una nueva.]' }, { t: '' }]);
-  if (isLin(s)) LIN.checkExercises(lst); else CMD.checkExercises(st);
+  if (isLin(s)) LIN.checkExercises(discoDe(s)); else CMD.checkExercises(st);
+  comprobarEscenarios(s);
   save();
   paintGlobal();
   renderNav();
@@ -344,6 +432,7 @@ function run(s, line) {
 }
 function pick(s) {
   cur = s;
+  document.documentElement.dataset.s = s.t;   // acento de la consola activa
   for (const x of Object.values(S)) {
     const on = x === s;
     x.tab.setAttribute('aria-selected', on); x.tab.tabIndex = on ? 0 : -1; x.scr.hidden = !on;
@@ -357,6 +446,9 @@ for (const s of Object.values(S)) {
   s.inp.addEventListener('input', () => { s.comp = null; });
   s.inp.addEventListener('keydown', e => {
     const h = s.se.hist, inp = s.inp;
+    // Con un trabajo en marcha, Ctrl+C lo para y Enter no lanza otro comando.
+    if (s.job && e.ctrlKey && /^c$/i.test(e.key)) { e.preventDefault(); cancelarTrabajo(s); return; }
+    if (s.job && e.key === 'Enter') { e.preventDefault(); return; }
     if (e.key === 'Enter') {
       e.preventDefault();
       const v = inp.value; inp.value = ''; s.hi = null; s.comp = null;
@@ -370,7 +462,7 @@ for (const s of Object.values(S)) {
       inp.setSelectionRange(inp.value.length, inp.value.length);
     } else if (e.key === 'Tab') {
       e.preventDefault();
-      if (!s.comp) s.comp = { list: isLin(s) ? LIN.complete(lst, s.se, inp.value) : CMD.complete(st, s.se, inp.value), i: -1 };
+      if (!s.comp) s.comp = { list: isLin(s) ? LIN.complete(discoDe(s), s.se, inp.value) : CMD.complete(st, s.se, inp.value), i: -1 };
       const c = s.comp;
       if (!c.list.length) return;
       c.i = (c.i + (e.shiftKey ? -1 : 1) + c.list.length) % c.list.length;
@@ -400,11 +492,12 @@ function put(t, text) {
 document.addEventListener('click', e => { const b = e.target.closest('.ej'); if (b) put(b.dataset.t, b.dataset.c); });
 
 // ---------- panel de referencia ----------
-const nav = { mode: 'com', shell: 'cmd', key: null, q: '', visible: [] };
+const nav = { mode: 'com', shell: 'cmd', key: null, q: '', visible: [], pista: {} };
 
 function itemsFor() {
   if (nav.mode === 'com') return COM[nav.shell].map(c => ({ key: c.n, title: c.n, sub: c.q, c }));
   if (nav.mode === 'lec') return LEC[nav.shell].map((l, i) => ({ key: String(i), title: l.titulo, sub: l.nivel, l }));
+  if (nav.mode === 'esc') return ESCS.filter(e => e.consola === nav.shell).map(e => ({ key: e.id, title: e.titulo, sub: escHecho(e) ? 'Completado' : 'Pendiente', e, done: escHecho(e) }));
   const lista = nav.shell === 'lin' ? LIN.EXERCISES : CMD.EXERCISES;
   return lista.map(x => {
     const done = doneEx(nav.shell, x);
@@ -420,7 +513,8 @@ function renderNav() {
   nav.visible = lista;
   if (!lista.some(i => i.key === nav.key)) nav.key = lista.length ? lista[0].key : null;
   const meta = document.getElementById('meta');
-  if (nav.mode === 'ex') meta.textContent = `${todos.filter(i => i.done).length} de ${todos.length} completados`;
+  if (nav.mode === 'esc') meta.textContent = escError ? ESC_ERROR : progresoEsc();
+  else if (nav.mode === 'ex') meta.textContent =`${todos.filter(i => i.done).length} de ${todos.length} completados`;
   else if (nav.mode === 'com') meta.textContent = `${lista.length} ${lista.length === 1 ? 'comando' : 'comandos'}`;
   else meta.textContent = `${lista.length} lecciones`;
   const items = document.getElementById('items');
@@ -465,19 +559,26 @@ function docLec(l) {
 function docEx(x) {
   const hecho = doneEx(nav.shell, x);
   const sol = nav.shell === 'lin' ? [['lin', x.lin]] : [['cmd', x.cmd], ['ps', x.ps]];
+  // En modo sin ayuda no se muestra la solución.
+  const solucion = sinAyuda ? '' : `<details class="sol"><summary>Ver la solución</summary>
+      <ul class="ejs">${sol.map(([t, c]) => `<li><span class="sl">${SHELL_NAME[t]}</span><code>${esc(c)}</code><button class="ej" type="button" data-t="${t}" data-c="${esc(c)}">Escribir en la consola</button></li>`).join('')}</ul>
+    </details>`;
   return `<h2>${esc(x.title)}</h2>
     <p class="doc-q">${esc(x.text)}</p>
     <span class="ex-estado${hecho ? ' ok' : ''}">${hecho ? 'Completado' : 'Pendiente'}</span>
-    <details class="sol"><summary>Ver la solución</summary>
-      <ul class="ejs">${sol.map(([t, c]) => `<li><span class="sl">${SHELL_NAME[t]}</span><code>${esc(c)}</code><button class="ej" type="button" data-t="${t}" data-c="${esc(c)}">Escribir en la consola</button></li>`).join('')}</ul>
-    </details>
+    ${solucion}
     ${pager()}`;
 }
 function renderDoc() {
   const doc = document.getElementById('doc');
   const it = nav.visible.find(i => i.key === nav.key);
+  // Modo sin ayuda: la referencia y las lecciones (la sintaxis) no se muestran.
+  if (sinAyuda && (nav.mode === 'com' || nav.mode === 'lec')) {
+    doc.innerHTML = '<p class="consejo"><strong>Modo sin ayuda.</strong> La sintaxis está oculta. Usa help, man o Get-Help en la consola.</p>';
+    return;
+  }
   if (!it) { doc.innerHTML = '<p class="vacio">Elige algo de la lista.</p>'; return; }
-  doc.innerHTML = nav.mode === 'com' ? docCom(it.c) : nav.mode === 'lec' ? docLec(it.l) : docEx(it.x);
+  doc.innerHTML = nav.mode === 'com' ? docCom(it.c) : nav.mode === 'lec' ? docLec(it.l) : nav.mode === 'esc' ? docEsc(it.e) : docEx(it.x);
 }
 for (const b of document.querySelectorAll('[data-mode]')) {
   b.addEventListener('click', () => {
@@ -495,6 +596,10 @@ document.querySelector('.menu').addEventListener('click', e => {
   if (it) { nav.key = it.dataset.key; renderNav(); }
 });
 document.getElementById('doc').addEventListener('click', e => {
+  const pr = e.target.closest('[data-prep]');
+  if (pr) { prepararEscenario(ESCS.find(x => x.id === pr.dataset.prep)); return; }
+  const pi = e.target.closest('[data-pista]');
+  if (pi) { const id = pi.dataset.pista; nav.pista[id] = Math.min(3, (nav.pista[id] || 0) + 1); renderDoc(); return; }
   const sp = e.target.closest('[data-step]');
   if (!sp) return;
   const i = nav.visible.findIndex(x => x.key === nav.key);
@@ -502,6 +607,62 @@ document.getElementById('doc').addEventListener('click', e => {
   if (n) { nav.key = n.key; renderNav(); document.querySelector('.deck').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); }
 });
 document.getElementById('buscar').addEventListener('input', e => { nav.q = e.target.value.trim().toLowerCase(); renderNav(); });
+
+// ---------- escenarios: retos con preparación, pistas en tres niveles y pruebas ----------
+const ESC = window.Escenarios;
+let ESCS = [], escError = false;
+const ESC_ERROR = 'No se pudieron cargar los escenarios. Abre la página desde su dirección web, no desde un archivo local.';
+let sinAyuda = localStorage.getItem('simterm-sin-ayuda') === '1';
+const escHecho = e => !!discoPorConsola(e.consola).done['esc:' + e.id];
+function progresoEsc() {
+  const a = ESC.progreso(st.done), b = ESC.progreso(lst.done), c = ESC.progreso(sst.done);
+  return `Retos: ${a.retos + b.retos + c.retos} de ${ESCS.length} · Comandos explorados: ${a.explorados + b.explorados + c.explorados}`;
+}
+async function cargarEscenarios() {
+  try {
+    const datos = await (await fetch('challenges.json')).json();
+    ESCS = datos.retos.filter(e => { const err = ESC.validar(e); if (err) console.warn(err); return !err; });
+  } catch (err) { ESCS = []; escError = true; }
+  renderNav();
+}
+// Reinicia el disco de la consola del reto (CMD y PowerShell comparten disco) y monta el reto.
+function prepararEscenario(e) {
+  if (!e) return;
+  const s = S[e.consola];
+  if (e.consola === 'srv') { const hecho = sst.done; sst = LIN.createStateServidor(); sst.done = hecho; boot(S.srv); }
+  else if (e.consola === 'lin') { const hecho = lst.done; lst = LIN.createState(); lst.done = hecho; boot(S.lin); }
+  else { const hecho = st.done; st = CMD.createState(); st.done = hecho; boot(S.cmd); boot(S.ps); }
+  ESC.preparar(e, discoDe(s), l => (isLin(s) ? LIN.exec(discoDe(s), s.se, l) : CMD.exec(st, s.se, l)));
+  s.se.hist.length = 0;
+  pick(s);
+  print(s, [{ t: `[Reto preparado: ${e.titulo}. Lee el objetivo en el panel.]`, c: 'hl' }]);
+  save(); paintGlobal(); renderNav(); updateStatus();
+  s.inp.focus({ preventScroll: true });
+}
+// Tras cada comando: marca como completados los retos de esta consola que ya cumplen sus pruebas.
+function comprobarEscenarios(s) {
+  const disco = discoDe(s);
+  for (const e of ESCS) {
+    if (discoPorConsola(e.consola) !== disco) continue;   // el reto va en el disco de esta consola
+    if (disco.done['esc:' + e.id] || !ESC.evaluar(e, disco.fs, disco).ok) continue;
+    disco.done['esc:' + e.id] = Date.now();
+    print(s, [{ t: `✔ Reto completado: ${e.titulo}`, c: 'hl' }]);
+  }
+}
+function docEsc(e) {
+  const hecho = escHecho(e), nivel = nav.pista[e.id] || 0, consola = SHELL_NAME[e.consola];
+  return `<h2>${esc(e.titulo)}</h2>
+    <p class="doc-q">${md(e.objetivo)}</p>
+    <span class="ex-estado${hecho ? ' ok' : ''}">${hecho ? 'Completado' : 'Pendiente'}</span>
+    <div class="esc-acc"><button type="button" class="acc" data-prep="${esc(e.id)}">Preparar el reto en ${consola}</button>
+      <span class="doc-q">Reinicia el disco de ${consola} y monta el reto.</span></div>
+    ${sinAyuda
+      ? '<p class="consejo"><strong>Modo sin ayuda.</strong> No hay pistas ni solución. Usa la ayuda de los comandos (help, man o Get-Help).</p>'
+      : `<h3>Pistas</h3>
+        <ol class="pistas">${e.pistas.slice(0, nivel).map(p => `<li>${esc(p)}</li>`).join('')}</ol>
+        ${nivel < 3 ? `<button type="button" class="acc" data-pista="${esc(e.id)}">${nivel ? 'Siguiente pista' : 'Dame una pista'} (${nivel}/3)</button>` : '<p class="doc-q">Ya tienes las tres pistas.</p>'}`}
+    ${pager()}`;
+}
 
 // ---------- progreso ----------
 function paintGlobal() {
@@ -521,9 +682,34 @@ rb.addEventListener('click', () => {
     return;
   }
   clearTimeout(armed); armed = null; rb.classList.remove('arm'); rb.textContent = 'Reiniciar discos';
-  st = CMD.createState(); lst = LIN.createState(); save();
+  st = CMD.createState(); lst = LIN.createState(); sst = LIN.createStateServidor(); save();
   Object.values(S).forEach(boot);
   paintGlobal(); renderNav(); updateStatus(); cur.inp.focus({ preventScroll: true });
+});
+
+// ---------- disco: exportar e importar ----------
+const aviso = document.getElementById('aviso');
+const avisar = (texto, error) => { aviso.textContent = texto; aviso.classList.toggle('err', !!error); };
+document.getElementById('exportar').addEventListener('click', () => {
+  const url = URL.createObjectURL(new Blob([VFS.exportar({ cmd: st, lin: lst, srv: sst })], { type: 'application/json' }));
+  const a = document.createElement('a');
+  a.href = url; a.download = 'simulador-disco.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  avisar('Disco exportado.');
+});
+const fichero = document.getElementById('fichero');
+document.getElementById('importar').addEventListener('click', () => fichero.click());
+fichero.addEventListener('change', async () => {
+  const f = fichero.files[0];
+  fichero.value = '';
+  if (!f) return;
+  const r = VFS.importar(await f.text());
+  if (!r.ok) { avisar('No se importó: ' + r.error, true); return; }
+  st = CMD.createState(r.estado.cmd); lst = LIN.createState(r.estado.lin); sst = LIN.createStateServidor(r.estado.srv); save();
+  Object.values(S).forEach(boot);
+  paintGlobal(); renderNav(); updateStatus(); cur.inp.focus({ preventScroll: true });
+  avisar('Disco importado.');
 });
 
 // ---------- arranque ----------
@@ -531,6 +717,37 @@ Object.values(S).forEach(boot);
 paintGlobal();
 renderNav();
 pick(S.cmd);
+const sinCaja = document.getElementById('sinayuda');
+sinCaja.checked = sinAyuda;
+sinCaja.addEventListener('change', () => {
+  sinAyuda = sinCaja.checked;
+  try { localStorage.setItem('simterm-sin-ayuda', sinAyuda ? '1' : '0'); } catch (err) {}
+  renderDoc();
+});
+// ---------- tema (oscuro por defecto) y panel de sintaxis plegable ----------
+const temaBoton = document.getElementById('tema');
+let tema = localStorage.getItem('simterm-tema') === 'claro' ? 'claro' : 'oscuro';
+const aplicarTema = () => {
+  if (tema === 'claro') document.documentElement.dataset.tema = 'claro';
+  else delete document.documentElement.dataset.tema;
+  temaBoton.textContent = tema === 'claro' ? 'Tema oscuro' : 'Tema claro';
+  temaBoton.setAttribute('aria-pressed', String(tema === 'claro'));
+};
+temaBoton.addEventListener('click', () => {
+  tema = tema === 'claro' ? 'oscuro' : 'claro';
+  try { localStorage.setItem('simterm-tema', tema); } catch (err) {}
+  aplicarTema();
+});
+aplicarTema();
+const plegarBoton = document.getElementById('plegar');
+const trabajo = document.querySelector('.work');
+plegarBoton.addEventListener('click', () => {
+  const plegado = !trabajo.classList.contains('plegado');
+  trabajo.classList.toggle('plegado', plegado);
+  plegarBoton.setAttribute('aria-pressed', String(plegado));
+  plegarBoton.textContent = plegado ? 'Mostrar sintaxis' : 'Ocultar sintaxis';
+});
+cargarEscenarios();
 S.cmd.inp.focus({ preventScroll: true });
 }
 </script>

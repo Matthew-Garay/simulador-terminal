@@ -99,19 +99,24 @@
   const limpia = e => e.split('   →')[0].trim();
 
   function buildComandos(TE, LE) {
-    const lin = Object.entries(LE.MAN).map(([n, m]) => ({
-      n, q: m.resumen, s: m.sintaxis,
-      o: m.opciones.filter(x => !x.startsWith('(')),
-      ej: m.ejemplos.map(limpia),
-      t: LIN_TIPS[n] || '',
-    }));
+    // Consola Linux del PC: sin los comandos de servidor. Consola srv: todos.
+    const enLista = (sololaServidor) => Object.entries(LE.MAN)
+      .filter(([, m]) => sololaServidor || !m.servidor)
+      .map(([n, m]) => ({
+        n, q: m.resumen, s: m.sintaxis,
+        o: m.opciones.filter(x => !x.startsWith('(')),
+        ej: m.ejemplos.map(limpia),
+        t: LIN_TIPS[n] || '',
+      }));
+    const lin = enLista(false);
+    const srv = enLista(true);
     const cmd = Object.entries(TE.CMD_HELP).map(([n, [q, s]]) => ({
       n, q, s, o: [], ej: EJ_CMD[n] || [], t: CMD_TIPS[n] || '',
     }));
     const ps = Object.entries(TE.PS_HELP).map(([n, h]) => ({
       n, q: h[0], s: h[1] || '', o: [], ej: EJ_PS[n] || [...new Set(h.slice(2))], t: PS_TIPS[n] || '',
     }));
-    return { lin, cmd, ps };
+    return { lin, srv, cmd, ps };
   }
 
   const api = { buildComandos, LIN_TIPS, CMD_TIPS, PS_TIPS, EJ_CMD, EJ_PS };

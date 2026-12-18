@@ -1,0 +1,17 @@
+{
+  "id": "incidente-fuerza-bruta",
+  "titulo": "Incidente 2: quién intenta entrar",
+  "consola": "srv",
+  "objetivo": "web01 recibe intentos de entrar por SSH. Lee /var/log/auth.log, averigua la IP que más lo intenta y escribe solo esa IP en /home/alumno/ip-atacante.txt.",
+  "preparacion": {},
+  "pistas": [
+    "El registro es de root, así que léelo con sudo. Busca las líneas con Failed y cuenta por IP.",
+    "grep filtra las líneas; awk sale la columna de la IP; sort y uniq -c cuentan; sort -rn ordena de mayor a menor.",
+    "sudo grep Failed /var/log/auth.log | awk '{print $11}' | sort | uniq -c | sort -rn | head -1, y después escribe la IP en el archivo."
+  ],
+  "pruebas": [
+    { "tipo": "lineas", "ruta": "/home/alumno/ip-atacante.txt", "exactas": ["203.0.113.45"] },
+    { "tipo": "noContiene", "ruta": "/home/alumno/ip-atacante.txt", "texto": "198.51.100.7" }
+  ],
+  "solucion": ["echo 203.0.113.45 > /home/alumno/ip-atacante.txt"]
+}
