@@ -15,7 +15,6 @@ Practica **CMD**, **PowerShell** y **Linux (bash)** en el navegador, sobre disco
   - No simulado: `$(…)`, `break`, `continue`, procesos en segundo plano `&` y redirección de otros descriptores.
 - **Lecciones paso a paso** (23): 11 de Linux, 6 de CMD y 6 de PowerShell. Cada paso con comando trae un botón **Usar en la consola**.
 - **15 ejercicios de Linux y 13 de CMD/PowerShell,** que se marcan solos cuando el disco queda como piden.
-- **Chuleta** con equivalencias entre CMD, PowerShell y Linux.
 - El disco se guarda en tu navegador. **Reiniciar discos** lo deja como al principio.
 
 ## Pruebas
@@ -30,7 +29,7 @@ node test-lecciones.js     # cada comando de cada lección funciona en su consol
 
 | Archivo | Contenido |
 |---|---|
-| `index.html` | Interfaz, ejercicios, lecciones y chuleta |
+| `index.html` | Interfaz, ejercicios y lecciones |
 | `engine.js` | Motor de CMD y PowerShell |
 | `linux.js` | Motor de Linux (bash simplificado) |
 | `lecciones.js` | Texto y comandos de las lecciones |
