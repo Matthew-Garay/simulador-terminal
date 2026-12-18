@@ -7,6 +7,7 @@ const TOPO = typeof require === 'function' ? require('./sim/topology.js') : root
 const RT = typeof require === 'function' ? require('./core/runtime.js') : root.Runtime;
 const PROC = typeof require === 'function' ? require('./sim/procesos.js') : root.Procesos;
 const LAB = typeof require === 'function' ? require('./sim/laboratorio.js') : root.Laboratorio;
+const HERR = typeof require === 'function' ? require('./core/herramientas.js') : root.Herramientas;
 
 const USER = 'alumno', HOST = 'pc-practicas', HOST_SERVIDOR = 'web01', SHELL_PID = 1210;
 const HOME = ['home', USER];
@@ -819,7 +820,11 @@ LX.kill = (a, c) => {
 };
 
 // ---------- red: ping, ip, traceroute, nslookup, netstat (datos de sim/topology.js) ----------
-const redLin = st => st.red || (st.red = TOPO.estadoInicial());
+const redLin = st => {
+  if (!st.red) st.red = TOPO.estadoInicial();
+  if (st.servidor) st.red.enLab = true;
+  return st.red;
+};
 // Estadísticas de ping en el formato de Linux.
 function statsPing(h, resps) {
   const ok = resps.filter(x => x.ok), n = resps.length;
@@ -1282,6 +1287,17 @@ const MAN = {
   journalctl: { servidor: true, resumen: 'muestra los registros del sistema o de una unidad.', sintaxis: 'journalctl [-u unidad] [-n líneas] [-p err]', opciones: ['-u filtra por servicio', '-n muestra solo las últimas líneas', '-p err muestra solo los errores'], ejemplos: ['sudo journalctl -u nginx -p err', 'sudo journalctl -u sshd -n 5'] },
   ss: { servidor: true, resumen: 'muestra los sockets: puertos en escucha y conexiones.', sintaxis: 'ss [-tulnp]', opciones: ['-l puertos en escucha', '-t TCP, -u UDP', '-n números en vez de nombres', '-p programa dueño del puerto'], ejemplos: ['ss -tulnp'] },
   nmap: { servidor: true, resumen: 'explora una red o un host para ver qué puertos están abiertos (simulado: solo la red 192.168.56.0/24).', sintaxis: 'nmap [-p puertos] [-sn] objetivo', opciones: ['-p 22,80 o -p 1-1000 o -p- (todos)', '-sn solo indica qué equipos responden', 'El objetivo puede ser una IP, un nombre o 192.168.56.0/24'], ejemplos: ['nmap 192.168.56.20', 'nmap -sn 192.168.56.0/24'] },
+  sha256sum: { resumen: 'calcula la huella SHA-256 de uno o varios archivos. Sirve para comprobar que un archivo no ha cambiado.', sintaxis: 'sha256sum [archivo ...]', opciones: ['Sin archivo, calcula la huella de la entrada estándar', 'Cada línea: huella, dos espacios y el nombre del archivo'], ejemplos: ['sha256sum Documentos/apuntes.txt', 'cat Documentos/tareas.txt | sha256sum'] },
+  diff: { resumen: 'compara dos archivos línea a línea y muestra lo que cambia.', sintaxis: 'diff [-q] archivo1 archivo2', opciones: ['Sin opciones: "<" son líneas del primero y ">" líneas del segundo', '-q   solo indica si los archivos son distintos', 'Código de salida: 0 si son iguales, 1 si no, 2 si hay error'], ejemplos: ['diff Documentos/apuntes.txt Documentos/tareas.txt', 'diff -q Documentos/apuntes.txt Documentos/tareas.txt'] },
+  tar: { resumen: 'agrupa archivos y carpetas en un solo archivo (.tar) y lo extrae después.', sintaxis: 'tar opciones archivo.tar [-C carpeta] [archivo ...]', opciones: ['-c   crea un archivo nuevo con los elementos indicados', '-x   extrae el contenido del archivo', '-t   lista lo que contiene, sin extraerlo', '-f   nombre del archivo (en el simulador es obligatorio)', '-z   comprimido con gzip (.tar.gz); aquí se guarda sin comprimir', '-v   muestra cada elemento al procesarlo', '-C   cambia de carpeta antes de crear o extraer'], ejemplos: ['tar -cf copia.tar Documentos', 'tar -tf copia.tar', 'tar -czvf proyectos.tar.gz proyectos   →   crea el archivo comprimido y muestra los nombres', 'tar -xf copia.tar -C proyectos   →   extrae dentro de proyectos'] },
+  less: { resumen: 'muestra el contenido de un archivo para leerlo.', sintaxis: 'less [archivo ...]', opciones: ['En el simulador muestra el archivo entero, sin paginar ni buscar: no es interactivo', 'Sin archivo, muestra la entrada estándar'], ejemplos: ['less Documentos/apuntes.txt', 'cat /etc/passwd | less'] },
+  top: { resumen: 'muestra los procesos que más CPU usan, con el uso de memoria.', sintaxis: 'top [-b] [-n iteraciones]', opciones: ['En el simulador muestra una sola captura y termina, igual que top -b -n 1', 'Los procesos aparecen ordenados por uso de CPU'], ejemplos: ['top -b -n 1', 'top'] },
+  pkill: { resumen: 'termina los procesos que coinciden con un nombre.', sintaxis: 'pkill [-f] nombre', opciones: ['-f   busca el texto en toda la línea de comando, no solo en el nombre', 'Si no coincide ningún proceso, no muestra nada y devuelve 1', 'Como kill: solo puedes terminar tus procesos, salvo con sudo'], ejemplos: ['pkill sleep', 'pkill -f systemd'] },
+  chown: { resumen: 'cambia el dueño y el grupo de archivos y carpetas.', sintaxis: 'chown [-R] dueño[:grupo] archivo ...', opciones: ['-R   aplica el cambio a la carpeta y a todo lo que contiene', 'Solo root puede pasar un archivo a otro usuario: usa sudo'], ejemplos: ['sudo chown alumno:alumno Documentos/tareas.txt', 'sudo chown -R alumno proyectos'] },
+  ifconfig: { resumen: 'muestra las interfaces de red y sus direcciones (es la versión antigua de ip).', sintaxis: 'ifconfig [eth0|lo]', opciones: ['eth0 es la tarjeta de red; lo es la interfaz de bucle local', 'En Ubuntu moderno no viene instalado (sudo apt install net-tools). Aquí se simula.'], ejemplos: ['ifconfig', 'ifconfig eth0'] },
+  dig: { resumen: 'consulta el DNS para saber la IP de un nombre y muestra la respuesta.', sintaxis: 'dig [+short] nombre', opciones: ['+short   muestra solo la IP', 'NXDOMAIN: el nombre no existe', 'connection timed out: el servidor DNS no responde'], ejemplos: ['dig web01', 'dig +short example.com'] },
+  curl: { resumen: 'pide una página o un recurso a un servidor web y muestra la respuesta.', sintaxis: 'curl [-I] [-i] [-s] [-o archivo] URL', opciones: ['-I   muestra solo las cabeceras HTTP', '-i   muestra cabeceras y contenido', '-s   silencioso: no muestra mensajes de error', '-o archivo   guarda la respuesta en un archivo', 'Desde el PC no hay ruta a la red del laboratorio; el servidor web01 sí responde'], ejemplos: ['curl -I http://web01   →   en el servidor responde; en el PC no hay ruta', 'curl -o pagina.html http://web01', 'curl -I https://example.com   →   sin salida a Internet en el simulador'] },
+  lsb_release: { resumen: 'muestra la distribución de Linux y su versión.', sintaxis: 'lsb_release [-a] [-i] [-d] [-r] [-c] [-s]', opciones: ['-a   muestra todo', '-i   distribuidor (Ubuntu)', '-d   descripción completa', '-r   versión', '-c   nombre en clave', '-s   solo los valores, sin etiquetas'], ejemplos: ['lsb_release -a', 'lsb_release -rs'] },
   tree: { resumen: 'dibuja las carpetas en forma de árbol. (En Ubuntu real hay que instalarlo: sudo apt install tree.)', sintaxis: 'tree [ruta]', opciones: ['(sin opciones; no muestra archivos ocultos)'], ejemplos: ['tree ~'] },
   bash: { resumen: 'ejecuta un script o una orden entre comillas.', sintaxis: 'bash archivo   |   bash -c "orden"', opciones: ['No necesita permiso de ejecución: el archivo solo tiene que poder leerse'], ejemplos: ['bash hola.sh', 'bash -c "echo hola"'] },
   help: { resumen: 'lista los comandos disponibles en el simulador.', sintaxis: 'help', opciones: ['(sin opciones)'], ejemplos: ['help'] },
@@ -1523,6 +1539,286 @@ function expandWord(w, sh) {
   if (!quoted && text === '') return [];
   return [text];
 }
+
+// ---------- herramientas nuevas: sha256sum, diff, tar, less, top, pkill, chown, ifconfig, dig, curl, lsb_release ----------
+const CUENTAS = ['root', USER];
+const enCarpeta = (c, dir) => {
+  const r = lookup(c, dir);
+  if (r.err) return { err: `tar: ${dir}: Cannot change directory: ${r.err}` };
+  if (!r.node.d) return { err: `tar: ${dir}: Not a directory` };
+  return { c: { ...c, cwd: r.parts } };
+};
+
+LX.sha256sum = (a, c) => {
+  const p = parseFlags(a, 'sha256sum', '');
+  if (p.err) return E(p.err, 1);
+  let o = '', e = '', code = 0;
+  for (const f of p.rest.length ? p.rest : ['-']) {
+    let texto;
+    if (f === '-') { if (c.stdin == null) continue; texto = c.stdin; }
+    else {
+      const r = readFile(c, f);
+      if (r.err) { e += `sha256sum: ${f}: ${r.err}\n`; code = 1; continue; }
+      texto = r.text;
+    }
+    o += `${HERR.sha256(texto)}  ${f}\n`;
+  }
+  return { o, e, code };
+};
+
+LX.diff = (a, c) => {
+  const p = parseFlags(a, 'diff', 'q');
+  if (p.err) return E(p.err, 2);
+  if (p.rest.length === 0) return E('diff: missing operand', 2);
+  if (p.rest.length === 1) return E(`diff: missing operand after '${p.rest[0]}'`, 2);
+  const [fa, fb] = p.rest;
+  const ra = readFile(c, fa), rb = readFile(c, fb);
+  if (ra.err || rb.err) {
+    let e = '';
+    if (ra.err) e += `diff: ${fa}: ${ra.err}\n`;
+    if (rb.err) e += `diff: ${fb}: ${rb.err}\n`;
+    return { o: '', e, code: 2 };
+  }
+  const salida = HERR.diffNormal(lines(ra.text), lines(rb.text));
+  if (!salida.length) return OK();
+  if (p.flags.has('q')) return OK(`Files ${fa} and ${fb} differ\n`, 1);
+  return OK(salida.join('\n') + '\n', 1);
+};
+
+// tar simulado: el archivo guarda las entradas en un formato propio (core/herramientas.js).
+LX.tar = (a, c) => {
+  const USO = "tar: You must specify one of the '-Acdtrux', --delete, --diff, or --test-label options\nTry 'tar --help' or 'tar --usage' for more information.";
+  if (!a.length) return E(USO, 2);
+  const op = { modo: null, z: false, v: false, archivo: null, dir: null };
+  const operandos = [];
+  let err = null;
+  for (let i = 0; i < a.length; i++) {
+    const x = a[i];
+    if (i > 0 && !x.startsWith('-')) { operandos.push(x); continue; }
+    const letras = x.startsWith('-') ? x.slice(1) : x;
+    for (const ch of letras) {
+      if (ch === 'c' || ch === 'x' || ch === 't') op.modo = ch;
+      else if (ch === 'z') op.z = true;
+      else if (ch === 'v') op.v = true;
+      else if (ch === 'f') { op.archivo = a[++i]; if (op.archivo == null) err = "tar: option requires an argument -- 'f'"; }
+      else if (ch === 'C') { op.dir = a[++i]; if (op.dir == null) err = "tar: option requires an argument -- 'C'"; }
+      else err = `tar: invalid option -- '${ch}'`;
+    }
+  }
+  if (err) return E(`${err}\n${"Try 'tar --help' or 'tar --usage' for more information."}`, 2);
+  if (!op.modo) return E(USO, 2);
+  if (op.archivo == null) return E('tar: no archive name given (use -f ARCHIVO)', 2);
+
+  if (op.modo === 'c') {
+    if (!operandos.length) return E('tar: Cowardly refusing to create an empty archive', 2);
+    let base = c;
+    if (op.dir != null) { const d = enCarpeta(c, op.dir); if (d.err) return E(d.err, 2); base = d.c; }
+    const entradas = [];
+    let o = '', e = '', code = 0;
+    const recoge = (nodo, ruta) => {
+      entradas.push({ ruta, d: nodo.d ? 1 : 0, p: nodo.p, x: nodo.d ? '' : nodo.x });
+      if (op.v) o += ruta + (nodo.d ? '/' : '') + '\n';
+      if (nodo.d) for (const nombre of Object.keys(nodo.k).sort()) recoge(nodo.k[nombre], ruta + '/' + nombre);
+    };
+    for (const nombre of operandos) {
+      const r = lookup(base, nombre);
+      if (r.err) { e += `tar: ${nombre}: Cannot stat: ${r.err}\n`; code = 2; continue; }
+      recoge(r.node, nombre.replace(/^\/+/, '').replace(/\/+$/, ''));
+    }
+    const err2 = saveFile(c, op.archivo, HERR.empaquetar(entradas), false);
+    if (err2) return { o, e: e + `tar: ${op.archivo}: Cannot open: ${err2}\n`, code: 2 };
+    return { o, e, code };
+  }
+
+  const leido = readFile(c, op.archivo);
+  if (leido.err) return E(`tar: ${op.archivo}: Cannot open: ${leido.err}\ntar: Error is not recoverable: exiting now`, 2);
+  const entradas = HERR.leerArchivo(leido.text);
+  if (!entradas) return E('tar: This does not look like a tar archive\ntar: Exiting with failure status due to previous errors', 2);
+
+  if (op.modo === 't') {
+    return OK(entradas.map(x => x.ruta + (x.d ? '/' : '') + '\n').join(''));
+  }
+
+  // extracción: con nombres, solo esas rutas
+  const elegidas = operandos.length
+    ? entradas.filter(x => operandos.some(n => x.ruta === n || x.ruta.startsWith(n + '/')))
+    : entradas;
+  let dest = c;
+  if (op.dir != null) { const d = enCarpeta(c, op.dir); if (d.err) return E(d.err, 2); dest = d.c; }
+  let o = '', e = '', code = 0;
+  for (const x of elegidas) {
+    if (x.d) {
+      const err3 = mkdirP(dest, x.ruta);
+      if (err3) { e += `tar: ${x.ruta}: Cannot mkdir: ${err3}\n`; code = 2; continue; }
+    } else {
+      const corte = x.ruta.lastIndexOf('/');
+      if (corte > 0) {
+        const err4 = mkdirP(dest, x.ruta.slice(0, corte));
+        if (err4) { e += `tar: ${x.ruta}: Cannot open: ${err4}\n`; code = 2; continue; }
+      }
+      const err5 = saveFile(dest, x.ruta, x.x, false);
+      if (err5) { e += `tar: ${x.ruta}: Cannot open: ${err5}\n`; code = 2; continue; }
+    }
+    if (op.v) o += x.ruta + (x.d ? '/' : '') + '\n';
+  }
+  if (code) e += 'tar: Exiting with failure status due to previous errors\n';
+  return { o, e, code };
+};
+
+LX.less = (a, c) => {
+  if (!a.length) {
+    if (c.stdin == null) return E('Missing filename ("less --help" for help)', 1);
+    return OK(c.stdin);
+  }
+  let o = '', e = '', code = 0;
+  for (const f of a) {
+    const r = readFile(c, f);
+    if (r.err) { e += `${f}: ${r.err}\n`; code = 1; continue; }
+    o += r.text;
+  }
+  return { o, e, code };
+};
+
+// Una sola captura, como top -b -n 1. Cifras de memoria coherentes con free.
+LX.top = (a, c) => {
+  const procs = [...c.sh.st.procs].sort((x, y) => (y.cpu - x.cpu) || (x.pid - y.pid));
+  const uso = Math.min(100, procs.reduce((s, p) => s + p.cpu, 0));
+  const cab = [
+    `top - ${LX.uptime().o.trim()}`,
+    `Tasks: ${procs.length + 1} total,   1 running, ${procs.length} sleeping,   0 stopped,   0 zombie`,
+    `%Cpu(s): ${uso.toFixed(1)} us,  0.0 sy,  0.0 ni, ${(100 - uso).toFixed(1)} id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st`,
+    'MiB Mem :  16000.0 total,   4102.5 free,   6823.2 used,   5074.2 buff/cache',
+    'MiB Swap:   2048.0 total,   2048.0 free,      0.0 used.   8687.5 avail Mem',
+    '',
+    `${'PID'.padStart(7)} ${'USER'.padEnd(9)} S  ${'%CPU'.padStart(5)} ${'%MEM'.padStart(5)} COMMAND`,
+  ];
+  const filas = procs.map(p => `${String(p.pid).padStart(7)} ${p.user.padEnd(9)} ${(p.stat || 'S')[0]}  ${p.cpu.toFixed(1).padStart(5)} ${p.mem.toFixed(1).padStart(5)} ${p.cmd}`);
+  return OK([...cab, ...filas].join('\n') + '\n');
+};
+
+// Busca procesos por nombre (o por la línea completa con -f). Solo se mata lo que se puede matar.
+LX.pkill = (a, c) => {
+  const full = a.some(x => /^-[a-zA-Z]*f/.test(x));
+  const nombres = a.filter(x => !x.startsWith('-'));
+  if (!nombres.length) return E('pkill: no process selection criteria', 2);
+  const buscado = nombres[0];
+  const base = p => p.cmd.split(' ')[0].split('/').pop().replace(/:$/, '').replace(/^-/, '');
+  const encontrados = c.sh.st.procs.filter(p => (full ? p.cmd.includes(buscado) : base(p) === buscado));
+  if (!encontrados.length) return { o: '', e: '', code: 1 };
+  let e = '', code = 0;
+  for (const pr of encontrados) {
+    if (pr.pid === SHELL_PID) { c.sh.exit = true; continue; }
+    if (pr.user !== USER && !c.root) { e += `pkill: killing pid ${pr.pid} failed: Operation not permitted\n`; code = 1; continue; }
+    c.sh.st.procs = c.sh.st.procs.filter(p => p !== pr);
+  }
+  return { o: '', e, code };
+};
+
+const cambiaDueno = (nodo, usuario, grupo, recursivo) => {
+  nodo.o = usuario;
+  if (grupo) nodo.g = grupo;
+  if (recursivo && nodo.d) for (const h of Object.values(nodo.k)) cambiaDueno(h, usuario, grupo, true);
+};
+LX.chown = (a, c) => {
+  const recursivo = a.some(x => /^-[a-zA-Z]*R/.test(x));
+  const args = a.filter(x => !x.startsWith('-'));
+  if (!args.length) return E('chown: missing operand', 1);
+  if (args.length < 2) return E(`chown: missing operand after '${args[0]}'`, 1);
+  const [quien, ...rutas] = args;
+  const [usuario, grupo] = quien.split(':');
+  if (!CUENTAS.includes(usuario) || (grupo && !CUENTAS.includes(grupo))) return E(`chown: invalid user: '${quien}'`, 1);
+  let e = '', code = 0;
+  for (const ruta of rutas) {
+    const r = lookup(c, ruta);
+    if (r.err) { e += `chown: cannot access '${ruta}': ${r.err}\n`; code = 1; continue; }
+    if (!c.root && (usuario !== r.node.o || (grupo && grupo !== r.node.g))) {
+      e += `chown: changing ownership of '${ruta}': Operation not permitted\n`; code = 1; continue;
+    }
+    cambiaDueno(r.node, usuario, grupo || null, recursivo);
+  }
+  return { o: '', e, code };
+};
+
+LX.ifconfig = (a, c) => {
+  const srv = esServidor(c);
+  const up = redLin(c.sh.st).interfaz;
+  if (a.length && !['eth0', 'lo'].includes(a[0])) return E(`${a[0]}: error fetching interface information: Device not found`, 1);
+  const ip = srv ? LAB.IP_SERVIDOR : TOPO.LOCAL_IP;
+  const bcast = srv ? '192.168.56.255' : '192.168.1.255';
+  const mac = TOPO.MAC_LOCAL.toLowerCase().replace(/-/g, ':');
+  const eth0 = [
+    `eth0: flags=${up ? '4163<UP,BROADCAST,RUNNING,MULTICAST>' : '4098<BROADCAST,MULTICAST>'}  mtu 1500`,
+    ...(up ? [`        inet ${ip}  netmask 255.255.255.0  broadcast ${bcast}`] : []),
+    `        ether ${mac}  txqueuelen 1000  (Ethernet)`,
+  ];
+  const lo = [
+    'lo: flags=73<UP,LOOPBACK,RUNNING>  mtu 65536',
+    '        inet 127.0.0.1  netmask 255.0.0.0',
+    '        loop  txqueuelen 1000  (Bucle local)',
+  ];
+  const bloques = !a.length ? [eth0, lo] : a[0] === 'eth0' ? [eth0] : [lo];
+  return OK(bloques.map(b => b.join('\n')).join('\n') + '\n');
+};
+
+// Consulta DNS simulada (sim/topology.js). Sin servidor DNS responde "connection timed out".
+const VERSION_DIG = '9.18.30-0ubuntu0.24.04.2-Ubuntu';
+LX.dig = (a, c) => {
+  const corto = a.includes('+short');
+  const nombres = a.filter(x => !x.startsWith('+') && !x.startsWith('@'));
+  if (!nombres.length) return E('dig: no name to look up', 1);
+  const h = nombres[0];
+  const red = redLin(c.sh.st);
+  const cab = `; <<>> DiG ${VERSION_DIG} <<>> ${h}\n;; global options: +cmd\n`;
+  if (!red.dns) return { o: corto ? '' : `${cab};; connection timed out; no servers could be reached\n`, e: '', code: 9 };
+  const q = TOPO.consulta(h, red);
+  if (corto) return OK(q.ok ? q.ip + '\n' : '');
+  if (!q.ok) {
+    return OK(`${cab};; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NXDOMAIN, id: 4321\n;; flags: qr rd ra; QUERY: 1, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 1\n\n;; QUESTION SECTION:\n;${h}.\t\t\tIN\tA\n\n;; SERVER: ${TOPO.DNS.ip}#53(${TOPO.DNS.ip}) (UDP)\n`);
+  }
+  return OK(`${cab};; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 4321\n;; flags: qr rd ra; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1\n\n;; QUESTION SECTION:\n;${q.nombre}.\t\t\tIN\tA\n\n;; ANSWER SECTION:\n${q.nombre}.\t\t300\tIN\tA\t${q.ip}\n\n;; SERVER: ${q.servidor}#53(${q.servidor}) (UDP)\n`);
+};
+
+// curl contra la red simulada (sim/laboratorio.js). Solo el servidor web01 responde.
+LX.curl = (a, c) => {
+  const srv = esServidor(c);
+  const red = redLin(c.sh.st);
+  const web = srv ? walk(c.fs, ['var', 'www', 'html', 'index.html']) : null;
+  const r = LAB.curl(a, {
+    desdeLab: srv,
+    dns: red.dns,
+    servicios: c.sh.st.servicios,
+    paginaWeb: web && !web.d ? web.x : undefined,
+  });
+  const silencioso = a.some(x => /^-[A-Za-z]*s/.test(x));
+  if (r.error) return { o: '', e: silencioso ? '' : r.error + '\n', code: r.codigo || 6 };
+  if (r.guardar != null) {
+    const err = saveFile(c, r.archivo, r.guardar, false);
+    if (err) return { o: '', e: 'curl: (23) Failure writing output to destination\n', code: 23 };
+    return OK(r.salida || '');
+  }
+  return OK(r.salida || '');
+};
+
+const DISTRIBUCION = { i: 'Ubuntu', d: 'Ubuntu 24.04 LTS', r: '24.04', c: 'noble' };
+LX.lsb_release = a => {
+  const ops = new Set();
+  for (const x of a) {
+    if (x === '--all') ops.add('a');
+    else if (x === '--short') ops.add('s');
+    else if (x.startsWith('-')) {
+      for (const ch of x.slice(1)) {
+        if (!'aidrcs'.includes(ch)) return E(`lsb_release: invalid option -- '${ch}'`, 1);
+        ops.add(ch);
+      }
+    } else return E(`lsb_release: unrecognized argument '${x}'`, 1);
+  }
+  if (!ops.size) return OK('No LSB modules are available.\n');
+  const filas = [['i', 'Distributor ID'], ['d', 'Description'], ['r', 'Release'], ['c', 'Codename']]
+    .filter(([k]) => ops.has('a') || ops.has(k));
+  if (ops.has('s')) return OK(filas.map(([k]) => DISTRIBUCION[k] + '\n').join(''));
+  const cab = ops.has('a') ? 'No LSB modules are available.\n' : '';
+  return OK(cab + filas.map(([k, nombre]) => `${nombre}:\t${DISTRIBUCION[k]}\n`).join(''));
+};
 
 // ---------- ejecución ----------
 function ctxOf(sh, root) { return { fs: sh.st.fs, cwd: sh.se.cwd, env: sh.st.env, root, sh }; }

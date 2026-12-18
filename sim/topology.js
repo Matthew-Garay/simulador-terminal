@@ -74,9 +74,12 @@ function saltos(ip) {
 // ¿Llega un paquete a esta IP? Un equipo marcado como caído no responde.
 // Sin interfaz no sale nada (solo el bucle local). La red local y la puerta responden si la interfaz está activa;
 // Internet y el DNS dependen de la puerta de enlace.
+// La red del laboratorio solo se alcanza desde dentro de ella (el servidor web01).
+const PREFIJO_LAB = '192.168.56.';
 function alcanzable(ip, red) {
   if (ip.startsWith('127.')) return true;
   if (red.caidos.includes(ip) || !red.interfaz) return false;
+  if (ip.startsWith(PREFIJO_LAB) && !red.enLab) return false;
   if (ip === LOCAL_IP || ip === PUERTA.ip || equipoPorIp(ip)) return true;
   return !!red.puerta;
 }

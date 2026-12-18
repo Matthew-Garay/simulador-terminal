@@ -170,6 +170,46 @@
     "salida": "\nSímbolo del sistema simulado [Versión 10.0.22631 · prácticas]"
    },
    {
+    "cmd": "findstr /i tarea Documentos\\tareas.txt",
+    "salida": ""
+   },
+   {
+    "cmd": "type Documentos\\tareas.txt | findstr /n /i \"entregar\"",
+    "salida": "3:Entregar el informe el viernes"
+   },
+   {
+    "cmd": "fc Documentos\\apuntes.txt Documentos\\tareas.txt",
+    "salida": "Comparando archivos Documentos\\apuntes.txt y Documentos\\tareas.txt\n***** Documentos\\apuntes.txt\nApuntes de terminal\n- dir / Get-ChildItem: lista archivos\n- cd / Set-Location: cambia de carpeta\n- type / Get-Content: muestra un archivo\n***** Documentos\\tareas.txt\nRepasar comandos de CMD\nPracticar PowerShell el lunes\nEntregar el informe el viernes\nCopia de seguridad el viernes\n*****"
+   },
+   {
+    "cmd": "taskkill /IM notepad.exe",
+    "salida": "CORRECTO: el proceso \"notepad.exe\" con PID 7720 ha sido terminado."
+   },
+   {
+    "cmd": "icacls Documentos\\apuntes.txt",
+    "salida": "C:\\Users\\Alumno\\Documentos\\apuntes.txt NT AUTHORITY\\SYSTEM:(I)(F)\n                                       BUILTIN\\Administradores:(I)(F)\n                                       PC-PRACTICAS\\Alumno:(I)(F)\n"
+   },
+   {
+    "cmd": "certutil -hashfile Documentos\\apuntes.txt SHA256",
+    "salida": "SHA256 de Documentos\\apuntes.txt:\nba 3e 89 b8 f4 a6 e3 35 ce 6f 74 19 a1 78 37 1b a8 3c e0 45 e0 64 90 b6 59 ff f2 b1 aa 30 cc 75\nCertUtil: El comando -hashfile se completó correctamente."
+   },
+   {
+    "cmd": "xcopy Documentos Copia /E",
+    "salida": "apuntes.txt\ninforme.docx\nsaludo.txt\ntareas.txt\n4 archivo(s) copiado(s)"
+   },
+   {
+    "cmd": "robocopy Documentos Respaldo /E /L",
+    "salida": "-------------------------------------------------------------------------------\n   ROBOCOPY     ::     Copia de archivos para Windows (solo lista)\n-------------------------------------------------------------------------------\n  Origen : C:\\Users\\Alumno\\Documentos\\\n  Destino : C:\\Users\\Alumno\\Respaldo\\\n\n        Archivos : 4 listados\n     Copiar   C:\\Users\\Alumno\\Documentos\\apuntes.txt\n     Copiar   C:\\Users\\Alumno\\Documentos\\informe.docx\n     Copiar   C:\\Users\\Alumno\\Documentos\\saludo.txt\n     Copiar   C:\\Users\\Alumno\\Documentos\\tareas.txt\n-------------------------------------------------------------------------------"
+   },
+   {
+    "cmd": "wmic os get Caption,Version",
+    "salida": "Caption                   Version\nMicrosoft Windows 11 Pro  10.0.22631\n"
+   },
+   {
+    "cmd": "curl -I https://example.com",
+    "salida": "curl: (7) Failed to connect to example.com port 443: Sin salida a Internet en este simulador"
+   },
+   {
     "cmd": "whoami",
     "salida": "pc-practicas\\alumno"
    }
@@ -308,6 +348,38 @@
          "n": "Proyectos",
          "d": 1,
          "k": {},
+         "m": 1797609600000
+        },
+        "copia": {
+         "n": "Copia",
+         "d": 1,
+         "k": {
+          "apuntes.txt": {
+           "n": "apuntes.txt",
+           "d": 0,
+           "x": "Apuntes de terminal\n- dir / Get-ChildItem: lista archivos\n- cd / Set-Location: cambia de carpeta\n- type / Get-Content: muestra un archivo\n",
+           "m": 1797609600000
+          },
+          "informe.docx": {
+           "n": "informe.docx",
+           "d": 0,
+           "x": "",
+           "b": 18432,
+           "m": 1797609600000
+          },
+          "saludo.txt": {
+           "n": "saludo.txt",
+           "d": 0,
+           "x": "Hola\nmás\n",
+           "m": 1797609600000
+          },
+          "tareas.txt": {
+           "n": "tareas.txt",
+           "d": 0,
+           "x": "Repasar comandos de CMD\nPracticar PowerShell el lunes\nEntregar el informe el viernes\nCopia de seguridad el viernes\n",
+           "m": 1797609600000
+          }
+         },
          "m": 1797609600000
         }
        },
@@ -1033,7 +1105,7 @@
    },
    {
     "cmd": "findstr /i viernes tareas.txt",
-    "salida": "'findstr' no se reconoce como un comando interno o externo,\nprograma o archivo por lotes ejecutable."
+    "salida": "FINDSTR: no se puede abrir tareas.txt"
    },
    {
     "cmd": "set",
@@ -1351,16 +1423,64 @@
     "salida": "\nName           Type  TTL Section IPAddress\n----           ----  --- ------- ---------\nwww.ejemplo.es A    3600 Answer  93.184.216.34\n"
    },
    {
+    "cmd": "Get-FileHash Documentos\\apuntes.txt",
+    "salida": "\nAlgorithm Hash                                                             Path\n--------- ----                                                             ----\nSHA256    BA3E89B8F4A6E335CE6F7419A178371BA83CE045E06490B659FFF2B1AA30CC75 C:\\Users\\Alumno\\Documentos\\apuntes.txt\n"
+   },
+   {
+    "cmd": "Get-FileHash Documentos\\apuntes.txt -Algorithm SHA256",
+    "salida": "\nAlgorithm Hash                                                             Path\n--------- ----                                                             ----\nSHA256    BA3E89B8F4A6E335CE6F7419A178371BA83CE045E06490B659FFF2B1AA30CC75 C:\\Users\\Alumno\\Documentos\\apuntes.txt\n"
+   },
+   {
+    "cmd": "Get-ComputerInfo | Select-Object CsName, WindowsProductName",
+    "salida": "\nCsName       WindowsProductName\n------       ------------------\nPC-PRACTICAS Windows 11 Pro\n"
+   },
+   {
+    "cmd": "Get-PSDrive",
+    "salida": "\nName Used (GB) Free (GB) Provider   Root CurrentLocation\n---- --------- --------- --------   ---- ---------------\nC       238.20    111.80 FileSystem C:\\  Users\\Alumno\n"
+   },
+   {
+    "cmd": "Get-NetIPAddress -AddressFamily IPv4",
+    "salida": "Get-NetIPAddress : No se encuentra ningún parámetro que coincida con el nombre del parámetro 'AddressFamily'.\nEn línea: 1 Carácter: 1\n+ Get-NetIPAddress -AddressFamily IPv4\n+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+   },
+   {
+    "cmd": "Test-NetConnection google.com",
+    "salida": "\nComputerName           : google.com\nRemoteAddress          : 104.68.94.165\nInterfaceAlias         : Ethernet\nSourceAddress          : 192.168.1.35\nPingSucceeded          : True\nPingReplyDetails (RTT) : 13 ms\n"
+   },
+   {
+    "cmd": "Test-NetConnection -ComputerName 192.168.56.10 -Port 80",
+    "salida": "\nComputerName           : 192.168.56.10\nRemoteAddress          : 192.168.56.10\nInterfaceAlias         : Ethernet\nSourceAddress          : 192.168.1.35\nPingSucceeded          : False\nPingReplyDetails (RTT) :\nTcpTestSucceeded       : False\n"
+   },
+   {
+    "cmd": "Get-NetTCPConnection -State Established",
+    "salida": "\nLocalAddress LocalPort RemoteAddress RemotePort State\n------------ --------- ------------- ---------- -----\n192.168.1.35     49712 192.168.1.20         445 Established\n192.168.1.35     49810 93.184.216.34        443 Established\n"
+   },
+   {
+    "cmd": "Invoke-RestMethod http://web01",
+    "salida": "Invoke-RestMethod : No es posible conectar con el servidor remoto: Failed to connect to 192.168.56.10 port 80: No route to host\nEn línea: 1 Carácter: 1\n+ Invoke-RestMethod http://web01\n+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+   },
+   {
+    "cmd": "Compress-Archive -Path Documentos -DestinationPath copia.zip",
+    "salida": ""
+   },
+   {
+    "cmd": "Expand-Archive -Path copia.zip -DestinationPath restaurada",
+    "salida": ""
+   },
+   {
+    "cmd": "Get-Acl Documentos\\apuntes.txt",
+    "salida": "\nPath   : Microsoft.PowerShell.Core\\FileSystem::C:\\Users\\Alumno\\Documentos\\apuntes.txt\nOwner  : PC-PRACTICAS\\Alumno\nAccess : BUILTIN\\Administradores Allow FullControl; PC-PRACTICAS\\Alumno Allow Modify, Synchronize\n"
+   },
+   {
     "cmd": "Stop-Process -Name notepad",
     "salida": ""
    },
    {
     "cmd": "Get-ChildItem | Select-Object Name, Length",
-    "salida": "\nName         Length\n----         ------\nDescargas\nDocumentos\nEscritorio\nImágenes\nMúsica\nprocesos.txt    926\nProyectos\nrespaldo.txt     23\n"
+    "salida": "\nName         Length\n----         ------\ncopia.zip       527\nDescargas\nDocumentos\nEscritorio\nImágenes\nMúsica\nprocesos.txt    926\nProyectos\nrespaldo.txt     23\nrestaurada\n"
    },
    {
     "cmd": "Get-ChildItem | Sort-Object Length -Descending",
-    "salida": "\n    Directorio: C:\\Users\\Alumno\n\nMode                 LastWriteTime         Length Name\n----                 -------------         ------ ----\n-a----        18/12/2026     10:00            926 procesos.txt\n-a----        18/12/2026     10:00             23 respaldo.txt\nd-----        18/12/2026     10:00                Proyectos\nd-----        18/12/2026     10:00                Música\nd-----        18/12/2026     10:00                Imágenes\nd-----        18/12/2026     10:00                Escritorio\nd-----        18/12/2026     10:00                Documentos\nd-----        18/12/2026     10:00                Descargas\n"
+    "salida": "\n    Directorio: C:\\Users\\Alumno\n\nMode                 LastWriteTime         Length Name\n----                 -------------         ------ ----\n-a----        18/12/2026     10:00            926 procesos.txt\n-a----        18/12/2026     10:00            527 copia.zip\n-a----        18/12/2026     10:00             23 respaldo.txt\nd-----        18/12/2026     10:00                restaurada\nd-----        18/12/2026     10:00                Proyectos\nd-----        18/12/2026     10:00                Música\nd-----        18/12/2026     10:00                Imágenes\nd-----        18/12/2026     10:00                Escritorio\nd-----        18/12/2026     10:00                Documentos\nd-----        18/12/2026     10:00                Descargas\n"
    },
    {
     "cmd": "Get-ChildItem | Where-Object { $_.Name -like \"*.txt\" }",
@@ -1368,11 +1488,11 @@
    },
    {
     "cmd": "Get-ChildItem | ForEach-Object { $_.Name.ToUpper() }",
-    "salida": "DESCARGAS\nDOCUMENTOS\nESCRITORIO\nIMÁGENES\nMÚSICA\nPROCESOS.TXT\nPROYECTOS\nRESPALDO.TXT"
+    "salida": "COPIA.ZIP\nDESCARGAS\nDOCUMENTOS\nESCRITORIO\nIMÁGENES\nMÚSICA\nPROCESOS.TXT\nPROYECTOS\nRESPALDO.TXT\nRESTAURADA"
    },
    {
     "cmd": "Get-ChildItem -File | Measure-Object Length -Sum",
-    "salida": "\nCount    : 2\nAverage  :\nSum      : 949\nMaximum  :\nMinimum  :\nProperty : Length\n"
+    "salida": "\nCount    : 3\nAverage  :\nSum      : 1476\nMaximum  :\nMinimum  :\nProperty : Length\n"
    },
    {
     "cmd": "Select-String viernes Documentos\\*.txt",
@@ -1531,6 +1651,50 @@
          "n": "respaldo.txt",
          "d": 0,
          "x": "Hola mundo\nOtra línea\n",
+         "m": 1797609600000
+        },
+        "copia.zip": {
+         "n": "copia.zip",
+         "d": 0,
+         "x": "SIMTERM-ARCHIVO 1\n[{\"ruta\":\"Documentos\",\"d\":1,\"x\":\"\"},{\"ruta\":\"Documentos/apuntes.txt\",\"d\":0,\"x\":\"Apuntes de terminal\\n- dir / Get-ChildItem: lista archivos\\n- cd / Set-Location: cambia de carpeta\\n- type / Get-Content: muestra un archivo\\n\"},{\"ruta\":\"Documentos/informe.docx\",\"d\":0,\"x\":\"\"},{\"ruta\":\"Documentos/notas.txt\",\"d\":0,\"x\":\"Hola mundo\\nOtra línea\\n\"},{\"ruta\":\"Documentos/tareas.txt\",\"d\":0,\"x\":\"Repasar comandos de CMD\\nPracticar PowerShell el lunes\\nEntregar el informe el viernes\\nCopia de seguridad el viernes\\n\"}]\n",
+         "m": 1797609600000
+        },
+        "restaurada": {
+         "n": "restaurada",
+         "d": 1,
+         "k": {
+          "documentos": {
+           "n": "Documentos",
+           "d": 1,
+           "k": {
+            "apuntes.txt": {
+             "n": "apuntes.txt",
+             "d": 0,
+             "x": "Apuntes de terminal\n- dir / Get-ChildItem: lista archivos\n- cd / Set-Location: cambia de carpeta\n- type / Get-Content: muestra un archivo\n",
+             "m": 1797609600000
+            },
+            "informe.docx": {
+             "n": "informe.docx",
+             "d": 0,
+             "x": "",
+             "m": 1797609600000
+            },
+            "notas.txt": {
+             "n": "notas.txt",
+             "d": 0,
+             "x": "Hola mundo\nOtra línea\n",
+             "m": 1797609600000
+            },
+            "tareas.txt": {
+             "n": "tareas.txt",
+             "d": 0,
+             "x": "Repasar comandos de CMD\nPracticar PowerShell el lunes\nEntregar el informe el viernes\nCopia de seguridad el viernes\n",
+             "m": 1797609600000
+            }
+           },
+           "m": 1797609600000
+          }
+         },
          "m": 1797609600000
         }
        },
@@ -2682,6 +2846,106 @@
     "salida": "Documentos"
    },
    {
+    "cmd": "sha256sum Documentos/apuntes.txt",
+    "salida": "sha256sum: Documentos/apuntes.txt: No such file or directory"
+   },
+   {
+    "cmd": "cat Documentos/tareas.txt | sha256sum",
+    "salida": "cat: Documentos/tareas.txt: No such file or directory\ne3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  -"
+   },
+   {
+    "cmd": "diff Documentos/apuntes.txt Documentos/tareas.txt",
+    "salida": "diff: Documentos/apuntes.txt: No such file or directory\ndiff: Documentos/tareas.txt: No such file or directory"
+   },
+   {
+    "cmd": "diff -q Documentos/apuntes.txt Documentos/tareas.txt",
+    "salida": "diff: Documentos/apuntes.txt: No such file or directory\ndiff: Documentos/tareas.txt: No such file or directory"
+   },
+   {
+    "cmd": "tar -cf copia.tar Documentos",
+    "salida": "tar: Documentos: Cannot stat: No such file or directory\ntar: copia.tar: Cannot open: Permission denied"
+   },
+   {
+    "cmd": "tar -tf copia.tar",
+    "salida": "tar: copia.tar: Cannot open: No such file or directory\ntar: Error is not recoverable: exiting now"
+   },
+   {
+    "cmd": "tar -czvf proyectos.tar.gz proyectos",
+    "salida": "tar: proyectos: Cannot stat: No such file or directory\ntar: proyectos.tar.gz: Cannot open: Permission denied"
+   },
+   {
+    "cmd": "tar -xf copia.tar -C proyectos",
+    "salida": "tar: copia.tar: Cannot open: No such file or directory\ntar: Error is not recoverable: exiting now"
+   },
+   {
+    "cmd": "less Documentos/apuntes.txt",
+    "salida": "Documentos/apuntes.txt: No such file or directory"
+   },
+   {
+    "cmd": "cat /etc/passwd | less",
+    "salida": "root:x:0:0:root:/root:/bin/bash\nalumno:x:1000:1000:Alumno:/home/alumno:/bin/bash"
+   },
+   {
+    "cmd": "top -b -n 1",
+    "salida": "top - 10:00:00 up 3 days,  2:14,  1 user,  load average: 0.08, 0.10, 0.12\nTasks: 7 total,   1 running, 6 sleeping,   0 stopped,   0 zombie\n%Cpu(s): 0.1 us,  0.0 sy,  0.0 ni, 99.9 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st\nMiB Mem :  16000.0 total,   4102.5 free,   6823.2 used,   5074.2 buff/cache\nMiB Swap:   2048.0 total,   2048.0 free,      0.0 used.   8687.5 avail Mem\n\n    PID USER      S   %CPU  %MEM COMMAND\n   1024 root      S    0.1   0.4 /usr/lib/systemd/systemd-journald\n      1 root      S    0.0   0.1 /sbin/init\n    644 root      S    0.0   0.2 /usr/sbin/cron -f\n    812 root      S    0.0   0.1 sshd: /usr/sbin/sshd -D\n   1190 alumno    S    0.0   0.3 /usr/lib/systemd/systemd --user\n   1210 alumno    S    0.0   0.2 -bash"
+   },
+   {
+    "cmd": "top",
+    "salida": "top - 10:00:00 up 3 days,  2:14,  1 user,  load average: 0.08, 0.10, 0.12\nTasks: 7 total,   1 running, 6 sleeping,   0 stopped,   0 zombie\n%Cpu(s): 0.1 us,  0.0 sy,  0.0 ni, 99.9 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st\nMiB Mem :  16000.0 total,   4102.5 free,   6823.2 used,   5074.2 buff/cache\nMiB Swap:   2048.0 total,   2048.0 free,      0.0 used.   8687.5 avail Mem\n\n    PID USER      S   %CPU  %MEM COMMAND\n   1024 root      S    0.1   0.4 /usr/lib/systemd/systemd-journald\n      1 root      S    0.0   0.1 /sbin/init\n    644 root      S    0.0   0.2 /usr/sbin/cron -f\n    812 root      S    0.0   0.1 sshd: /usr/sbin/sshd -D\n   1190 alumno    S    0.0   0.3 /usr/lib/systemd/systemd --user\n   1210 alumno    S    0.0   0.2 -bash"
+   },
+   {
+    "cmd": "pkill sleep",
+    "salida": ""
+   },
+   {
+    "cmd": "pkill -f systemd",
+    "salida": "pkill: killing pid 1024 failed: Operation not permitted"
+   },
+   {
+    "cmd": "sudo chown alumno:alumno Documentos/tareas.txt",
+    "salida": "chown: cannot access 'Documentos/tareas.txt': No such file or directory"
+   },
+   {
+    "cmd": "sudo chown -R alumno proyectos",
+    "salida": "chown: cannot access 'proyectos': No such file or directory"
+   },
+   {
+    "cmd": "ifconfig",
+    "salida": "eth0: flags=4163<UP,BROADCAST,RUNNING,MULTICAST>  mtu 1500\n        inet 192.168.1.35  netmask 255.255.255.0  broadcast 192.168.1.255\n        ether 00:15:5d:4a:21:7c  txqueuelen 1000  (Ethernet)\nlo: flags=73<UP,LOOPBACK,RUNNING>  mtu 65536\n        inet 127.0.0.1  netmask 255.0.0.0\n        loop  txqueuelen 1000  (Bucle local)"
+   },
+   {
+    "cmd": "ifconfig eth0",
+    "salida": "eth0: flags=4163<UP,BROADCAST,RUNNING,MULTICAST>  mtu 1500\n        inet 192.168.1.35  netmask 255.255.255.0  broadcast 192.168.1.255\n        ether 00:15:5d:4a:21:7c  txqueuelen 1000  (Ethernet)"
+   },
+   {
+    "cmd": "dig web01",
+    "salida": "; <<>> DiG 9.18.30-0ubuntu0.24.04.2-Ubuntu <<>> web01\n;; global options: +cmd\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NXDOMAIN, id: 4321\n;; flags: qr rd ra; QUERY: 1, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 1\n\n;; QUESTION SECTION:\n;web01.\t\t\tIN\tA\n\n;; SERVER: 8.8.8.8#53(8.8.8.8) (UDP)"
+   },
+   {
+    "cmd": "dig +short example.com",
+    "salida": "57.164.122.141"
+   },
+   {
+    "cmd": "curl -I http://web01",
+    "salida": "curl: (7) Failed to connect to 192.168.56.10 port 80: No route to host"
+   },
+   {
+    "cmd": "curl -o pagina.html http://web01",
+    "salida": "curl: (7) Failed to connect to 192.168.56.10 port 80: No route to host"
+   },
+   {
+    "cmd": "curl -I https://example.com",
+    "salida": "curl: (7) Failed to connect to example.com port 443: Sin salida a Internet en este simulador"
+   },
+   {
+    "cmd": "lsb_release -a",
+    "salida": "No LSB modules are available.\nDistributor ID:\tUbuntu\nDescription:\tUbuntu 24.04 LTS\nRelease:\t24.04\nCodename:\tnoble"
+   },
+   {
+    "cmd": "lsb_release -rs",
+    "salida": "24.04"
+   },
+   {
     "cmd": "tree ~",
     "salida": "/home/alumno\n├── Descargas\n│   └── instalador.sh\n├── Documentos\n│   ├── apuntes.txt\n│   ├── notas.md\n│   └── tareas.txt\n├── Escritorio\n│   └── leeme.txt\n└── proyectos\n\n4 directories, 5 files"
    },
@@ -2695,7 +2959,7 @@
    },
    {
     "cmd": "help",
-    "salida": "Comandos disponibles en este simulador:\n[  awk  basename  bash  cat  cd  chmod  clear  cp  cut  date  df  dirname  du  echo  env  exit  export  false  file  find  free  grep  head  help  history  hostname  id  ip  kill  ls  man  mkdir  mv  netstat  nslookup  ping  printenv  printf  ps  pwd  rm  rmdir  sed  seq  sh  sleep  sort  tail  tee  test  touch  tr  traceroute  tree  true  uname  uniq  unset  uptime  wc  which  whoami\n\nEscribe man <comando> para ver su manual."
+    "salida": "Comandos disponibles en este simulador:\n[  awk  basename  bash  cat  cd  chmod  chown  clear  cp  curl  cut  date  df  diff  dig  dirname  du  echo  env  exit  export  false  file  find  free  grep  head  help  history  hostname  id  ifconfig  ip  kill  less  ls  lsb_release  man  mkdir  mv  netstat  nslookup  ping  pkill  printenv  printf  ps  pwd  rm  rmdir  sed  seq  sh  sha256sum  sleep  sort  tail  tar  tee  test  top  touch  tr  traceroute  tree  true  uname  uniq  unset  uptime  wc  which  whoami\n\nEscribe man <comando> para ver su manual."
    },
    {
     "cmd": "exit",

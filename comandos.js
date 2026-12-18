@@ -85,6 +85,15 @@
     tree: ['tree /f'],
     type: ['type Documentos\\apuntes.txt'],
     ver: ['ver'],
+    findstr: ['findstr /i tarea Documentos\\tareas.txt', 'type Documentos\\tareas.txt | findstr /n /i "entregar"'],
+    fc: ['fc Documentos\\apuntes.txt Documentos\\tareas.txt'],
+    taskkill: ['taskkill /IM notepad.exe'],
+    icacls: ['icacls Documentos\\apuntes.txt'],
+    certutil: ['certutil -hashfile Documentos\\apuntes.txt SHA256'],
+    xcopy: ['xcopy Documentos Copia /E'],
+    robocopy: ['robocopy Documentos Respaldo /E /L'],
+    wmic: ['wmic os get Caption,Version'],
+    curl: ['curl -I https://example.com'],
     whoami: ['whoami'],
   };
 
