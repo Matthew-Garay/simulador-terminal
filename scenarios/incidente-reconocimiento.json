@@ -1,0 +1,18 @@
+{
+  "id": "incidente-reconocimiento",
+  "titulo": "Incidente 4: qué expone db01",
+  "consola": "srv",
+  "objetivo": "Desde web01, explora la red del laboratorio para ver qué equipos responden. Averigua qué servicio expone db01 además de SSH y escribe en /home/alumno/hallazgo.txt la IP, el puerto y el servicio.",
+  "preparacion": {},
+  "pistas": [
+    "Primero mira qué equipos hay en la red 192.168.56.0/24 y después explora db01.",
+    "nmap con una IP explora sus puertos. Busca un puerto abierto distinto del 22.",
+    "nmap 192.168.56.20 muestra el puerto 3306 abierto con el servicio mysql. Escribe: 192.168.56.20 3306 mysql."
+  ],
+  "pruebas": [
+    { "tipo": "contiene", "ruta": "/home/alumno/hallazgo.txt", "texto": "192.168.56.20" },
+    { "tipo": "contiene", "ruta": "/home/alumno/hallazgo.txt", "texto": "3306" },
+    { "tipo": "contiene", "ruta": "/home/alumno/hallazgo.txt", "texto": "mysql" }
+  ],
+  "solucion": ["nmap 192.168.56.20", "echo 192.168.56.20 3306 mysql > /home/alumno/hallazgo.txt"]
+}

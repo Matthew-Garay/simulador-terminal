@@ -1,0 +1,22 @@
+{
+  "id": "corregir-permisos",
+  "titulo": "Corregir permisos",
+  "consola": "lin",
+  "objetivo": "informe.txt está protegido contra escritura y no puedes añadirle nada. Haz que el dueño pueda escribir y añade la línea «Entrega: viernes» al final, sin borrar lo que ya tiene.",
+  "preparacion": {
+    "archivos": [
+      { "ruta": "/home/alumno/informe.txt", "lineas": ["Borrador del informe"] }
+    ],
+    "comandos": ["chmod 444 /home/alumno/informe.txt"]
+  },
+  "pistas": [
+    "Mira los permisos del archivo con ls -l. Si no hay una w en la parte del dueño, nadie puede escribir.",
+    "chmod cambia los permisos. u+w da permiso de escritura al dueño del archivo.",
+    "chmod u+w /home/alumno/informe.txt; echo 'Entrega: viernes' >> /home/alumno/informe.txt"
+  ],
+  "pruebas": [
+    { "tipo": "escribible", "ruta": "/home/alumno/informe.txt" },
+    { "tipo": "lineas", "ruta": "/home/alumno/informe.txt", "exactas": ["Borrador del informe", "Entrega: viernes"] }
+  ],
+  "solucion": ["chmod u+w /home/alumno/informe.txt", "echo 'Entrega: viernes' >> /home/alumno/informe.txt"]
+}

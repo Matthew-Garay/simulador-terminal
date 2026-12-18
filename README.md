@@ -1,47 +1,86 @@
 # Simulador de terminal
 
-Practica **CMD**, **PowerShell** y **Linux (bash)** en el navegador, sobre discos virtuales. Nada toca tu equipo real.
+Sandbox multi-shell seguro para entrenar administración, soporte y diagnóstico en **CMD**, **PowerShell** y **Linux (bash)** mediante disco virtual aislado y retos basados en escenarios reales. Nada de lo que escribes toca tu equipo.
 
 **Úsalo aquí:** https://matthew-garay.github.io/simulador-terminal/
 
 ## Qué incluye
 
-- **Tres consolas:** Símbolo del sistema, PowerShell y Linux (bash), con salidas y errores parecidos a los reales.
-- **Linux (bash simplificado):** `pwd`, `ls` (`-l -a -h -1`), `cd`, `cat`, `head`, `tail`, `wc`, `mkdir -p`, `touch`, `cp -r`, `mv`, `rm -r`, `rmdir`, `grep` (`-i -n -v -c -r -l`), `find` (`-name`, `-type`), `sort`, `uniq`, `cut`, `tr`, `sed s///` (con `-i`), `awk {print}`, `tee`, `chmod` (octal y simbólico), `file`, `du`, `df`, `free`, `ps`, `kill`, `uname`, `id`, `date`, `env`, `export`, `history`, `man`, `seq`, `sudo`, `test` / `[ ]`, `tree` y `bash script.sh`.
-  - Tuberías `|`, redirecciones `>`, `>>`, `<`, `2>`, comodines `*` y `?`, variables `$VAR`, `$?`, aritmética `$((…))`, `&&`, `||`, `;`.
+- **Cuatro consolas:** Símbolo del sistema, PowerShell, Linux (bash) y **Servidor web01** (laboratorio de red 192.168.56.0/24).
+- **Linux (bash simplificado):** `pwd`, `ls` (`-l -a -h -1`), `cd`, `cat`, `head`, `tail`, `wc`, `mkdir -p`, `touch`, `cp -r`, `mv`, `rm -r`, `rmdir`, `grep` (`-i -n -v -c -r -l`), `find` (`-name`, `-type`, `-size`, `-perm`, `-user`), `sort`, `uniq`, `cut`, `tr`, `sed s///` (con `-i`), `awk {print}`, `tee`, `chmod` (octal y simbólico), `file`, `du`, `df`, `free`, `ps`, `kill`, `uname`, `id`, `date`, `env`, `export`, `history`, `man`, `seq`, `sudo`, `test` / `[ ]`, `tree`, `ping`, `ip`, `traceroute`, `nslookup`, `netstat` y `bash script.sh`.
+  - Tuberías `|`, redirecciones `>`, `>>`, `<`, `2>`, `2> /dev/null`, comodines `*` y `?`, variables `$VAR`, `$?`, aritmética `$((…))`, `&&`, `||`, `;`.
   - Bucles `for` y `while`, y `if … then … else … fi`.
   - Permisos reales de dueño, grupo y otros: `Permission denied` aparece donde bash lo daría.
   - Scripts ejecutables con `./archivo.sh`, que necesitan `chmod +x`.
   - No simulado: `$(…)`, `break`, `continue`, procesos en segundo plano `&` y redirección de otros descriptores.
-- **Lecciones paso a paso** (23): 11 de Linux, 6 de CMD y 6 de PowerShell. Cada paso con comando trae un botón **Usar en la consola**.
-- **15 ejercicios de Linux y 13 de CMD/PowerShell,** que se marcan solos cuando el disco queda como piden.
-- **Comandos:** referencia de los 54 comandos de Linux, 33 de CMD y 34 de PowerShell que el simulador entiende. Cada uno trae resumen, sintaxis, opciones, ejemplos que puedes pulsar y un consejo de uso.
+- **Servidor web01:** `systemctl` (status, start, stop, restart, enable, disable, is-active; con `sudo` para cambiar estados), `journalctl` (`-u`, `-n`, `-p err`), `ss -tulnp`, `nmap` (`-p`, `-sn`, `-pN`) sobre la red del laboratorio y registros reales de `/var/log/auth.log`, `/var/log/nginx/error.log` y la configuración de nginx y sshd.
+- **Redes en CMD y PowerShell:** `ping` (con `-t` y Ctrl+C), `tracert`, `nslookup`, `netstat`, `attrib`, `ipconfig`, `Test-Connection`, `Resolve-DnsName` y `Stop-Process` (con procesos protegidos).
+- **Lecciones paso a paso** (23): 11 de Linux, 6 de CMD y 6 de PowerShell. Cada paso con comando trae un botón **Escribir en la consola**.
+- **28 ejercicios** (15 de Linux y 13 de CMD/PowerShell), que se marcan solos cuando el disco queda como piden.
+- **Escenarios** (9): retos con una preparación del disco, pistas en tres niveles y una validación por estado (archivos, contenido, permisos o servicios). Cuatro son incidentes del servidor: un disco lleno, un intento de fuerza bruta en `auth.log`, nginx caído y un reconocimiento de red con nmap.
+- **Comandos:** referencia de 54 comandos de Linux, 4 de servidor, 37 de CMD y 36 de PowerShell. Cada uno trae resumen, sintaxis, opciones, ejemplos que puedes pulsar y un consejo de uso.
+- **Equivalencias:** 28 filas que comparan CMD, PowerShell y Linux por navegación, texto, sistema, red y archivos (`datos/equivalencias.json`).
+- **Modo sin ayuda:** oculta la sintaxis y, en los retos, las pistas y la solución.
+- **Tema claro u oscuro,** panel de sintaxis plegable y un acento de color por consola.
 
 ## Cómo aprender con él
 
 1. Empieza por las **lecciones de nivel Básico** de la consola que quieras.
 2. Haz los **ejercicios** en orden: cada uno usa lo que creaste en el anterior.
-3. Usa **Comandos** como referencia: lee la sintaxis, pulsa un ejemplo y cambia un argumento para ver qué pasa.
-4. Si algo falla, lee el mensaje de error: casi siempre dice qué archivo o qué palabra falta.
-- El disco se guarda en tu navegador. **Reiniciar discos** lo deja como al principio.
+3. Prueba los **escenarios**: prepara el reto, lee el objetivo y usa las pistas solo si las necesitas. Activa **Sin ayuda** para practicar sin apoyo.
+4. Usa **Comandos** como referencia: lee la sintaxis, pulsa un ejemplo y cambia un argumento para ver qué pasa.
+5. Si algo falla, lee el mensaje de error: casi siempre dice qué archivo o qué palabra falta.
+
+- El disco se guarda en tu navegador. **Reiniciar discos** lo deja como al principio (pulsa dos veces para confirmar).
+- **Exportar** y **Importar** guardan y cargan el disco completo (los cuatro entornos) en un archivo JSON.
+
+## Generar los catálogos
+
+Los archivos `commands.json` y `challenges.json` se generan desde el código, los datos y los escenarios:
+
+```bash
+node scripts/generar-catalogo.js              # escribe commands.json y challenges.json
+node scripts/generar-catalogo.js --verificar  # falla si están desactualizados
+```
+
+Los escenarios viven en `scenarios/` y se listan en `scenarios/indice.json`.
 
 ## Pruebas
 
 ```bash
-node test.js               # motor de CMD y PowerShell
-node test-linux.js         # motor de Linux
-node test-lecciones.js     # cada comando de cada lección funciona en su consola
-node test-comandos.js      # cada ejemplo de la referencia se ejecuta en su consola
+node test.js                # motor de CMD y PowerShell
+node test-linux.js          # motor de Linux
+node test-red.js            # red: ping, traceroute, nslookup, netstat, atributos y PowerShell de red
+node test-laboratorio.js    # servidor: nginx, systemctl, journalctl, ss, nmap, find y servicios de los escenarios
+node test-escenarios.js     # los escenarios son válidos, se pueden preparar y se resuelven con el motor
+node test-parser.js         # analizador compartido: separadores, comillas, códigos de salida
+node test-vfs.js            # disco virtual: rutas, comodines, borrado, validación y exportación
+node test-lecciones.js      # cada comando de cada lección funciona en su consola
+node test-comandos.js       # cada ejemplo de la referencia se ejecuta en su consola
+node test-catalogo.js       # commands.json y challenges.json coinciden con el código
+node test-golden.js         # la salida de los motores no cambia sin querer (compara con golden.json)
 ```
 
 ## Archivos
 
 | Archivo | Contenido |
 |---|---|
-| `index.html` | Interfaz, ejercicios y lecciones |
+| `index.html` | Interfaz: consolas, referencia, lecciones, retos y escenarios |
+| `core/vfs.js` | Disco virtual: rutas, comodines, validación, exportación e importación |
+| `core/parser.js` | Separación de comandos (`\|`, `;`, `&&`, `\|\|`) respetando comillas |
+| `core/runtime.js` | Trabajos en segundo plano (`ping -t`) y cancelación con Ctrl+C |
+| `core/escenarios.js` | Motor de escenarios: preparación, pruebas y progreso |
 | `engine.js` | Motor de CMD y PowerShell |
-| `linux.js` | Motor de Linux (bash simplificado) |
+| `linux.js` | Motor de Linux y del servidor web01 |
+| `sim/topology.js` | Red simulada: equipos, DNS y rutas |
+| `sim/procesos.js` | Procesos simulados de Windows y Linux |
+| `sim/laboratorio.js` | Red del laboratorio 192.168.56.0/24 y escaneo de puertos |
 | `lecciones.js` | Texto y comandos de las lecciones |
 | `comandos.js` | Referencia de comandos: ejemplos y consejos |
+| `commands.json`, `challenges.json` | Catálogos generados (ver arriba) |
+| `datos/equivalencias.json` | Tabla de equivalencias entre CMD, PowerShell y Linux |
+| `scenarios/` | Escenarios en JSON y su índice |
+| `scripts/generar-catalogo.js` | Generador de `commands.json` y `challenges.json` |
+| `golden.json` | Salida de referencia de los motores (para `test-golden.js`) |
 | `img/` | Iconos de los créditos |
-| `test*.js` | Pruebas de cada motor y de las lecciones |
+| `test*.js` | Pruebas de cada parte |

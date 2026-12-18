@@ -1,0 +1,26 @@
+{
+  "id": "limpiar-temporales",
+  "titulo": "Limpiar temporales",
+  "consola": "cmd",
+  "objetivo": "En la carpeta Temp hay archivos .tmp que ya no sirven. Bórralos, pero deja notas.txt tal cual está.",
+  "preparacion": {
+    "carpetas": ["C:\\Users\\Alumno\\AppData\\Local\\Temp"],
+    "archivos": [
+      { "ruta": "C:\\Users\\Alumno\\AppData\\Local\\Temp\\sesion1.tmp", "lineas": ["datos temporales de la sesión"] },
+      { "ruta": "C:\\Users\\Alumno\\AppData\\Local\\Temp\\cache.tmp", "lineas": ["cache de la aplicación"] },
+      { "ruta": "C:\\Users\\Alumno\\AppData\\Local\\Temp\\notas.txt", "lineas": ["Revisar el informe", "Entregar el viernes"] }
+    ]
+  },
+  "pistas": [
+    "Hace falta un comando que borre archivos, y que acepte un patrón para elegir solo algunos.",
+    "El comando es del. Con un asterisco puedes elegir todos los archivos que acaben en .tmp.",
+    "del C:\\Users\\Alumno\\AppData\\Local\\Temp\\*.tmp"
+  ],
+  "pruebas": [
+    { "tipo": "noExiste", "ruta": "C:\\Users\\Alumno\\AppData\\Local\\Temp\\sesion1.tmp" },
+    { "tipo": "noExiste", "ruta": "C:\\Users\\Alumno\\AppData\\Local\\Temp\\cache.tmp" },
+    { "tipo": "existe", "ruta": "C:\\Users\\Alumno\\AppData\\Local\\Temp\\notas.txt" },
+    { "tipo": "lineas", "ruta": "C:\\Users\\Alumno\\AppData\\Local\\Temp\\notas.txt", "exactas": ["Revisar el informe", "Entregar el viernes"] }
+  ],
+  "solucion": ["del C:\\Users\\Alumno\\AppData\\Local\\Temp\\*.tmp"]
+}

@@ -1,0 +1,68 @@
+{
+  "titulo": "Equivalencias entre CMD, PowerShell y Linux (bash)",
+  "dominios": [
+    {
+      "id": "navegacion",
+      "titulo": "Navegación y sistema de archivos",
+      "concepto": "Rutas absolutas frente a relativas, archivos ocultos, comodines (* y ?), borrado recursivo y diferencias entre \\ y /.",
+      "filas": [
+        { "accion": "Ruta actual", "cmd": "cd", "ps": "Get-Location (pwd)", "lin": "pwd" },
+        { "accion": "Listar archivos", "cmd": "dir", "ps": "Get-ChildItem (ls, dir)", "lin": "ls -la" },
+        { "accion": "Cambiar carpeta", "cmd": "cd", "ps": "Set-Location (cd)", "lin": "cd" },
+        { "accion": "Crear carpeta", "cmd": "mkdir / md", "ps": "New-Item -ItemType Directory", "lin": "mkdir -p" },
+        { "accion": "Crear archivo vacío", "cmd": "type nul > a.txt", "ps": "New-Item a.txt", "lin": "touch a.txt" },
+        { "accion": "Copiar / mover", "cmd": "copy, xcopy, robocopy, move", "ps": "Copy-Item, Move-Item", "lin": "cp -r, mv" },
+        { "accion": "Borrar", "cmd": "del, rmdir /s", "ps": "Remove-Item -Recurse", "lin": "rm -rf" },
+        { "accion": "Árbol de directorios", "cmd": "tree", "ps": "tree", "lin": "tree" }
+      ]
+    },
+    {
+      "id": "texto",
+      "titulo": "Lectura, búsqueda y texto (la base de los logs)",
+      "concepto": "No abrir archivos gigantes en el bloc de notas: filtrar, contar y cortar desde la consola.",
+      "filas": [
+        { "accion": "Ver contenido", "cmd": "type, more", "ps": "Get-Content (cat)", "lin": "cat, less" },
+        { "accion": "Inicio / final de log", "cmd": "(limitado)", "ps": "Get-Content -Head / -Tail", "lin": "head, tail -f" },
+        { "accion": "Buscar texto o patrón", "cmd": "find, findstr", "ps": "Select-String", "lin": "grep -rnE" },
+        { "accion": "Ordenar y contar", "cmd": "sort", "ps": "Sort-Object, Measure-Object", "lin": "sort, uniq, wc -l" },
+        { "accion": "Columnas y reemplazo", "cmd": "for /f", "ps": "-split, -replace", "lin": "cut, awk, sed" },
+        { "accion": "Comparar archivos", "cmd": "fc", "ps": "Compare-Object", "lin": "diff" }
+      ]
+    },
+    {
+      "id": "sistema",
+      "titulo": "Usuarios, permisos y sistema",
+      "concepto": "Principio de mínimo privilegio, quién ejecuta el comando y qué procesos consumen recursos.",
+      "filas": [
+        { "accion": "Usuario y equipo", "cmd": "whoami, hostname", "ps": "whoami, hostname", "lin": "whoami, id, hostname" },
+        { "accion": "Información del sistema operativo", "cmd": "systeminfo, ver", "ps": "Get-ComputerInfo", "lin": "uname -a, lsb_release -a" },
+        { "accion": "Espacio en disco", "cmd": "wmic logicaldisk", "ps": "Get-PSDrive", "lin": "df -h, du -sh" },
+        { "accion": "Memoria y CPU", "cmd": "tasklist", "ps": "Get-Process", "lin": "free -h, ps aux, top" },
+        { "accion": "Matar un proceso", "cmd": "taskkill /PID /F", "ps": "Stop-Process", "lin": "kill -9, pkill" },
+        { "accion": "Permisos y atributos", "cmd": "attrib, icacls", "ps": "Get-Acl, Set-Acl", "lin": "chmod, chown" }
+      ]
+    },
+    {
+      "id": "red",
+      "titulo": "Redes y diagnóstico",
+      "concepto": "Seguir el flujo de diagnóstico: interfaz, puerta de enlace, DNS y puerto o servicio.",
+      "filas": [
+        { "accion": "Ver IP y adaptadores", "cmd": "ipconfig /all", "ps": "Get-NetIPAddress", "lin": "ip a (ifconfig)" },
+        { "accion": "Conectividad ICMP", "cmd": "ping", "ps": "Test-Connection", "lin": "ping -c 4" },
+        { "accion": "Ruta de paquetes", "cmd": "tracert", "ps": "Test-NetConnection -TraceRoute", "lin": "traceroute" },
+        { "accion": "Consulta DNS", "cmd": "nslookup", "ps": "Resolve-DnsName", "lin": "dig, nslookup" },
+        { "accion": "Puertos abiertos y conexiones", "cmd": "netstat -ano", "ps": "Get-NetTCPConnection", "lin": "ss -tulnp, netstat" },
+        { "accion": "Peticiones HTTP", "cmd": "curl", "ps": "Invoke-RestMethod (irm)", "lin": "curl -I" }
+      ]
+    },
+    {
+      "id": "archivos",
+      "titulo": "Compresión, empaquetado y utilidades de archivo",
+      "concepto": "Respaldos, integridad de archivos y empaquetado para envíos o servidores.",
+      "filas": [
+        { "accion": "Empaquetar y comprimir", "cmd": "tar (Windows moderno)", "ps": "Compress-Archive / Expand-Archive", "lin": "tar" },
+        { "accion": "Hash de integridad", "cmd": "certutil -hashfile", "ps": "Get-FileHash", "lin": "sha256sum" }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "id": "incidente-espacio-tmp",
+  "titulo": "Incidente 1: libera espacio y respalda",
+  "consola": "lin",
+  "objetivo": "El disco se llena. En /home/alumno/tmp hay un archivo .tmp muy pesado. Localízalo, copia tareas.txt a /home/alumno/respaldo y borra el .tmp grande. Los originales no se tocan.",
+  "preparacion": {
+    "carpetas": ["/home/alumno/tmp"],
+    "archivos": [
+      { "ruta": "/home/alumno/tmp/cache.tmp", "lineas": ["cache pequena"] },
+      { "ruta": "/home/alumno/tmp/sesion.tmp", "lineas": [
+        "Registro temporal de sesion linea 01 con datos de prueba",
+        "Registro temporal de sesion linea 02 con datos de prueba",
+        "Registro temporal de sesion linea 03 con datos de prueba",
+        "Registro temporal de sesion linea 04 con datos de prueba",
+        "Registro temporal de sesion linea 05 con datos de prueba",
+        "Registro temporal de sesion linea 06 con datos de prueba",
+        "Registro temporal de sesion linea 07 con datos de prueba",
+        "Registro temporal de sesion linea 08 con datos de prueba",
+        "Registro temporal de sesion linea 09 con datos de prueba",
+        "Registro temporal de sesion linea 10 con datos de prueba",
+        "Registro temporal de sesion linea 11 con datos de prueba",
+        "Registro temporal de sesion linea 12 con datos de prueba",
+        "Registro temporal de sesion linea 13 con datos de prueba",
+        "Registro temporal de sesion linea 14 con datos de prueba",
+        "Registro temporal de sesion linea 15 con datos de prueba",
+        "Registro temporal de sesion linea 16 con datos de prueba",
+        "Registro temporal de sesion linea 17 con datos de prueba",
+        "Registro temporal de sesion linea 18 con datos de prueba",
+        "Registro temporal de sesion linea 19 con datos de prueba",
+        "Registro temporal de sesion linea 20 con datos de prueba",
+        "Registro temporal de sesion linea 21 con datos de prueba",
+        "Registro temporal de sesion linea 22 con datos de prueba",
+        "Registro temporal de sesion linea 23 con datos de prueba",
+        "Registro temporal de sesion linea 24 con datos de prueba",
+        "Registro temporal de sesion linea 25 con datos de prueba",
+        "Registro temporal de sesion linea 26 con datos de prueba",
+        "Registro temporal de sesion linea 27 con datos de prueba",
+        "Registro temporal de sesion linea 28 con datos de prueba",
+        "Registro temporal de sesion linea 29 con datos de prueba",
+        "Registro temporal de sesion linea 30 con datos de prueba"
+      ] }
+    ]
+  },
+  "pistas": [
+    "Primero busca el archivo grande: find filtra por nombre y por tamaño.",
+    "find ruta -name patron -size +1k lista los archivos de más de 1 KiB. Después cp copia y rm borra.",
+    "find /home/alumno/tmp -name '*.tmp' -size +1k; mkdir -p /home/alumno/respaldo; cp /home/alumno/Documentos/tareas.txt /home/alumno/respaldo/; rm /home/alumno/tmp/sesion.tmp"
+  ],
+  "pruebas": [
+    { "tipo": "noExiste", "ruta": "/home/alumno/tmp/sesion.tmp" },
+    { "tipo": "existe", "ruta": "/home/alumno/tmp/cache.tmp" },
+    { "tipo": "existe", "ruta": "/home/alumno/respaldo/tareas.txt" },
+    { "tipo": "igual", "ruta": "/home/alumno/respaldo/tareas.txt", "otra": "/home/alumno/Documentos/tareas.txt" },
+    { "tipo": "existe", "ruta": "/home/alumno/Documentos/tareas.txt" }
+  ],
+  "solucion": ["find /home/alumno/tmp -name '*.tmp' -size +1k", "mkdir -p /home/alumno/respaldo", "cp /home/alumno/Documentos/tareas.txt /home/alumno/respaldo/", "rm /home/alumno/tmp/sesion.tmp"]
+}

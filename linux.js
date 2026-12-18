@@ -2,8 +2,13 @@
 // Sin DOM. Funciona en el navegador (window.LinuxEngine) y en Node (module.exports).
 (function (root) {
 'use strict';
+const VFS = typeof require === 'function' ? require('./core/vfs.js') : root.VFS;
+const TOPO = typeof require === 'function' ? require('./sim/topology.js') : root.Topology;
+const RT = typeof require === 'function' ? require('./core/runtime.js') : root.Runtime;
+const PROC = typeof require === 'function' ? require('./sim/procesos.js') : root.Procesos;
+const LAB = typeof require === 'function' ? require('./sim/laboratorio.js') : root.Laboratorio;
 
-const USER = 'alumno', HOST = 'pc-practicas', SHELL_PID = 1210;
+const USER = 'alumno', HOST = 'pc-practicas', HOST_SERVIDOR = 'web01', SHELL_PID = 1210;
 const HOME = ['home', USER];
 const MAX_STEPS = 10000, MAX_DEPTH = 8, MAX_SEQ = 10000;
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -60,14 +65,7 @@ function defaultFS() {
     add(newDir('var', 'root'), add(newDir('log', 'root'), syslog)));
 }
 
-const PROCS0 = [
-  { pid: 1, ppid: 0, user: 'root', cpu: 0.0, mem: 0.1, tty: '?', stat: 'Ss', cmd: '/sbin/init' },
-  { pid: 644, ppid: 1, user: 'root', cpu: 0.0, mem: 0.2, tty: '?', stat: 'Ss', cmd: '/usr/sbin/cron -f' },
-  { pid: 812, ppid: 1, user: 'root', cpu: 0.0, mem: 0.1, tty: '?', stat: 'Ss', cmd: 'sshd: /usr/sbin/sshd -D' },
-  { pid: 1024, ppid: 1, user: 'root', cpu: 0.1, mem: 0.4, tty: '?', stat: 'Ssl', cmd: '/usr/lib/systemd/systemd-journald' },
-  { pid: 1190, ppid: 1, user: USER, cpu: 0.0, mem: 0.3, tty: '?', stat: 'Ss', cmd: '/usr/lib/systemd/systemd --user' },
-  { pid: SHELL_PID, ppid: 1190, user: USER, cpu: 0.0, mem: 0.2, tty: 'pts/0', stat: 'Ss', cmd: '-bash' },
-];
+const PROCS0 = PROC.linuxBase(USER, SHELL_PID);
 
 function defaultEnv() {
   return { USER, LOGNAME: USER, HOME: '/home/' + USER, SHELL: '/bin/bash', PWD: '/home/' + USER,
@@ -75,17 +73,8 @@ function defaultEnv() {
 }
 
 // ---------- rutas y permisos ----------
-function resolvePath(cwd, p) {
-  let s = String(p);
-  if (s === '~' || s.startsWith('~/')) s = '/home/' + USER + s.slice(1);
-  const out = s.startsWith('/') ? [] : cwd.slice();
-  for (const seg of s.split('/')) {
-    if (!seg || seg === '.') continue;
-    if (seg === '..') out.pop(); else out.push(seg);
-  }
-  return out;
-}
-function walk(fs, parts) { let n = fs; for (const p of parts) { n = child(n, p); if (!n) return null; } return n; }
+const resolvePath = (cwd, p) => VFS.resolverPosix(cwd, p, '/home/' + USER);
+const walk = (fs, parts) => VFS.buscar(fs, parts, VFS.clavePosix);
 
 function allowed(node, perm, root) {
   if (root) return true;
@@ -205,9 +194,7 @@ function fmtSize(b) {
   return (v < 10 ? v.toFixed(1) : String(Math.ceil(v))) + u[i];
 }
 const sizeOf = (n, human) => { const b = n.d ? 4096 : bytes(n.x); return human ? fmtSize(b) : String(b); };
-function wildRe(p, ci) {
-  return new RegExp('^' + p.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\?/g, '.') + '$', ci ? 'i' : '');
-}
+const wildRe = (p, ci) => VFS.regexComodin(p, ci);
 
 // ---------- comandos ----------
 const LX = {};
@@ -336,7 +323,7 @@ LX.rm = (a, c) => {
   const rec = p.flags.has('r') || p.flags.has('R'), force = p.flags.has('f');
   let e = '', code = 0;
   for (const x of p.rest) {
-    if (!resolvePath(c.cwd, x).length) { e += "rm: it is dangerous to operate recursively on '/'\n"; code = 1; continue; }
+    if (VFS.protegida(resolvePath(c.cwd, x), { recursivo: rec }) === 'raiz') { e += "rm: it is dangerous to operate recursively on '/'\n"; code = 1; continue; }
     const r = lookup(c, x);
     if (r.err) { if (!force) { e += `rm: cannot remove '${x}': ${r.err}\n`; code = 1; } continue; }
     if (r.node.d && !rec) { e += `rm: cannot remove '${x}': Is a directory\n`; code = 1; continue; }
@@ -532,14 +519,32 @@ LX.grep = (a, c) => {
   return { o, e, code };
 };
 
+// Filtros de find por tamaño (-size +1k, -size -2M, -size 512c), por permisos (-perm 644, -perm -644) y por dueño.
+function filtroTamano(texto) {
+  const m = /^([+-]?)(\d+)([ckMG]?)$/.exec(texto);
+  if (!m) return null;
+  const n = +m[2] * ({ '': 512, c: 1, k: 1024, M: 1048576, G: 1073741824 })[m[3]];
+  return node => { const b = node.d ? 0 : bytes(node.x); return m[1] === '+' ? b > n : m[1] === '-' ? b < n : b === n; };
+}
+function filtroPerm(texto) {
+  const menos = texto[0] === '-', modo = menos ? texto.slice(1) : texto;
+  if (!/^[0-7]{3,4}$/.test(modo)) return null;
+  const quiero = parseInt(modo, 8);
+  const octal = p => [0, 3, 6].map(i => (p[i] === 'r' ? 4 : 0) + (p[i + 1] === 'w' ? 2 : 0) + (p[i + 2] === 'x' || p[i + 2] === 's' || p[i + 2] === 't' ? 1 : 0)).join('');
+  return node => { const tengo = parseInt(octal(node.p || ''), 8); return menos ? (tengo & quiero) === quiero : tengo === quiero; };
+}
 LX.find = (a, c) => {
   let start = '.', k = 0;
   if (a.length && a[0][0] !== '-') { start = a[0]; k = 1; }
   let name = null, type = null, ci = false;
+  const filtros = [];
   for (; k < a.length; k++) {
     const x = a[k];
     if (x === '-name' || x === '-iname') { name = a[++k] ?? ''; ci = x === '-iname'; }
     else if (x === '-type') type = a[++k];
+    else if (x === '-size') { const f = filtroTamano(a[++k] ?? ''); if (!f) return E(`find: invalid -size '${a[k]}'`, 1); filtros.push(f); }
+    else if (x === '-perm') { const f = filtroPerm(a[++k] ?? ''); if (!f) return E(`find: invalid mode '${a[k]}'`, 1); filtros.push(f); }
+    else if (x === '-user') { const u = a[++k] ?? ''; filtros.push(node => node.o === u); }
     else return E(`find: unknown predicate '${x}'`, 1);
   }
   const r = lookup(c, start);
@@ -549,7 +554,8 @@ LX.find = (a, c) => {
   const visit = (node, shown) => {
     const typeOk = !type || (type === 'd' ? node.d : type === 'f' ? !node.d : true);
     const nameOk = !re || re.test(node.n);
-    if (typeOk && nameOk) out.push(shown);
+    const extraOk = filtros.every(f => f(node));
+    if (typeOk && nameOk && extraOk) out.push(shown);
     if (!node.d) return;
     if (!allowed(node, 'r', c.root)) { e += `find: '${shown}': Permission denied\n`; code = 1; return; }
     for (const k of kidsOf(node)) visit(k, shown.replace(/\/$/, '') + '/' + k.n);
@@ -812,14 +818,259 @@ LX.kill = (a, c) => {
   return { o: '', e, code };
 };
 
-LX.uname = a => {
-  if (a.includes('-a')) return OK(`Linux ${HOST} 6.8.0-simulado #1 SMP x86_64 GNU/Linux\n`);
+// ---------- red: ping, ip, traceroute, nslookup, netstat (datos de sim/topology.js) ----------
+const redLin = st => st.red || (st.red = TOPO.estadoInicial());
+// Estadísticas de ping en el formato de Linux.
+function statsPing(h, resps) {
+  const ok = resps.filter(x => x.ok), n = resps.length;
+  const perdida = n ? Math.round(100 * (n - ok.length) / n) : 0;
+  let t = `--- ${h} ping statistics ---\n${n} packets transmitted, ${ok.length} received, ${perdida}% packet loss, time ${n * 1000 + 1}ms`;
+  if (ok.length) {
+    const ts = ok.map(x => x.ms), media = (ts.reduce((p, q) => p + q, 0) / ts.length).toFixed(3);
+    t += `\nrtt min/avg/max/mdev = ${Math.min(...ts)}.000/${media}/${Math.max(...ts)}.000/0.000 ms`;
+  }
+  return t;
+}
+LX.ping = (a, c) => {
+  let count = 0; const args = [];
+  for (let i = 0; i < a.length; i++) {
+    if (a[i] === '-c') count = parseInt(a[++i], 10) || 0;
+    else if (/^-c\d+$/.test(a[i])) count = +a[i].slice(2);
+    else if (a[i][0] === '-') return E(`ping: invalid option -- '${a[i].replace(/^-+/, '')}'`, 2);
+    else args.push(a[i]);
+  }
+  if (!args.length) return E('Uso: ping [-c cuenta] destino', 2);
+  const h = args[0], red = redLin(c.sh.st);
+  const r = TOPO.resolver(h, red);
+  if (!r.ok) return E(r.motivo === 'dns' ? `ping: ${h}: Temporary failure in name resolution` : `ping: ${h}: Name or service not known`, 2);
+  const ip = r.ip, origen = h === ip ? ip : `${h} (${ip})`;
+  const cabecera = `PING ${h} (${ip}) 56(84) bytes of data.`;
+  const linea = (x, i) => `64 bytes from ${origen}: icmp_seq=${i + 1} ttl=64 time=${x.ms} ms`;
+  if (count > 0) {
+    const resps = [];
+    for (let i = 0; i < count; i++) resps.push(TOPO.respuesta(ip, red, i));
+    const lineas = resps.map((x, i) => (x.ok ? linea(x, i) : null)).filter(Boolean);
+    return OK([cabecera, ...lineas, statsPing(h, resps)].join('\n') + '\n');
+  }
+  // Sin -c, ping no termina: una respuesta por segundo hasta Ctrl+C.
+  c.sh.print(cabecera + '\n');
+  const resps = [];
+  c.sh.job = new RT.Trabajo({
+    intervaloMs: 1000,
+    paso: i => { const x = TOPO.respuesta(ip, red, i); resps.push(x); return { lineas: x.ok ? [linea(x, i)] : [], fin: false }; },
+    cierre: () => statsPing(h, resps).split('\n'),
+  });
+  return OK();
+};
+LX.ip = (a, c) => {
+  const sub = a[0];
+  if (!['a', 'addr', 'address', 'addresses'].includes(sub)) return E(`Object "${sub || ''}" is unknown, try "ip help".`, 1);
+  const up = redLin(c.sh.st).interfaz;
+  const mac = TOPO.MAC_LOCAL.toLowerCase().replace(/-/g, ':');
+  const lineas = [
+    '1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN group default qlen 1000',
+    '    link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00',
+    '    inet 127.0.0.1/8 scope host lo',
+    `2: eth0: <${up ? 'BROADCAST,MULTICAST,UP,LOWER_UP' : 'NO-CARRIER,BROADCAST,MULTICAST,UP'}> mtu 1500 qdisc fq_codel state ${up ? 'UP' : 'DOWN'} group default qlen 1000`,
+    `    link/ether ${mac} brd ff:ff:ff:ff:ff:ff`,
+  ];
+  if (up && c.sh.st.servidor) lineas.push(`    inet ${LAB.IP_SERVIDOR}/24 brd 192.168.56.255 scope global eth0`);
+  else if (up) lineas.push(`    inet ${TOPO.LOCAL_IP}/24 brd 192.168.1.255 scope global dynamic eth0`);
+  return OK(lineas.join('\n') + '\n');
+};
+LX.traceroute = (a, c) => {
+  const h = a.filter(x => !/^-/.test(x))[0];
+  if (!h) return E('Usage: traceroute host', 1);
+  const t = TOPO.traza(h, redLin(c.sh.st));
+  if (t.error) return E(t.error === 'dns' ? `traceroute: Warning: ${h}: Temporary failure in name resolution` : `traceroute: unknown host ${h}`, 1);
+  const lineas = [`traceroute to ${h} (${t.ip}), 30 hops max, 60 byte packets`];
+  for (const s of t.saltos) {
+    const n = String(s.n).padStart(2);
+    if (!s.ok) { lineas.push(`${n}  * * *`); continue; }
+    const f = k => `${(s.ms + 0.4 * k).toFixed(3)} ms`;
+    lineas.push(`${n}  ${s.nombre === s.ip ? s.ip : `${s.nombre} (${s.ip})`}  ${f(0)}  ${f(1)}  ${f(2)}`);
+  }
+  return OK(lineas.join('\n') + '\n');
+};
+LX.nslookup = (a, c) => {
+  const h = a[0], red = redLin(c.sh.st);
+  const cab = `Server:\t\t${TOPO.DNS.ip}\nAddress:\t${TOPO.DNS.ip}#53\n`;
+  if (!h) return OK(cab);
+  if (!red.dns) return OK(`${cab}\n;; connection timed out; no servers could be reached\n`, 1);
+  const q = TOPO.consulta(h, red);
+  if (!q.ok) return OK(`${cab}\n** server can't find ${h}: NXDOMAIN\n`, 1);
+  return OK(`${cab}\nNon-authoritative answer:\nName:\t${q.nombre}\nAddress: ${q.ip}\n`);
+};
+LX.netstat = (a, c) => {
+  const out = ['Active Internet connections (w/o servers)', 'Proto Recv-Q Send-Q Local Address           Foreign Address         State'];
+  if (a.some(x => /^-[a-z]*a/.test(x) || x === '--all')) out.push('tcp        0      0 0.0.0.0:22              0.0.0.0:*               LISTEN');
+  for (const k of TOPO.conexiones(redLin(c.sh.st))) out.push(`tcp        0      0 ${k.local.padEnd(25)} ${k.remota.padEnd(23)} ${k.estado}`);
+  return OK(out.join('\n') + '\n');
+};
+
+// ---------- servidor: systemctl, journalctl, ss y nmap (solo en el disco del servidor, salvo nmap) ----------
+const UNIDADES = {
+  nginx: { descripcion: 'A high performance web server and a reverse proxy server', log: '/var/log/nginx/error.log', pid: 2044 },
+  sshd: { descripcion: 'OpenBSD Secure Shell server', log: '/var/log/auth.log', pid: 812 },
+};
+const SIN_SYSTEMD = "System has not been booted with systemd as init system (PID 1). Can't operate.\nFailed to connect to bus: Host is down";
+const esServidor = c => !!c.sh.st.servidor;
+const nombreUnidad = t => String(t || '').replace(/\.service$/, '');
+const ETIQUETA = { active: 'active (running)', failed: 'failed (Result: exit-code)', inactive: 'inactive (dead)' };
+function estadoUnidad(nombre, srv) {
+  const s = srv[nombre], u = UNIDADES[nombre];
+  const icono = s.estado === 'active' ? '●' : s.estado === 'failed' ? '×' : '○';
+  const lineas = [`${icono} ${nombre}.service - ${u.descripcion}`,
+    `     Loaded: loaded (/usr/lib/systemd/system/${nombre}.service; enabled; preset: enabled)`,
+    `     Active: ${ETIQUETA[s.estado]}`];
+  if (s.estado === 'failed') lineas.push(`    Process: 2050 ExecStartPre=/usr/sbin/${nombre} -t (code=exited, status=1/FAILURE)`);
+  return lineas.join('\n') + '\n';
+}
+LX.systemctl = (a, c) => {
+  if (!esServidor(c)) return E(SIN_SYSTEMD, 1);
+  const [orden, ...resto] = a;
+  const nombre = nombreUnidad(resto[0]);
+  const srv = c.sh.st.servicios;
+  if (!orden) return E('Uso: systemctl status|start|stop|restart|is-active|enable|disable <unidad>', 1);
+  if (orden === 'status' || orden === 'is-active') {
+    if (!UNIDADES[nombre]) return E(`Unit ${nombre}.service could not be found.`, 4);
+    const activo = srv[nombre].estado === 'active';
+    if (orden === 'is-active') return OK(srv[nombre].estado + '\n', activo ? 0 : 3);
+    return OK(estadoUnidad(nombre, srv), activo ? 0 : 3);
+  }
+  if (!['start', 'stop', 'restart', 'reload', 'enable', 'disable'].includes(orden)) return E(`Unknown operation '${orden}'.`, 1);
+  if (!c.root) return E(`Failed to ${orden} ${nombre}.service: Interactive authentication required.`, 1);
+  if (!UNIDADES[nombre]) return E(`Failed to ${orden} ${nombre}.service: Unit ${nombre}.service not found.`, 5);
+  if (orden === 'enable' || orden === 'disable') return OK();
+  if (orden === 'stop') { srv[nombre].estado = 'inactive'; return OK(); }
+  // start, restart y reload: nginx comprueba su configuración antes de arrancar.
+  if (nombre === 'nginx') {
+    const conf = walk(c.sh.st.fs, ['etc', 'nginx', 'nginx.conf']);
+    const err = !conf ? { linea: 0, directiva: 'open' } : LAB.nginxSintaxis(conf.x);
+    if (err) {
+      srv.nginx.estado = 'failed';
+      return E(`Job for nginx.service failed because the control process exited with error code.\nSee "systemctl status nginx.service" and "journalctl -xeu nginx.service" for details.`, 1);
+    }
+  }
+  srv[nombre].estado = 'active';
+  return OK();
+};
+LX.journalctl = (a, c) => {
+  let unidad = null, n = null, prioridad = null;
+  for (let i = 0; i < a.length; i++) {
+    if (a[i] === '-u') unidad = nombreUnidad(a[++i]);
+    else if (a[i] === '-n') n = parseInt(a[++i], 10) || null;
+    else if (a[i] === '-p') prioridad = a[++i];
+  }
+  if (unidad && !UNIDADES[unidad]) return OK('-- No entries --\n');
+  const ruta = unidad ? UNIDADES[unidad].log : '/var/log/syslog';
+  const f = walk(c.sh.st.fs, ruta.split('/').filter(Boolean));
+  if (!f) return OK('-- No entries --\n');
+  if (!allowed(f, 'r', c.root)) return E('No journal files were opened due to insufficient permissions.', 1);
+  let lineas = f.x.split('\n').filter(Boolean);
+  if (prioridad === 'err' || prioridad === '3') lineas = lineas.filter(l => /error|emerg|fail/i.test(l));
+  if (n) lineas = lineas.slice(-n);
+  return OK(lineas.join('\n') + '\n');
+};
+LX.ss = (a, c) => {
+  const banderas = a.filter(x => /^-/.test(x)).join('');
+  const out = ['Netid State  Recv-Q Send-Q Local Address:Port Peer Address:Port Process'];
+  if (esServidor(c) && /l/.test(banderas)) {
+    for (const s of LAB.escuchando(c.sh.st.servicios)) {
+      out.push(`tcp   LISTEN 0      128          0.0.0.0:${s.puerto}        0.0.0.0:*     users:(("${s.programa}",pid=${s.pid},fd=3))`);
+    }
+  }
+  return OK(out.join('\n') + '\n');
+};
+LX.nmap = (a, c) => {
+  let opcionPuertos = null, soloDescubrir = false; const objetivos = [];
+  for (let i = 0; i < a.length; i++) {
+    if (a[i] === '-p') opcionPuertos = a[++i];
+    else if (a[i].startsWith('-p')) opcionPuertos = a[i].slice(2);
+    else if (a[i] === '-sn') soloDescubrir = true;
+    else if (a[i][0] !== '-') objetivos.push(a[i]);
+  }
+  if (!objetivos.length) return E('WARNING: No targets were specified, so 0 hosts scanned.', 1);
+  const rango = LAB.rango(opcionPuertos);
+  if (!rango) return E(`nmap: invalid port specification "${opcionPuertos}"`, 1);
+  const r = LAB.escanear(objetivos[0], { rango });
+  if (r.error) return E(`Warning: ${r.error}`, 1);
+  const out = ['Starting Nmap 7.94 ( https://nmap.org )'];
+  for (const h of r.hosts) {
+    const cab = h.nombre ? `${h.nombre} (${h.ip})` : h.ip;
+    out.push(`Nmap scan report for ${cab}`);
+    if (!h.activo) { out.push('Note: Host seems down. If it is really up, but blocking our ping probes, try -Pn'); continue; }
+    if (soloDescubrir) { out.push('Host is up.'); continue; }
+    out.push('Host is up (0.0010s latency).');
+    if (!h.abiertos.length) { out.push(`All ${h.cerrados} scanned ports on ${cab} are closed`); continue; }
+    if (h.cerrados) out.push(`Not shown: ${h.cerrados} closed tcp ports (reset)`);
+    out.push('PORT     STATE SERVICE');
+    for (const p of h.abiertos) out.push(`${(p.p + '/tcp').padEnd(9)}open  ${p.servicio}`);
+    out.push('');
+  }
+  const arriba = r.hosts.filter(h => h.activo).length;
+  out.push(`Nmap done: ${r.direcciones} IP address${r.direcciones === 1 ? '' : 'es'} (${arriba} host${arriba === 1 ? '' : 's'} up) scanned`);
+  return OK(out.join('\n') + '\n');
+};
+
+// Disco del servidor: el disco base más los registros, la configuración de nginx y sshd, y la web.
+function generarAuthLog() {
+  const lineas = [];
+  const usuarios = ['root', 'admin', 'ubuntu', 'test', 'oracle'];
+  for (let i = 0; i < 38; i++) {
+    const m = 1 + (i * 7) % 58, s = (i * 13) % 60;
+    lineas.push(`Dec 18 09:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')} web01 sshd[${4000 + i * 37}]: Failed password for ${usuarios[i % usuarios.length]} from 203.0.113.45 port ${40000 + i * 91} ssh2`);
+  }
+  for (let i = 0; i < 4; i++) {
+    lineas.push(`Dec 18 10:${String(10 + i * 3).padStart(2, '0')}:21 web01 sshd[${5100 + i * 11}]: Failed password for invalid user guest from 198.51.100.7 port ${51200 + i * 17} ssh2`);
+  }
+  lineas.push('Dec 18 10:20:02 web01 sshd[5230]: Accepted password for alumno from 192.168.56.5 port 50022 ssh2');
+  lineas.push('Dec 18 10:25:40 web01 sshd[5260]: Accepted publickey for alumno from 192.168.56.5 port 50040 ssh2');
+  return lineas.join('\n') + '\n';
+}
+const NGINX_CONF = ['user www-data;', 'worker_processes auto;', 'pid /run/nginx.pid;', '', 'events {', '  worker_connections 768;', '}', '',
+  'http {', '  sendfile on;', '  keepalive_timeout 65;', '  default_type application/octet-stream;', '  access_log /var/log/nginx/access.log;',
+  '  error_log /var/log/nginx/error.log;', '', '  server {', '    listn 80;', '    server_name web01.lab.local;', '    root /var/www/html;', '    index index.html;', '  }', '}', ''].join('\n');
+const NGINX_ERROR = '2026/12/18 09:58:03 [notice] 2044#2044: signal process started\n' +
+  '2026/12/18 10:00:01 [emerg] 2050#2050: unknown directive "listn" in /etc/nginx/nginx.conf:17\n';
+const SSHD_CONF = 'Port 22\nPermitRootLogin yes\nPasswordAuthentication yes\nPubkeyAuthentication yes\nMaxAuthTries 6\n';
+function serviciosIniciales() { return { nginx: { estado: 'failed' }, sshd: { estado: 'active' } }; }
+// Un disco importado puede traer cualquier cosa: solo se aceptan los servicios conocidos y estados válidos.
+function sanearServicios(guardados) {
+  const base = serviciosIniciales();
+  if (!guardados || typeof guardados !== 'object') return base;
+  for (const k of Object.keys(base)) {
+    const e = guardados[k] && guardados[k].estado;
+    if (['active', 'inactive', 'failed'].includes(e)) base[k] = { estado: e };
+  }
+  return base;
+}
+function defaultFSServidor() {
+  const fs = defaultFS();
+  const log = fs.k.var.k.log;
+  const nginx = add(newDir('nginx', 'root', 'rwxr-xr-x', T0), newFile('error.log', NGINX_ERROR, 'root', 'rw-r-----', T0), newFile('access.log', '', 'root', 'rw-r-----', T0));
+  add(log, newFile('auth.log', generarAuthLog(), 'root', 'rw-r-----', T0), nginx);
+  add(fs.k.etc, add(newDir('nginx', 'root', 'rwxr-xr-x', T0), newFile('nginx.conf', NGINX_CONF, 'root', 'rw-r--r--', T0)),
+    add(newDir('ssh', 'root', 'rwxr-xr-x', T0), newFile('sshd_config', SSHD_CONF, 'root', 'rw-r--r--', T0)));
+  add(fs.k.var, add(newDir('www', 'root', 'rwxr-xr-x', T0), add(newDir('html', 'root', 'rwxr-xr-x', T0), newFile('index.html', '<h1>web01</h1>\n', 'root', 'rw-r--r--', T0))));
+  return fs;
+}
+function createStateServidor(saved) {
+  if (saved && saved.fs && saved.fs.d) return { fs: saved.fs, env: saved.env || defaultEnv(), done: saved.done || {}, procs: saved.procs || PROCS0.map(p => ({ ...p })), red: saved.red, servicios: sanearServicios(saved.servicios), servidor: true };
+  return { fs: defaultFSServidor(), env: defaultEnv(), done: {}, procs: PROCS0.map(p => ({ ...p })), servicios: serviciosIniciales(), servidor: true };
+}
+
+// Nombre de host de la sesión que ejecuta el comando (web01 en el servidor).
+const hostDe = c => (c && c.sh && c.sh.se && c.sh.se.host) || HOST;
+LX.uname = (a, c) => {
+  const H = hostDe(c);
+  if (a.includes('-a')) return OK(`Linux ${H} 6.8.0-simulado #1 SMP x86_64 GNU/Linux\n`);
   if (a.includes('-r')) return OK('6.8.0-simulado\n');
   if (a.includes('-m')) return OK('x86_64\n');
-  if (a.includes('-n')) return OK(HOST + '\n');
+  if (a.includes('-n')) return OK(H + '\n');
   return OK('Linux\n');
 };
-LX.hostname = () => OK(HOST + '\n');
+LX.hostname = (a, c) => OK(hostDe(c) + '\n');
 LX.whoami = () => OK(USER + '\n');
 LX.id = () => OK(`uid=1000(${USER}) gid=1000(${USER}) groups=1000(${USER}),27(sudo)\n`);
 
@@ -889,7 +1140,13 @@ LX.which = a => {
   for (const n of a) { if (hasOwn(LX, n)) o += `/usr/bin/${n}\n`; else code = 1; }
   return OK(o, code);
 };
-LX.help = () => OK('Comandos disponibles en este simulador:\n' + Object.keys(LX).sort(cmpName).join('  ') + '\n\nEscribe man <comando> para ver su manual.\n');
+// Los comandos de servidor (systemctl, journalctl, ss, nmap) solo aparecen en la consola del servidor.
+const soloServidor = n => !!(MAN[n] && MAN[n].servidor);
+LX.help = (a, c) => {
+  const srv = !!c && esServidor(c);
+  const nombres = Object.keys(LX).filter(n => srv || !soloServidor(n)).sort(cmpName);
+  return OK('Comandos disponibles en este simulador:\n' + nombres.join('  ') + '\n\nEscribe man <comando> para ver su manual.\n');
+};
 
 // Evalúa expresiones de test / [ ]. Devuelve {code, e}.
 function evalTest(a, c) {
@@ -1021,6 +1278,10 @@ const MAN = {
   sleep: { resumen: 'espera unos segundos (aquí no espera de verdad).', sintaxis: 'sleep segundos', opciones: ['(sin opciones)'], ejemplos: ['sleep 1'] },
   basename: { resumen: 'quita la ruta y deja el nombre.', sintaxis: 'basename ruta [sufijo]', opciones: ['(sin opciones)'], ejemplos: ['basename Documentos/tareas.txt   → tareas.txt'] },
   dirname: { resumen: 'quita el nombre y deja la ruta.', sintaxis: 'dirname ruta', opciones: ['(sin opciones)'], ejemplos: ['dirname Documentos/tareas.txt   → Documentos'] },
+  systemctl: { servidor: true, resumen: 'consulta y controla los servicios del sistema (solo en el servidor).', sintaxis: 'systemctl status|start|stop|restart|enable|disable|is-active unidad', opciones: ['status muestra el estado; no necesita sudo', 'start, stop y restart necesitan sudo', 'restart de nginx comprueba la configuración antes: si hay un error, el servicio queda en fallo'], ejemplos: ['systemctl status nginx', 'sudo systemctl restart nginx'] },
+  journalctl: { servidor: true, resumen: 'muestra los registros del sistema o de una unidad.', sintaxis: 'journalctl [-u unidad] [-n líneas] [-p err]', opciones: ['-u filtra por servicio', '-n muestra solo las últimas líneas', '-p err muestra solo los errores'], ejemplos: ['sudo journalctl -u nginx -p err', 'sudo journalctl -u sshd -n 5'] },
+  ss: { servidor: true, resumen: 'muestra los sockets: puertos en escucha y conexiones.', sintaxis: 'ss [-tulnp]', opciones: ['-l puertos en escucha', '-t TCP, -u UDP', '-n números en vez de nombres', '-p programa dueño del puerto'], ejemplos: ['ss -tulnp'] },
+  nmap: { servidor: true, resumen: 'explora una red o un host para ver qué puertos están abiertos (simulado: solo la red 192.168.56.0/24).', sintaxis: 'nmap [-p puertos] [-sn] objetivo', opciones: ['-p 22,80 o -p 1-1000 o -p- (todos)', '-sn solo indica qué equipos responden', 'El objetivo puede ser una IP, un nombre o 192.168.56.0/24'], ejemplos: ['nmap 192.168.56.20', 'nmap -sn 192.168.56.0/24'] },
   tree: { resumen: 'dibuja las carpetas en forma de árbol. (En Ubuntu real hay que instalarlo: sudo apt install tree.)', sintaxis: 'tree [ruta]', opciones: ['(sin opciones; no muestra archivos ocultos)'], ejemplos: ['tree ~'] },
   bash: { resumen: 'ejecuta un script o una orden entre comillas.', sintaxis: 'bash archivo   |   bash -c "orden"', opciones: ['No necesita permiso de ejecución: el archivo solo tiene que poder leerse'], ejemplos: ['bash hola.sh', 'bash -c "echo hola"'] },
   help: { resumen: 'lista los comandos disponibles en el simulador.', sintaxis: 'help', opciones: ['(sin opciones)'], ejemplos: ['help'] },
@@ -1315,12 +1576,13 @@ function runSimple(node, input, sh, isLast) {
       const rr = readFile(ctxOf(sh, false), target);
       if (rr.err) return { o: '', e: `bash: ${target}: ${rr.err}\n`, code: 1 };
       stdin = rr.text;
-    } else if (r.op === '>' || r.op === '>>') outR = { path: target, append: r.op === '>>' };
-    else errR = { path: target, append: r.op === '2>>' };
+    } else if (r.op === '>' || r.op === '>>') outR = { path: target, append: r.op === '>>', nulo: target === '/dev/null' };
+    else errR = { path: target, append: r.op === '2>>', nulo: target === '/dev/null' };
   }
   // Como hace bash: los archivos de salida se crean (y se vacían con >) antes de ejecutar.
+  // /dev/null es un sumidero: no se crea y lo que se escribe en él se descarta.
   for (const rd of [outR, errR]) {
-    if (!rd) continue;
+    if (!rd || rd.nulo) continue;
     const err = saveFile(ctxOf(sh, false), rd.path, '', rd.append);
     if (err) return { o: '', e: `bash: ${rd.path}: ${err}\n`, code: 1 };
   }
@@ -1343,13 +1605,17 @@ function runSimple(node, input, sh, isLast) {
   catch (er) { res = { o: '', e: `bash: ${name}: error interno: ${er.message}\n`, code: 1 }; }
   let { o, e, code } = res;
   if (outR) {
-    const err = saveFile(ctxOf(sh, false), outR.path, o, true);
-    if (err) { e += `bash: ${outR.path}: ${err}\n`; code = 1; }
+    if (!outR.nulo) {
+      const err = saveFile(ctxOf(sh, false), outR.path, o, true);
+      if (err) { e += `bash: ${outR.path}: ${err}\n`; code = 1; }
+    }
     o = '';
   }
   if (errR) {
-    const err = saveFile(ctxOf(sh, false), errR.path, e, true);
-    if (err) { o += `bash: ${errR.path}: ${err}\n`; code = 1; }
+    if (!errR.nulo) {
+      const err = saveFile(ctxOf(sh, false), errR.path, e, true);
+      if (err) { o += `bash: ${errR.path}: ${err}\n`; code = 1; }
+    }
     e = '';
   }
   return { o, e, code };
@@ -1404,14 +1670,16 @@ function runSeq(items, sh) {
 
 // ---------- API ----------
 const BANNER = 'Terminal Linux (bash) · simulador de prácticas\nEscribe help para ver los comandos o man ls para leer un manual. Nada de esto toca tu equipo real.\n';
+const BANNER_SERVIDOR = 'Servidor web01 (192.168.56.10) · red de laboratorio 192.168.56.0/24\nEscribe help para ver los comandos. Sus registros y servicios son ficticios: nada de esto toca tu equipo real.\n';
 
 function createState(saved) {
   if (saved && saved.fs && saved.fs.d) {
-    return { fs: saved.fs, env: saved.env || defaultEnv(), done: saved.done || {}, procs: saved.procs || PROCS0.map(p => ({ ...p })) };
+    return { fs: saved.fs, env: saved.env || defaultEnv(), done: saved.done || {}, procs: saved.procs || PROCS0.map(p => ({ ...p })), red: saved.red };
   }
   return { fs: defaultFS(), env: defaultEnv(), done: {}, procs: PROCS0.map(p => ({ ...p })) };
 }
-function newSession() { return { hist: [], cwd: HOME.slice(), last: 0 }; }
+// esServidor: la sesión de la consola del servidor usa el nombre de host web01.
+function newSession(esServidor) { return { hist: [], cwd: HOME.slice(), last: 0, host: esServidor ? HOST_SERVIDOR : HOST }; }
 function fixCwd(st, se) {
   while (se.cwd.length) {
     const n = walk(st.fs, se.cwd);
@@ -1423,7 +1691,7 @@ function prompt(se) {
   const cwd = se.cwd;
   const inHome = cwd.length >= HOME.length && HOME.every((x, i) => x === cwd[i]);
   const shown = inHome ? '~' + (cwd.length > HOME.length ? '/' + cwd.slice(HOME.length).join('/') : '') : absPath(cwd);
-  return `${USER}@${HOST}:${shown}$ `;
+  return `${USER}@${se.host || HOST}:${shown}$ `;
 }
 
 function exec(st, se, line) {
@@ -1444,7 +1712,7 @@ function exec(st, se, line) {
   }
   se.last = sh.last;
   if (sh.exit) se.cwd = HOME.slice();
-  return { out, clear: sh.clear, reset: sh.exit, color: undefined, title: undefined };
+  return { out, clear: sh.clear, reset: sh.exit, color: undefined, title: undefined, job: sh.job || null };
 }
 
 function complete(st, se, line) {
@@ -1508,6 +1776,6 @@ function checkExercises(st) {
   return fresh;
 }
 
-const api = { createState, newSession, exec, prompt, complete, BANNER, EXERCISES, checkExercises, MAN, HOME: HOME.slice(), commands: () => Object.keys(LX).sort(cmpName) };
+const api = { createState, createStateServidor, newSession, exec, prompt, complete, BANNER, BANNER_SERVIDOR, EXERCISES, checkExercises, MAN, HOME: HOME.slice(), commands: () => Object.keys(LX).sort(cmpName) };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.LinuxEngine = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

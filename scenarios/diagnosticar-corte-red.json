@@ -1,0 +1,20 @@
+{
+  "id": "diagnosticar-corte-red",
+  "titulo": "Diagnosticar un corte de red",
+  "consola": "cmd",
+  "objetivo": "Este equipo no llega a Internet. Comprueba la red por partes y escribe en C:\\Users\\Alumno\\diagnostico.txt qué parte falla.",
+  "preparacion": {
+    "red": { "puerta": false }
+  },
+  "pistas": [
+    "Prueba por partes: primero la puerta de enlace de tu red, después un servidor de Internet.",
+    "ipconfig muestra la puerta de enlace. Haz ping a esa IP y luego a 8.8.8.8 y compara los resultados.",
+    "echo El router responde pero no sale a Internet.> C:\\Users\\Alumno\\diagnostico.txt"
+  ],
+  "pruebas": [
+    { "tipo": "existe", "ruta": "C:\\Users\\Alumno\\diagnostico.txt" },
+    { "tipo": "contiene", "ruta": "C:\\Users\\Alumno\\diagnostico.txt", "texto": "router" },
+    { "tipo": "contiene", "ruta": "C:\\Users\\Alumno\\diagnostico.txt", "texto": "Internet" }
+  ],
+  "solucion": ["echo El router responde pero no sale a Internet.> C:\\Users\\Alumno\\diagnostico.txt"]
+}

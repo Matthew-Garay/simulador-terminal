@@ -1,0 +1,4468 @@
+{
+ "cmd/ejemplos": {
+  "banner": "Símbolo del sistema · simulador de prácticas\nEscribe help para ver los comandos. Nada de esto toca tu equipo real.\n",
+  "lineas": [
+   {
+    "cmd": "cd Documentos",
+    "salida": ""
+   },
+   {
+    "cmd": "cd ..",
+    "salida": ""
+   },
+   {
+    "cmd": "cls",
+    "salida": "",
+    "limpia": true
+   },
+   {
+    "cmd": "color 0A",
+    "salida": "",
+    "color": {
+     "bg": "#0c0c0c",
+     "fg": "#16c60c"
+    }
+   },
+   {
+    "cmd": "color",
+    "salida": "",
+    "color": null
+   },
+   {
+    "cmd": "copy Documentos\\apuntes.txt Documentos\\copia.txt",
+    "salida": "        1 archivo(s) copiado(s)."
+   },
+   {
+    "cmd": "date /T",
+    "salida": "18/12/2026"
+   },
+   {
+    "cmd": "del Documentos\\copia.txt",
+    "salida": ""
+   },
+   {
+    "cmd": "dir Documentos",
+    "salida": " El volumen de la unidad C no tiene etiqueta.\n El número de serie del volumen es: 5A3C-91F2\n\n Directorio de C:\\Users\\Alumno\\Documentos\n\n18/12/2026  10:00    <DIR>          .\n18/12/2026  10:00    <DIR>          ..\n18/12/2026  10:00               138 apuntes.txt\n18/12/2026  10:00            18.432 informe.docx\n18/12/2026  10:00               115 tareas.txt\n               3 archivos         18.685 bytes\n               2 dirs    120.034.123.776 bytes libres"
+   },
+   {
+    "cmd": "dir Documentos /b",
+    "salida": "apuntes.txt\ninforme.docx\ntareas.txt"
+   },
+   {
+    "cmd": "if exist Documentos (echo sí) else (echo no)",
+    "salida": "sí"
+   },
+   {
+    "cmd": "for %i in (a b c) do @echo %i",
+    "salida": "a\nb\nc"
+   },
+   {
+    "cmd": "for /l %n in (1,1,3) do @echo %n",
+    "salida": "1\n2\n3"
+   },
+   {
+    "cmd": "doskey /HISTORY",
+    "salida": "cd Documentos\ncd ..\ncls\ncolor 0A\ncolor\ncopy Documentos\\apuntes.txt Documentos\\copia.txt\ndate /T\ndel Documentos\\copia.txt\ndir Documentos\ndir Documentos /b\nif exist Documentos (echo sí) else (echo no)\nfor %i in (a b c) do @echo %i\nfor /l %n in (1,1,3) do @echo %n\ndoskey /HISTORY"
+   },
+   {
+    "cmd": "echo Hola mundo",
+    "salida": "Hola mundo"
+   },
+   {
+    "cmd": "echo Hola > saludo.txt",
+    "salida": ""
+   },
+   {
+    "cmd": "echo más >> saludo.txt",
+    "salida": ""
+   },
+   {
+    "cmd": "find \"viernes\" Documentos\\tareas.txt",
+    "salida": "\n---------- TAREAS.TXT\nEntregar el informe el viernes\nCopia de seguridad el viernes"
+   },
+   {
+    "cmd": "type Documentos\\tareas.txt | find /I \"VIERNES\"",
+    "salida": "Entregar el informe el viernes\nCopia de seguridad el viernes"
+   },
+   {
+    "cmd": "help copy",
+    "salida": "Copia uno o más archivos en otra ubicación.\n\nCOPY origen [destino]"
+   },
+   {
+    "cmd": "hostname",
+    "salida": "PC-PRACTICAS"
+   },
+   {
+    "cmd": "ipconfig",
+    "salida": "\nConfiguración IP de Windows\n\nAdaptador de Ethernet Ethernet:\n\n   Sufijo DNS específico para la conexión. . :\n   Vínculo: dirección IPv6 local. . . : fe80::1c2b:3a4d:5e6f:7a8b%12\n   Dirección IPv4. . . . . . . . . . . . . . : 192.168.1.35\n   Máscara de subred . . . . . . . . . . . . : 255.255.255.0\n   Puerta de enlace predeterminada . . . . . : 192.168.1.1"
+   },
+   {
+    "cmd": "md Practicas\\Nueva",
+    "salida": ""
+   },
+   {
+    "cmd": "md Proyectos\\Web\\css",
+    "salida": ""
+   },
+   {
+    "cmd": "type Documentos\\tareas.txt | more",
+    "salida": "Repasar comandos de CMD\nPracticar PowerShell el lunes\nEntregar el informe el viernes\nCopia de seguridad el viernes"
+   },
+   {
+    "cmd": "move saludo.txt Documentos",
+    "salida": "        1 archivo(s) movido(s)."
+   },
+   {
+    "cmd": "ping -n 2 localhost",
+    "salida": "\nHaciendo ping a localhost [127.0.0.1] con 32 bytes de datos:\nRespuesta desde 127.0.0.1: bytes=32 tiempo=1ms TTL=128\nRespuesta desde 127.0.0.1: bytes=32 tiempo=1ms TTL=128\n\nEstadísticas de ping para 127.0.0.1:\n    Paquetes: enviados = 2, recibidos = 2, perdidos = 0\n    (0% perdidos),\nTiempos aproximados de ida y vuelta en milisegundos:\n    Mínimo = 1ms, Máximo = 1ms, Media = 1ms"
+   },
+   {
+    "cmd": "rd /s /q Proyectos\\Web",
+    "salida": ""
+   },
+   {
+    "cmd": "ren Documentos\\copia.txt copia2.txt",
+    "salida": "El sistema no puede encontrar el archivo especificado."
+   },
+   {
+    "cmd": "set NOMBRE=Ana",
+    "salida": ""
+   },
+   {
+    "cmd": "echo %NOMBRE%",
+    "salida": "Ana"
+   },
+   {
+    "cmd": "set /A 2+3*4",
+    "salida": "14"
+   },
+   {
+    "cmd": "sort Documentos\\tareas.txt",
+    "salida": "Copia de seguridad el viernes\nEntregar el informe el viernes\nPracticar PowerShell el lunes\nRepasar comandos de CMD"
+   },
+   {
+    "cmd": "systeminfo",
+    "salida": "\nNombre de host:                            PC-PRACTICAS\nNombre del sistema operativo:              Windows 11 Pro (simulado)\nVersión del sistema operativo:             10.0.22631 N/D Compilación 22631\nPropiedad de:                              Alumno\nTipo de sistema:                           x64-based PC\nMemoria física total:                      16.231 MB\nMemoria física disponible:                 9.874 MB\nDominio:                                   WORKGROUP\nTarjeta(s) de red:                         1 Tarjeta(s) de red instaladas.\n                                           [01]: Adaptador de red simulado\n                                                 Dirección IP: 192.168.1.35"
+   },
+   {
+    "cmd": "tasklist",
+    "salida": "\nNombre de imagen               PID Nombre de sesión Núm. de ses Uso de memor\n========================= ======== ================ =========== ============\nSystem Idle Process              0 Services                   0     4.800 KB\nSystem                           4 Services                   0     4.868 KB\nsvchost.exe                   1088 Console                    1    23.296 KB\ndwm.exe                       1204 Console                    1    25.268 KB\nsvchost.exe                   1236 Console                    1    25.812 KB\nsvchost.exe                   1580 Console                    1    31.660 KB\ncsrss.exe                      652 Services                   0    15.884 KB\nwinlogon.exe                   740 Console                    1    17.380 KB\nlsass.exe                      812 Console                    1    18.604 KB\nexplorer.exe                  4812 Console                    1    86.604 KB\nSearchHost.exe                6620 Console                    1   117.340 KB\nRuntimeBroker.exe             6044 Console                    1   107.548 KB\nnotepad.exe                   7720 Console                    1   136.040 KB\ncmd.exe                       8840 Console                    1   155.080 KB\nconhost.exe                   8852 Console                    1   155.284 KB\npowershell.exe                9056 Console                    1   158.752 KB"
+   },
+   {
+    "cmd": "time /T",
+    "salida": "10:00"
+   },
+   {
+    "cmd": "title Práctica",
+    "salida": "",
+    "titulo": "Práctica"
+   },
+   {
+    "cmd": "tree /f",
+    "salida": "Listado de rutas de carpetas\nEl número de serie del volumen es 5A3C-91F2\nC:.\n├───Descargas\n│       foto.jpg\n│       instalador.exe\n│   \n├───Documentos\n│       apuntes.txt\n│       informe.docx\n│       saludo.txt\n│       tareas.txt\n│   \n├───Escritorio\n│       leeme.txt\n│   \n├───Imágenes\n│       vacaciones.png\n│   \n├───Música\n├───Practicas\n│   └───Nueva\n└───Proyectos"
+   },
+   {
+    "cmd": "type Documentos\\apuntes.txt",
+    "salida": "Apuntes de terminal\n- dir / Get-ChildItem: lista archivos\n- cd / Set-Location: cambia de carpeta\n- type / Get-Content: muestra un archivo"
+   },
+   {
+    "cmd": "ver",
+    "salida": "\nSímbolo del sistema simulado [Versión 10.0.22631 · prácticas]"
+   },
+   {
+    "cmd": "whoami",
+    "salida": "pc-practicas\\alumno"
+   }
+  ],
+  "disco": {
+   "n": "C:",
+   "d": 1,
+   "k": {
+    "program files": {
+     "n": "Program Files",
+     "d": 1,
+     "k": {
+      "common files": {
+       "n": "Common Files",
+       "d": 1,
+       "k": {},
+       "m": 1797609600000
+      },
+      "herramientas": {
+       "n": "Herramientas",
+       "d": 1,
+       "k": {},
+       "m": 1797609600000
+      }
+     },
+     "m": 1797609600000
+    },
+    "users": {
+     "n": "Users",
+     "d": 1,
+     "k": {
+      "alumno": {
+       "n": "Alumno",
+       "d": 1,
+       "k": {
+        "documentos": {
+         "n": "Documentos",
+         "d": 1,
+         "k": {
+          "apuntes.txt": {
+           "n": "apuntes.txt",
+           "d": 0,
+           "x": "Apuntes de terminal\n- dir / Get-ChildItem: lista archivos\n- cd / Set-Location: cambia de carpeta\n- type / Get-Content: muestra un archivo\n",
+           "m": 1797609600000
+          },
+          "tareas.txt": {
+           "n": "tareas.txt",
+           "d": 0,
+           "x": "Repasar comandos de CMD\nPracticar PowerShell el lunes\nEntregar el informe el viernes\nCopia de seguridad el viernes\n",
+           "m": 1797609600000
+          },
+          "informe.docx": {
+           "n": "informe.docx",
+           "d": 0,
+           "x": "",
+           "b": 18432,
+           "m": 1797609600000
+          },
+          "saludo.txt": {
+           "n": "saludo.txt",
+           "d": 0,
+           "x": "Hola\nmás\n",
+           "m": 1797609600000
+          }
+         },
+         "m": 1797609600000
+        },
+        "descargas": {
+         "n": "Descargas",
+         "d": 1,
+         "k": {
+          "instalador.exe": {
+           "n": "instalador.exe",
+           "d": 0,
+           "x": "",
+           "b": 2457600,
+           "m": 1797609600000
+          },
+          "foto.jpg": {
+           "n": "foto.jpg",
+           "d": 0,
+           "x": "",
+           "b": 348160,
+           "m": 1797609600000
+          }
+         },
+         "m": 1797609600000
+        },
+        "escritorio": {
+         "n": "Escritorio",
+         "d": 1,
+         "k": {
+          "leeme.txt": {
+           "n": "leeme.txt",
+           "d": 0,
+           "x": "Bienvenido al simulador.\nNada de lo que hagas aquí toca tu equipo real.\n",
+           "m": 1797609600000
+          }
+         },
+         "m": 1797609600000
+        },
+        "imágenes": {
+         "n": "Imágenes",
+         "d": 1,
+         "k": {
+          "vacaciones.png": {
+           "n": "vacaciones.png",
+           "d": 0,
+           "x": "",
+           "b": 1048576,
+           "m": 1797609600000
+          }
+         },
+         "m": 1797609600000
+        },
+        "música": {
+         "n": "Música",
+         "d": 1,
+         "k": {},
+         "m": 1797609600000
+        },
+        "practicas": {
+         "n": "Practicas",
+         "d": 1,
+         "k": {
+          "nueva": {
+           "n": "Nueva",
+           "d": 1,
+           "k": {},
+           "m": 1797609600000
+          }
+         },
+         "m": 1797609600000
+        },
+        "proyectos": {
+         "n": "Proyectos",
+         "d": 1,
+         "k": {},
+         "m": 1797609600000
+        }
+       },
+       "m": 1797609600000
+      },
+      "public": {
+       "n": "Public",
+       "d": 1,
+       "k": {},
+       "m": 1797609600000
+      }
+     },
+     "m": 1797609600000
+    },
+    "windows": {
+     "n": "Windows",
+     "d": 1,
+     "k": {
+      "system32": {
+       "n": "System32",
+       "d": 1,
+       "k": {
+        "cmd.exe": {
+         "n": "cmd.exe",
+         "d": 0,
+         "x": "",
+         "b": 289792,
+         "m": 1797609600000
+        },
+        "notepad.exe": {
+         "n": "notepad.exe",
+         "d": 0,
+         "x": "",
+         "b": 360448,
+         "m": 1797609600000
+        },
+        "drivers": {
+         "n": "drivers",
+         "d": 1,
+         "k": {},
+         "m": 1797609600000
+        }
+       },
+       "m": 1797609600000
+      },
+      "temp": {
+       "n": "Temp",
+       "d": 1,
+       "k": {},
+       "m": 1797609600000
+      }
+     },
+     "m": 1797609600000
+    }
+   },
+   "m": 1797609600000
+  },
+  "hechos": [
+   "arbol",
+   "carpeta"
+  ]
+ },
+ "cmd/lecciones": {
+  "banner": "Símbolo del sistema · simulador de prácticas\nEscribe help para ver los comandos. Nada de esto toca tu equipo real.\n",
+  "lineas": [
+   {
+    "cmd": "cd",
+    "salida": "C:\\Users\\Alumno"
+   },
+   {
+    "cmd": "help copy",
+    "salida": "Copia uno o más archivos en otra ubicación.\n\nCOPY origen [destino]"
+   },
+   {
+    "cmd": "whoami",
+    "salida": "pc-practicas\\alumno"
+   },
+   {
+    "cmd": "cd Documentos",
+    "salida": ""
+   },
+   {
+    "cmd": "cd ..",
+    "salida": ""
+   },
+   {
+    "cmd": "cd \\",
+    "salida": ""
+   },
+   {
+    "cmd": "dir",
+    "salida": " El volumen de la unidad C no tiene etiqueta.\n El número de serie del volumen es: 5A3C-91F2\n\n Directorio de C:\\\n\n18/12/2026  10:00    <DIR>          Program Files\n18/12/2026  10:00    <DIR>          Users\n18/12/2026  10:00    <DIR>          Windows\n               0 archivos              0 bytes\n               3 dirs    120.034.123.776 bytes libres"
+   },
+   {
+    "cmd": "dir /b",
+    "salida": "Program Files\nUsers\nWindows"
+   },
+   {
+    "cmd": "cd \\Users\\Alumno\\Documentos",
+    "salida": ""
+   },
+   {
+    "cmd": "cd \\Users\\Alumno",
+    "salida": ""
+   },
+   {
+    "cmd": "md Ejemplos",
+    "salida": ""
+   },
+   {
+    "cmd": "echo Hola desde CMD > Ejemplos\\hola.txt",
+    "salida": ""
+   },
+   {
+    "cmd": "echo Segunda linea >> Ejemplos\\hola.txt",
+    "salida": ""
+   },
+   {
+    "cmd": "type Ejemplos\\hola.txt",
+    "salida": "Hola desde CMD\nSegunda linea"
+   },
+   {
+    "cmd": "copy Ejemplos\\hola.txt Ejemplos\\copia.txt",
+    "salida": "        1 archivo(s) copiado(s)."
+   },
+   {
+    "cmd": "ren Ejemplos\\copia.txt nuevo.txt",
+    "salida": ""
+   },
+   {
+    "cmd": "move Ejemplos\\nuevo.txt Documentos",
+    "salida": "        1 archivo(s) movido(s)."
+   },
+   {
+    "cmd": "del Documentos\\nuevo.txt",
+    "salida": ""
+   },
+   {
+    "cmd": "rd /s /q Ejemplos",
+    "salida": ""
+   },
+   {
+    "cmd": "find \"viernes\" Documentos\\tareas.txt",
+    "salida": "\n---------- TAREAS.TXT\nEntregar el informe el viernes\nCopia de seguridad el viernes"
+   },
+   {
+    "cmd": "type Documentos\\tareas.txt | find /c \"viernes\"",
+    "salida": "2"
+   },
+   {
+    "cmd": "dir /b | find \".txt\"",
+    "salida": ""
+   },
+   {
+    "cmd": "type Documentos\\tareas.txt | sort",
+    "salida": "Copia de seguridad el viernes\nEntregar el informe el viernes\nPracticar PowerShell el lunes\nRepasar comandos de CMD"
+   },
+   {
+    "cmd": "tree /f Documentos",
+    "salida": "Listado de rutas de carpetas\nEl número de serie del volumen es 5A3C-91F2\nC:\\USERS\\ALUMNO\\DOCUMENTOS\n    apuntes.txt\n    informe.docx\n    tareas.txt\n"
+   },
+   {
+    "cmd": "dir > Documentos\\lista.txt",
+    "salida": ""
+   },
+   {
+    "cmd": "for %i in (a b c) do @echo %i",
+    "salida": "a\nb\nc"
+   },
+   {
+    "cmd": "for /l %n in (1,1,5) do @echo %n",
+    "salida": "1\n2\n3\n4\n5"
+   },
+   {
+    "cmd": "for %f in (Documentos\\*.txt) do @echo %f",
+    "salida": "Documentos\\apuntes.txt\nDocumentos\\lista.txt\nDocumentos\\tareas.txt"
+   },
+   {
+    "cmd": "if exist Documentos (echo sí) else (echo no)",
+    "salida": "sí"
+   },
+   {
+    "cmd": "if 5 GTR 3 echo mayor",
+    "salida": "mayor"
+   },
+   {
+    "cmd": "set X=5",
+    "salida": ""
+   },
+   {
+    "cmd": "echo %X%",
+    "salida": "5"
+   },
+   {
+    "cmd": "set /a 2+3*4",
+    "salida": "14"
+   },
+   {
+    "cmd": "echo %USERNAME%",
+    "salida": "Alumno"
+   },
+   {
+    "cmd": "set X=",
+    "salida": ""
+   },
+   {
+    "cmd": "echo %X%",
+    "salida": "%X%"
+   }
+  ],
+  "disco": {
+   "n": "C:",
+   "d": 1,
+   "k": {
+    "program files": {
+     "n": "Program Files",
+     "d": 1,
+     "k": {
+      "common files": {
+       "n": "Common Files",
+       "d": 1,
+       "k": {},
+       "m": 1797609600000
+      },
+      "herramientas": {
+       "n": "Herramientas",
+       "d": 1,
+       "k": {},
+       "m": 1797609600000
+      }
+     },
+     "m": 1797609600000
+    },
+    "users": {
+     "n": "Users",
+     "d": 1,
+     "k": {
+      "alumno": {
+       "n": "Alumno",
+       "d": 1,
+       "k": {
+        "documentos": {
+         "n": "Documentos",
+         "d": 1,
+         "k": {
+          "apuntes.txt": {
+           "n": "apuntes.txt",
+           "d": 0,
+           "x": "Apuntes de terminal\n- dir / Get-ChildItem: lista archivos\n- cd / Set-Location: cambia de carpeta\n- type / Get-Content: muestra un archivo\n",
+           "m": 1797609600000
+          },
+          "tareas.txt": {
+           "n": "tareas.txt",
+           "d": 0,
+           "x": "Repasar comandos de CMD\nPracticar PowerShell el lunes\nEntregar el informe el viernes\nCopia de seguridad el viernes\n",
+           "m": 1797609600000
+          },
+          "informe.docx": {
+           "n": "informe.docx",
+           "d": 0,
+           "x": "",
+           "b": 18432,
+           "m": 1797609600000
+          },
+          "lista.txt": {
+           "n": "lista.txt",
+           "d": 0,
+           "x": " El volumen de la unidad C no tiene etiqueta.\n El número de serie del volumen es: 5A3C-91F2\n\n Directorio de C:\\Users\\Alumno\n\n18/12/2026  10:00    <DIR>          .\n18/12/2026  10:00    <DIR>          ..\n18/12/2026  10:00    <DIR>          Descargas\n18/12/2026  10:00    <DIR>          Documentos\n18/12/2026  10:00    <DIR>          Escritorio\n18/12/2026  10:00    <DIR>          Imágenes\n18/12/2026  10:00    <DIR>          Música\n               0 archivos              0 bytes\n               7 dirs    120.034.123.776 bytes libres\n",
+           "m": 1797609600000
+          }
+         },
+         "m": 1797609600000
+        },
+        "descargas": {
+         "n": "Descargas",
+         "d": 1,
+         "k": {
+          "instalador.exe": {
+           "n": "instalador.exe",
+           "d": 0,
+           "x": "",
+           "b": 2457600,
+           "m": 1797609600000
+          },
+          "foto.jpg": {
+           "n": "foto.jpg",
+           "d": 0,
+           "x": "",
+           "b": 348160,
+           "m": 1797609600000
+          }
+         },
+         "m": 1797609600000
+        },
+        "escritorio": {
+         "n": "Escritorio",
+         "d": 1,
+         "k": {
+          "leeme.txt": {
+           "n": "leeme.txt",
+           "d": 0,
+           "x": "Bienvenido al simulador.\nNada de lo que hagas aquí toca tu equipo real.\n",
+           "m": 1797609600000
+          }
+         },
+         "m": 1797609600000
+        },
+        "imágenes": {
+         "n": "Imágenes",
+         "d": 1,
+         "k": {
+          "vacaciones.png": {
+           "n": "vacaciones.png",
+           "d": 0,
+           "x": "",
+           "b": 1048576,
+           "m": 1797609600000
+          }
+         },
+         "m": 1797609600000
+        },
+        "música": {
+         "n": "Música",
+         "d": 1,
+         "k": {},
+         "m": 1797609600000
+        }
+       },
+       "m": 1797609600000
+      },
+      "public": {
+       "n": "Public",
+       "d": 1,
+       "k": {},
+       "m": 1797609600000
+      }
+     },
+     "m": 1797609600000
+    },
+    "windows": {
+     "n": "Windows",
+     "d": 1,
+     "k": {
+      "system32": {
+       "n": "System32",
+       "d": 1,
+       "k": {
+        "cmd.exe": {
+         "n": "cmd.exe",
+         "d": 0,
+         "x": "",
+         "b": 289792,
+         "m": 1797609600000
+        },
+        "notepad.exe": {
+         "n": "notepad.exe",
+         "d": 0,
+         "x": "",
+         "b": 360448,
+         "m": 1797609600000
+        },
+        "drivers": {
+         "n": "drivers",
+         "d": 1,
+         "k": {},
+         "m": 1797609600000
+        }
+       },
+       "m": 1797609600000
+      },
+      "temp": {
+       "n": "Temp",
+       "d": 1,
+       "k": {},
+       "m": 1797609600000
+      }
+     },
+     "m": 1797609600000
+    }
+   },
+   "m": 1797609600000
+  },
+  "hechos": []
+ },
+ "cmd/retos": {
+  "banner": "Símbolo del sistema · simulador de prácticas\nEscribe help para ver los comandos. Nada de esto toca tu equipo real.\n",
+  "lineas": [
+   {
+    "cmd": "md Practicas",
+    "salida": ""
+   },
+   {
+    "cmd": "echo Hola mundo> Practicas\\saludo.txt",
+    "salida": ""
+   },
+   {
+    "cmd": "echo Adiós>> Practicas\\saludo.txt",
+    "salida": ""
+   },
+   {
+    "cmd": "copy Practicas\\saludo.txt Practicas\\copia.txt",
+    "salida": "        1 archivo(s) copiado(s)."
+   },
+   {
+    "cmd": "ren Practicas\\copia.txt respaldo.txt",
+    "salida": ""
+   },
+   {
+    "cmd": "md Proyectos\\Web\\css",
+    "salida": ""
+   },
+   {
+    "cmd": "move Practicas\\respaldo.txt Proyectos",
+    "salida": "        1 archivo(s) movido(s)."
+   },
+   {
+    "cmd": "type Documentos\\tareas.txt | find \"viernes\" > Proyectos\\viernes.txt",
+    "salida": ""
+   },
+   {
+    "cmd": "tasklist > procesos.txt",
+    "salida": ""
+   },
+   {
+    "cmd": "rd /s /q Practicas",
+    "salida": ""
+   },
+   {
+    "cmd": "for /l %i in (1,1,3) do md Proyectos\\Tema%i",
+    "salida": "\nC:\\Users\\Alumno>md Proyectos\\Tema1\n\nC:\\Users\\Alumno>md Proyectos\\Tema2\n\nC:\\Users\\Alumno>md Proyectos\\Tema3"
+   },
+   {
+    "cmd": "for %f in (Documentos\\*.txt) do copy %f %f.bak",
+    "salida": "\nC:\\Users\\Alumno>copy Documentos\\apuntes.txt Documentos\\apuntes.txt.bak\n        1 archivo(s) copiado(s).\n\nC:\\Users\\Alumno>copy Documentos\\tareas.txt Documentos\\tareas.txt.bak\n        1 archivo(s) copiado(s)."
+   },
+   {
+    "cmd": "for /l %n in (5,-1,1) do @echo %n >> cuenta.txt",
+    "salida": ""
+   }
+  ],
+  "disco": {
+   "n": "C:",
+   "d": 1,
+   "k": {
+    "program files": {
+     "n": "Program Files",
+     "d": 1,
+     "k": {
+      "common files": {
+       "n": "Common Files",
+       "d": 1,
+       "k": {},
+       "m": 1797609600000
+      },
+      "herramientas": {
+       "n": "Herramientas",
+       "d": 1,
+       "k": {},
+       "m": 1797609600000
+      }
+     },
+     "m": 1797609600000
+    },
+    "users": {
+     "n": "Users",
+     "d": 1,
+     "k": {
+      "alumno": {
+       "n": "Alumno",
+       "d": 1,
+       "k": {
+        "documentos": {
+         "n": "Documentos",
+         "d": 1,
+         "k": {
+          "apuntes.txt": {
+           "n": "apuntes.txt",
+           "d": 0,
+           "x": "Apuntes de terminal\n- dir / Get-ChildItem: lista archivos\n- cd / Set-Location: cambia de carpeta\n- type / Get-Content: muestra un archivo\n",
+           "m": 1797609600000
+          },
+          "tareas.txt": {
+           "n": "tareas.txt",
+           "d": 0,
+           "x": "Repasar comandos de CMD\nPracticar PowerShell el lunes\nEntregar el informe el viernes\nCopia de seguridad el viernes\n",
+           "m": 1797609600000
+          },
+          "informe.docx": {
+           "n": "informe.docx",
+           "d": 0,
+           "x": "",
+           "b": 18432,
+           "m": 1797609600000
+          },
+          "apuntes.txt.bak": {
+           "n": "apuntes.txt.bak",
+           "d": 0,
+           "x": "Apuntes de terminal\n- dir / Get-ChildItem: lista archivos\n- cd / Set-Location: cambia de carpeta\n- type / Get-Content: muestra un archivo\n",
+           "m": 1797609600000
+          },
+          "tareas.txt.bak": {
+           "n": "tareas.txt.bak",
+           "d": 0,
+           "x": "Repasar comandos de CMD\nPracticar PowerShell el lunes\nEntregar el informe el viernes\nCopia de seguridad el viernes\n",
+           "m": 1797609600000
+          }
+         },
+         "m": 1797609600000
+        },
+        "descargas": {
+         "n": "Descargas",
+         "d": 1,
+         "k": {
+          "instalador.exe": {
+           "n": "instalador.exe",
+           "d": 0,
+           "x": "",
+           "b": 2457600,
+           "m": 1797609600000
+          },
+          "foto.jpg": {
+           "n": "foto.jpg",
+           "d": 0,
+           "x": "",
+           "b": 348160,
+           "m": 1797609600000
+          }
+         },
+         "m": 1797609600000
+        },
+        "escritorio": {
+         "n": "Escritorio",
+         "d": 1,
+         "k": {
+          "leeme.txt": {
+           "n": "leeme.txt",
+           "d": 0,
+           "x": "Bienvenido al simulador.\nNada de lo que hagas aquí toca tu equipo real.\n",
+           "m": 1797609600000
+          }
+         },
+         "m": 1797609600000
+        },
+        "imágenes": {
+         "n": "Imágenes",
+         "d": 1,
+         "k": {
+          "vacaciones.png": {
+           "n": "vacaciones.png",
+           "d": 0,
+           "x": "",
+           "b": 1048576,
+           "m": 1797609600000
+          }
+         },
+         "m": 1797609600000
+        },
+        "música": {
+         "n": "Música",
+         "d": 1,
+         "k": {},
+         "m": 1797609600000
+        },
+        "proyectos": {
+         "n": "Proyectos",
+         "d": 1,
+         "k": {
+          "web": {
+           "n": "Web",
+           "d": 1,
+           "k": {
+            "css": {
+             "n": "css",
+             "d": 1,
+             "k": {},
+             "m": 1797609600000
+            }
+           },
+           "m": 1797609600000
+          },
+          "respaldo.txt": {
+           "n": "respaldo.txt",
+           "d": 0,
+           "x": "Hola mundo\nAdiós\n",
+           "m": 1797609600000
+          },
+          "viernes.txt": {
+           "n": "viernes.txt",
+           "d": 0,
+           "x": "Entregar el informe el viernes\nCopia de seguridad el viernes\n",
+           "m": 1797609600000
+          },
+          "tema1": {
+           "n": "Tema1",
+           "d": 1,
+           "k": {},
+           "m": 1797609600000
+          },
+          "tema2": {
+           "n": "Tema2",
+           "d": 1,
+           "k": {},
+           "m": 1797609600000
+          },
+          "tema3": {
+           "n": "Tema3",
+           "d": 1,
+           "k": {},
+           "m": 1797609600000
+          }
+         },
+         "m": 1797609600000
+        },
+        "procesos.txt": {
+         "n": "procesos.txt",
+         "d": 0,
+         "x": "\nNombre de imagen               PID Nombre de sesión Núm. de ses Uso de memor\n========================= ======== ================ =========== ============\nSystem Idle Process              0 Services                   0     4.800 KB\nSystem                           4 Services                   0     4.868 KB\nsvchost.exe                   1088 Console                    1    23.296 KB\ndwm.exe                       1204 Console                    1    25.268 KB\nsvchost.exe                   1236 Console                    1    25.812 KB\nsvchost.exe                   1580 Console                    1    31.660 KB\ncsrss.exe                      652 Services                   0    15.884 KB\nwinlogon.exe                   740 Console                    1    17.380 KB\nlsass.exe                      812 Console                    1    18.604 KB\nexplorer.exe                  4812 Console                    1    86.604 KB\nSearchHost.exe                6620 Console                    1   117.340 KB\nRuntimeBroker.exe             6044 Console                    1   107.548 KB\nnotepad.exe                   7720 Console                    1   136.040 KB\ncmd.exe                       8840 Console                    1   155.080 KB\nconhost.exe                   8852 Console                    1   155.284 KB\npowershell.exe                9056 Console                    1   158.752 KB\n",
+         "m": 1797609600000
+        },
+        "cuenta.txt": {
+         "n": "cuenta.txt",
+         "d": 0,
+         "x": "5\n4\n3\n2\n1\n",
+         "m": 1797609600000
+        }
+       },
+       "m": 1797609600000
+      },
+      "public": {
+       "n": "Public",
+       "d": 1,
+       "k": {},
+       "m": 1797609600000
+      }
+     },
+     "m": 1797609600000
+    },
+    "windows": {
+     "n": "Windows",
+     "d": 1,
+     "k": {
+      "system32": {
+       "n": "System32",
+       "d": 1,
+       "k": {
+        "cmd.exe": {
+         "n": "cmd.exe",
+         "d": 0,
+         "x": "",
+         "b": 289792,
+         "m": 1797609600000
+        },
+        "notepad.exe": {
+         "n": "notepad.exe",
+         "d": 0,
+         "x": "",
+         "b": 360448,
+         "m": 1797609600000
+        },
+        "drivers": {
+         "n": "drivers",
+         "d": 1,
+         "k": {},
+         "m": 1797609600000
+        }
+       },
+       "m": 1797609600000
+      },
+      "temp": {
+       "n": "Temp",
+       "d": 1,
+       "k": {},
+       "m": 1797609600000
+      }
+     },
+     "m": 1797609600000
+    }
+   },
+   "m": 1797609600000
+  },
+  "hechos": [
+   "anadir",
+   "arbol",
+   "archivo",
+   "borrar",
+   "bucle",
+   "carpeta",
+   "copiar",
+   "copias",
+   "cuenta",
+   "filtrar",
+   "mover",
+   "procesos",
+   "renombrar"
+  ]
+ },
+ "cmd/extra": {
+  "banner": "Símbolo del sistema · simulador de prácticas\nEscribe help para ver los comandos. Nada de esto toca tu equipo real.\n",
+  "lineas": [
+   {
+    "cmd": "type noexiste.txt",
+    "salida": "El sistema no puede encontrar el archivo especificado."
+   },
+   {
+    "cmd": "dir *.txt",
+    "salida": " El volumen de la unidad C no tiene etiqueta.\n El número de serie del volumen es: 5A3C-91F2\n\n Directorio de C:\\Users\\Alumno\n\nNo se encuentra el archivo"
+   },
+   {
+    "cmd": "echo hola > saludo.txt",
+    "salida": ""
+   },
+   {
+    "cmd": "type saludo.txt",
+    "salida": "hola"
+   },
+   {
+    "cmd": "echo adios >> saludo.txt",
+    "salida": ""
+   },
+   {
+    "cmd": "type saludo.txt",
+    "salida": "hola\nadios"
+   },
+   {
+    "cmd": "findstr /i viernes tareas.txt",
+    "salida": "'findstr' no se reconoce como un comando interno o externo,\nprograma o archivo por lotes ejecutable."
+   },
+   {
+    "cmd": "set",
+    "salida": "COMPUTERNAME=PC-PRACTICAS\nHOMEDRIVE=C:\nHOMEPATH=\\Users\\Alumno\nOS=Windows_NT\nPATH=C:\\Windows\\system32;C:\\Windows\nPROMPT=$P$G\nTEMP=C:\\Users\\Alumno\\AppData\\Local\\Temp\nUSERNAME=Alumno\nUSERPROFILE=C:\\Users\\Alumno\nwindir=C:\\Windows"
+   },
+   {
+    "cmd": "cd /d C:\\Users",
+    "salida": ""
+   },
+   {
+    "cmd": "copy nada.txt otro.txt",
+    "salida": "El sistema no puede encontrar el archivo especificado."
+   },
+   {
+    "cmd": "del Documentos",
+    "salida": "No se pudo encontrar C:\\Users\\Documentos"
+   },
+   {
+    "cmd": "nada",
+    "salida": "'nada' no se reconoce como un comando interno o externo,\nprograma o archivo por lotes ejecutable."
+   },
+   {
+    "cmd": "ping -n 2 servidor-inexistente",
+    "salida": "La solicitud de ping no pudo encontrar el host servidor-inexistente. Compruebe el nombre y vuelva a intentarlo."
+   }
+  ],
+  "disco": {
+   "n": "C:",
+   "d": 1,
+   "k": {
+    "program files": {
+     "n": "Program Files",
+     "d": 1,
+     "k": {
+      "common files": {
+       "n": "Common Files",
+       "d": 1,
+       "k": {},
+       "m": 1797609600000
+      },
+      "herramientas": {
+       "n": "Herramientas",
+       "d": 1,
+       "k": {},
+       "m": 1797609600000
+      }
+     },
+     "m": 1797609600000
+    },
+    "users": {
+     "n": "Users",
+     "d": 1,
+     "k": {
+      "alumno": {
+       "n": "Alumno",
+       "d": 1,
+       "k": {
+        "documentos": {
+         "n": "Documentos",
+         "d": 1,
+         "k": {
+          "apuntes.txt": {
+           "n": "apuntes.txt",
+           "d": 0,
+           "x": "Apuntes de terminal\n- dir / Get-ChildItem: lista archivos\n- cd / Set-Location: cambia de carpeta\n- type / Get-Content: muestra un archivo\n",
+           "m": 1797609600000
+          },
+          "tareas.txt": {
+           "n": "tareas.txt",
+           "d": 0,
+           "x": "Repasar comandos de CMD\nPracticar PowerShell el lunes\nEntregar el informe el viernes\nCopia de seguridad el viernes\n",
+           "m": 1797609600000
+          },
+          "informe.docx": {
+           "n": "informe.docx",
+           "d": 0,
+           "x": "",
+           "b": 18432,
+           "m": 1797609600000
+          }
+         },
+         "m": 1797609600000
+        },
+        "descargas": {
+         "n": "Descargas",
+         "d": 1,
+         "k": {
+          "instalador.exe": {
+           "n": "instalador.exe",
+           "d": 0,
+           "x": "",
+           "b": 2457600,
+           "m": 1797609600000
+          },
+          "foto.jpg": {
+           "n": "foto.jpg",
+           "d": 0,
+           "x": "",
+           "b": 348160,
+           "m": 1797609600000
+          }
+         },
+         "m": 1797609600000
+        },
+        "escritorio": {
+         "n": "Escritorio",
+         "d": 1,
+         "k": {
+          "leeme.txt": {
+           "n": "leeme.txt",
+           "d": 0,
+           "x": "Bienvenido al simulador.\nNada de lo que hagas aquí toca tu equipo real.\n",
+           "m": 1797609600000
+          }
+         },
+         "m": 1797609600000
+        },
+        "imágenes": {
+         "n": "Imágenes",
+         "d": 1,
+         "k": {
+          "vacaciones.png": {
+           "n": "vacaciones.png",
+           "d": 0,
+           "x": "",
+           "b": 1048576,
+           "m": 1797609600000
+          }
+         },
+         "m": 1797609600000
+        },
+        "música": {
+         "n": "Música",
+         "d": 1,
+         "k": {},
+         "m": 1797609600000
+        },
+        "saludo.txt": {
+         "n": "saludo.txt",
+         "d": 0,
+         "x": "hola\nadios\n",
+         "m": 1797609600000
+        }
+       },
+       "m": 1797609600000
+      },
+      "public": {
+       "n": "Public",
+       "d": 1,
+       "k": {},
+       "m": 1797609600000
+      }
+     },
+     "m": 1797609600000
+    },
+    "windows": {
+     "n": "Windows",
+     "d": 1,
+     "k": {
+      "system32": {
+       "n": "System32",
+       "d": 1,
+       "k": {
+        "cmd.exe": {
+         "n": "cmd.exe",
+         "d": 0,
+         "x": "",
+         "b": 289792,
+         "m": 1797609600000
+        },
+        "notepad.exe": {
+         "n": "notepad.exe",
+         "d": 0,
+         "x": "",
+         "b": 360448,
+         "m": 1797609600000
+        },
+        "drivers": {
+         "n": "drivers",
+         "d": 1,
+         "k": {},
+         "m": 1797609600000
+        }
+       },
+       "m": 1797609600000
+      },
+      "temp": {
+       "n": "Temp",
+       "d": 1,
+       "k": {},
+       "m": 1797609600000
+      }
+     },
+     "m": 1797609600000
+    }
+   },
+   "m": 1797609600000
+  },
+  "hechos": []
+ },
+ "ps/ejemplos": {
+  "banner": "PowerShell · simulador de prácticas\nEscribe Get-Help para ver los cmdlets. Nada de esto toca tu equipo real.\n",
+  "lineas": [
+   {
+    "cmd": "Get-ChildItem Documentos -Filter *.txt",
+    "salida": "\n    Directorio: C:\\Users\\Alumno\\Documentos\n\nMode                 LastWriteTime         Length Name\n----                 -------------         ------ ----\n-a----        18/12/2026     10:00            138 apuntes.txt\n-a----        18/12/2026     10:00            115 tareas.txt\n"
+   },
+   {
+    "cmd": "Set-Location Documentos",
+    "salida": ""
+   },
+   {
+    "cmd": "Set-Location ..",
+    "salida": ""
+   },
+   {
+    "cmd": "Get-Location",
+    "salida": "\nPath\n----\nC:\\Users\\Alumno\n"
+   },
+   {
+    "cmd": "New-Item -ItemType Directory Proyectos",
+    "salida": "\n    Directorio: C:\\Users\\Alumno\n\nMode                 LastWriteTime         Length Name\n----                 -------------         ------ ----\nd-----        18/12/2026     10:00                Proyectos\n"
+   },
+   {
+    "cmd": "mkdir Proyectos\\Web",
+    "salida": "\n    Directorio: C:\\Users\\Alumno\\Proyectos\n\nMode                 LastWriteTime         Length Name\n----                 -------------         ------ ----\nd-----        18/12/2026     10:00                Web\n"
+   },
+   {
+    "cmd": "New-Item -ItemType Directory Pruebas",
+    "salida": "\n    Directorio: C:\\Users\\Alumno\n\nMode                 LastWriteTime         Length Name\n----                 -------------         ------ ----\nd-----        18/12/2026     10:00                Pruebas\n"
+   },
+   {
+    "cmd": "Remove-Item Pruebas -Recurse",
+    "salida": ""
+   },
+   {
+    "cmd": "Get-Content Documentos\\tareas.txt -Tail 2",
+    "salida": "Entregar el informe el viernes\nCopia de seguridad el viernes"
+   },
+   {
+    "cmd": "Set-Content notas.txt \"Hola mundo\"",
+    "salida": ""
+   },
+   {
+    "cmd": "Add-Content notas.txt \"Otra línea\"",
+    "salida": ""
+   },
+   {
+    "cmd": "Get-Process | Out-File procesos.txt",
+    "salida": ""
+   },
+   {
+    "cmd": "Copy-Item notas.txt copia.txt",
+    "salida": ""
+   },
+   {
+    "cmd": "Move-Item notas.txt Documentos",
+    "salida": ""
+   },
+   {
+    "cmd": "Rename-Item copia.txt respaldo.txt",
+    "salida": ""
+   },
+   {
+    "cmd": "Test-Path Documentos\\tareas.txt",
+    "salida": "True"
+   },
+   {
+    "cmd": "Write-Output \"Hola\"",
+    "salida": "Hola"
+   },
+   {
+    "cmd": "Write-Host \"Listo\" -ForegroundColor Green",
+    "salida": "Listo"
+   },
+   {
+    "cmd": "cls",
+    "salida": "",
+    "limpia": true
+   },
+   {
+    "cmd": "Get-Date -Format \"dd/MM/yyyy HH:mm\"",
+    "salida": "18/12/2026 10:00"
+   },
+   {
+    "cmd": "Get-Process | Sort-Object WS -Descending | Select-Object -First 5",
+    "salida": "\nHandles NPM(K) PM(K)  WS(K) CPU(s)   Id SI ProcessName\n------- ------ -----  ----- ------   -- -- -----------\n    812     22 29828 158752  16.83 9056  1 powershell\n   1284     18 27176 155284  45.63 8852  1 conhost\n   1200      6 27020 155080  42.03 8840  1 cmd\n    960      6 12460 136040  66.03 7720  1 notepad\n    628     10 80672 107548  13.23 6044  1 RuntimeBroker\n"
+   },
+   {
+    "cmd": "Get-Service | Where-Object Status -eq Running",
+    "salida": "\nStatus  Name     DisplayName\n------  ----     -----------\nRunning AudioSrv Audio de Windows\nRunning BITS     Servicio de transferencia inteligente en segundo plano\nRunning Dhcp     Cliente DHCP\nRunning Dnscache Cliente DNS\nRunning Spooler  Cola de impresión\nRunning Themes   Temas\nRunning WSearch  Windows Search\nRunning wuauserv Windows Update\n"
+   },
+   {
+    "cmd": "Get-Command *-Item",
+    "salida": "\nCommandType Name\n----------- ----\nCmdlet      Copy-Item\nCmdlet      Move-Item\nCmdlet      New-Item\nCmdlet      Remove-Item\nCmdlet      Rename-Item\n"
+   },
+   {
+    "cmd": "Get-Alias dir",
+    "salida": "\nCommandType Name\n----------- ----\nAlias       dir -> Get-ChildItem\n"
+   },
+   {
+    "cmd": "Get-Help Copy-Item",
+    "salida": "\nNOMBRE\n    Copy-Item\n\nSINOPSIS\n    Copia archivos o carpetas (para carpetas con contenido usa -Recurse).\n\nSINTAXIS\n    Copy-Item [-Path] <origen> [-Destination] <destino> [-Recurse]\n\nALIAS\n    copy, cp, cpi\n\nEJEMPLO\n    PS C:\\> Copy-Item notas.txt copia.txt\n"
+   },
+   {
+    "cmd": "Get-History",
+    "salida": "\nId CommandLine\n-- -----------\n 1 Get-ChildItem Documentos -Filter *.txt\n 2 Set-Location Documentos\n 3 Set-Location ..\n 4 Get-Location\n 5 New-Item -ItemType Directory Proyectos\n 6 mkdir Proyectos\\Web\n 7 New-Item -ItemType Directory Pruebas\n 8 Remove-Item Pruebas -Recurse\n 9 Get-Content Documentos\\tareas.txt -Tail 2\n10 Set-Content notas.txt \"Hola mundo\"\n11 Add-Content notas.txt \"Otra línea\"\n12 Get-Process | Out-File procesos.txt\n13 Copy-Item notas.txt copia.txt\n14 Move-Item notas.txt Documentos\n15 Rename-Item copia.txt respaldo.txt\n16 Test-Path Documentos\\tareas.txt\n17 Write-Output \"Hola\"\n18 Write-Host \"Listo\" -ForegroundColor Green\n19 cls\n20 Get-Date -Format \"dd/MM/yyyy HH:mm\"\n21 Get-Process | Sort-Object WS -Descending | Select-Object -First 5\n22 Get-Service | Where-Object Status -eq Running\n23 Get-Command *-Item\n24 Get-Alias dir\n25 Get-Help Copy-Item\n26 Get-History\n"
+   },
+   {
+    "cmd": "Test-Connection google.com -Count 2",
+    "salida": "\nSource       Destination IPV4Address   Bytes Time(ms)\n------       ----------- -----------   ----- --------\nPC-PRACTICAS google.com  104.68.94.165    32       13\nPC-PRACTICAS google.com  104.68.94.165    32       18\n"
+   },
+   {
+    "cmd": "Resolve-DnsName www.ejemplo.es",
+    "salida": "\nName           Type  TTL Section IPAddress\n----           ----  --- ------- ---------\nwww.ejemplo.es A    3600 Answer  93.184.216.34\n"
+   },
+   {
+    "cmd": "Stop-Process -Name notepad",
+    "salida": ""
+   },
+   {
+    "cmd": "Get-ChildItem | Select-Object Name, Length",
+    "salida": "\nName         Length\n----         ------\nDescargas\nDocumentos\nEscritorio\nImágenes\nMúsica\nprocesos.txt    926\nProyectos\nrespaldo.txt     23\n"
+   },
+   {
+    "cmd": "Get-ChildItem | Sort-Object Length -Descending",
+    "salida": "\n    Directorio: C:\\Users\\Alumno\n\nMode                 LastWriteTime         Length Name\n----                 -------------         ------ ----\n-a----        18/12/2026     10:00            926 procesos.txt\n-a----        18/12/2026     10:00             23 respaldo.txt\nd-----        18/12/2026     10:00                Proyectos\nd-----        18/12/2026     10:00                Música\nd-----        18/12/2026     10:00                Imágenes\nd-----        18/12/2026     10:00                Escritorio\nd-----        18/12/2026     10:00                Documentos\nd-----        18/12/2026     10:00                Descargas\n"
+   },
+   {
+    "cmd": "Get-ChildItem | Where-Object { $_.Name -like \"*.txt\" }",
+    "salida": "\n    Directorio: C:\\Users\\Alumno\n\nMode                 LastWriteTime         Length Name\n----                 -------------         ------ ----\n-a----        18/12/2026     10:00            926 procesos.txt\n-a----        18/12/2026     10:00             23 respaldo.txt\n"
+   },
+   {
+    "cmd": "Get-ChildItem | ForEach-Object { $_.Name.ToUpper() }",
+    "salida": "DESCARGAS\nDOCUMENTOS\nESCRITORIO\nIMÁGENES\nMÚSICA\nPROCESOS.TXT\nPROYECTOS\nRESPALDO.TXT"
+   },
+   {
+    "cmd": "Get-ChildItem -File | Measure-Object Length -Sum",
+    "salida": "\nCount    : 2\nAverage  :\nSum      : 949\nMaximum  :\nMinimum  :\nProperty : Length\n"
+   },
+   {
+    "cmd": "Select-String viernes Documentos\\*.txt",
+    "salida": "Documentos\\tareas.txt:3:Entregar el informe el viernes\nDocumentos\\tareas.txt:4:Copia de seguridad el viernes"
+   },
+   {
+    "cmd": "Get-ChildItem Documentos | Format-List",
+    "salida": "\nName          : apuntes.txt\nLength        : 138\nDirectoryName : C:\\Users\\Alumno\\Documentos\nMode          : -a----\nLastWriteTime : 18/12/2026 10:00:00\n\nName          : informe.docx\nLength        : 18432\nDirectoryName : C:\\Users\\Alumno\\Documentos\nMode          : -a----\nLastWriteTime : 18/12/2026 10:00:00\n\nName          : notas.txt\nLength        : 23\nDirectoryName : C:\\Users\\Alumno\\Documentos\nMode          : -a----\nLastWriteTime : 18/12/2026 10:00:00\n\nName          : tareas.txt\nLength        : 115\nDirectoryName : C:\\Users\\Alumno\\Documentos\nMode          : -a----\nLastWriteTime : 18/12/2026 10:00:00\n"
+   },
+   {
+    "cmd": "Get-Process | Format-Table ProcessName, Id",
+    "salida": "\nProcessName     Id\n-----------     --\nIdle             0\nSystem           4\nsvchost       1088\ndwm           1204\nsvchost       1236\nsvchost       1580\ncsrss          652\nwinlogon       740\nlsass          812\nexplorer      4812\nSearchHost    6620\nRuntimeBroker 6044\ncmd           8840\nconhost       8852\npowershell    9056\n"
+   },
+   {
+    "cmd": "Get-Date | Out-Host",
+    "salida": "viernes, 18 de diciembre de 2026 10:00:00"
+   }
+  ],
+  "disco": {
+   "n": "C:",
+   "d": 1,
+   "k": {
+    "program files": {
+     "n": "Program Files",
+     "d": 1,
+     "k": {
+      "common files": {
+       "n": "Common Files",
+       "d": 1,
+       "k": {},
+       "m": 1797609600000
+      },
+      "herramientas": {
+       "n": "Herramientas",
+       "d": 1,
+       "k": {},
+       "m": 1797609600000
+      }
+     },
+     "m": 1797609600000
+    },
+    "users": {
+     "n": "Users",
+     "d": 1,
+     "k": {
+      "alumno": {
+       "n": "Alumno",
+       "d": 1,
+       "k": {
+        "documentos": {
+         "n": "Documentos",
+         "d": 1,
+         "k": {
+          "apuntes.txt": {
+           "n": "apuntes.txt",
+           "d": 0,
+           "x": "Apuntes de terminal\n- dir / Get-ChildItem: lista archivos\n- cd / Set-Location: cambia de carpeta\n- type / Get-Content: muestra un archivo\n",
+           "m": 1797609600000
+          },
+          "tareas.txt": {
+           "n": "tareas.txt",
+           "d": 0,
+           "x": "Repasar comandos de CMD\nPracticar PowerShell el lunes\nEntregar el informe el viernes\nCopia de seguridad el viernes\n",
+           "m": 1797609600000
+          },
+          "informe.docx": {
+           "n": "informe.docx",
+           "d": 0,
+           "x": "",
+           "b": 18432,
+           "m": 1797609600000
+          },
+          "notas.txt": {
+           "n": "notas.txt",
+           "d": 0,
+           "x": "Hola mundo\nOtra línea\n",
+           "m": 1797609600000
+          }
+         },
+         "m": 1797609600000
+        },
+        "descargas": {
+         "n": "Descargas",
+         "d": 1,
+         "k": {
+          "instalador.exe": {
+           "n": "instalador.exe",
+           "d": 0,
+           "x": "",
+           "b": 2457600,
+           "m": 1797609600000
+          },
+          "foto.jpg": {
+           "n": "foto.jpg",
+           "d": 0,
+           "x": "",
+           "b": 348160,
+           "m": 1797609600000
+          }
+         },
+         "m": 1797609600000
+        },
+        "escritorio": {
+         "n": "Escritorio",
+         "d": 1,
+         "k": {
+          "leeme.txt": {
+           "n": "leeme.txt",
+           "d": 0,
+           "x": "Bienvenido al simulador.\nNada de lo que hagas aquí toca tu equipo real.\n",
+           "m": 1797609600000
+          }
+         },
+         "m": 1797609600000
+        },
+        "imágenes": {
+         "n": "Imágenes",
+         "d": 1,
+         "k": {
+          "vacaciones.png": {
+           "n": "vacaciones.png",
+           "d": 0,
+           "x": "",
+           "b": 1048576,
+           "m": 1797609600000
+          }
+         },
+         "m": 1797609600000
+        },
+        "música": {
+         "n": "Música",
+         "d": 1,
+         "k": {},
+         "m": 1797609600000
+        },
+        "proyectos": {
+         "n": "Proyectos",
+         "d": 1,
+         "k": {
+          "web": {
+           "n": "Web",
+           "d": 1,
+           "k": {},
+           "m": 1797609600000
+          }
+         },
+         "m": 1797609600000
+        },
+        "procesos.txt": {
+         "n": "procesos.txt",
+         "d": 0,
+         "x": "\nHandles NPM(K) PM(K)  WS(K) CPU(s)   Id SI ProcessName\n------- ------ -----  ----- ------   -- -- -----------\n    120      6  2100   4800      0    0  0 Idle\n    148     10  2152   4868   1.23    4  0 System\n    136     14 16244  23296  56.43 1088  1 svchost\n    948     10 17752  25268   1.23 1204  1 dwm\n   1172     42 18168  25812  10.83 1236  1 svchost\n   1680     26 22640  31660  24.03 1580  1 svchost\n    884     18 10576  15884  15.63  652  0 csrss\n   1500     26 11720  17380  42.03  740  1 winlogon\n   2004     18 12656  18604  63.63  812  1 lsass\n   1504     18 64656  86604   3.63 4812  1 explorer\n    860     26 88160 117340   6.03 6620  1 SearchHost\n    628     10 80672 107548  13.23 6044  1 RuntimeBroker\n    960      6 12460 136040  66.03 7720  1 notepad\n   1200      6 27020 155080  42.03 8840  1 cmd\n   1284     18 27176 155284  45.63 8852  1 conhost\n    812     22 29828 158752  16.83 9056  1 powershell\n\n",
+         "m": 1797609600000
+        },
+        "respaldo.txt": {
+         "n": "respaldo.txt",
+         "d": 0,
+         "x": "Hola mundo\nOtra línea\n",
+         "m": 1797609600000
+        }
+       },
+       "m": 1797609600000
+      },
+      "public": {
+       "n": "Public",
+       "d": 1,
+       "k": {},
+       "m": 1797609600000
+      }
+     },
+     "m": 1797609600000
+    },
+    "windows": {
+     "n": "Windows",
+     "d": 1,
+     "k": {
+      "system32": {
+       "n": "System32",
+       "d": 1,
+       "k": {
+        "cmd.exe": {
+         "n": "cmd.exe",
+         "d": 0,
+         "x": "",
+         "b": 289792,
+         "m": 1797609600000
+        },
+        "notepad.exe": {
+         "n": "notepad.exe",
+         "d": 0,
+         "x": "",
+         "b": 360448,
+         "m": 1797609600000
+        },
+        "drivers": {
+         "n": "drivers",
+         "d": 1,
+         "k": {},
+         "m": 1797609600000
+        }
+       },
+       "m": 1797609600000
+      },
+      "temp": {
+       "n": "Temp",
+       "d": 1,
+       "k": {},
+       "m": 1797609600000
+      }
+     },
+     "m": 1797609600000
+    }
+   },
+   "m": 1797609600000
+  },
+  "hechos": [
+   "procesos"
+  ]
+ },
+ "ps/lecciones": {
+  "banner": "PowerShell · simulador de prácticas\nEscribe Get-Help para ver los cmdlets. Nada de esto toca tu equipo real.\n",
+  "lineas": [
+   {
+    "cmd": "Get-Location",
+    "salida": "\nPath\n----\nC:\\Users\\Alumno\n"
+   },
+   {
+    "cmd": "Get-Help Copy-Item",
+    "salida": "\nNOMBRE\n    Copy-Item\n\nSINOPSIS\n    Copia archivos o carpetas (para carpetas con contenido usa -Recurse).\n\nSINTAXIS\n    Copy-Item [-Path] <origen> [-Destination] <destino> [-Recurse]\n\nALIAS\n    copy, cp, cpi\n\nEJEMPLO\n    PS C:\\> Copy-Item notas.txt copia.txt\n"
+   },
+   {
+    "cmd": "dir",
+    "salida": "\n    Directorio: C:\\Users\\Alumno\n\nMode                 LastWriteTime         Length Name\n----                 -------------         ------ ----\nd-----        18/12/2026     10:00                Descargas\nd-----        18/12/2026     10:00                Documentos\nd-----        18/12/2026     10:00                Escritorio\nd-----        18/12/2026     10:00                Imágenes\nd-----        18/12/2026     10:00                Música\n"
+   },
+   {
+    "cmd": "Get-Date",
+    "salida": "viernes, 18 de diciembre de 2026 10:00:00"
+   },
+   {
+    "cmd": "Get-ChildItem",
+    "salida": "\n    Directorio: C:\\Users\\Alumno\n\nMode                 LastWriteTime         Length Name\n----                 -------------         ------ ----\nd-----        18/12/2026     10:00                Descargas\nd-----        18/12/2026     10:00                Documentos\nd-----        18/12/2026     10:00                Escritorio\nd-----        18/12/2026     10:00                Imágenes\nd-----        18/12/2026     10:00                Música\n"
+   },
+   {
+    "cmd": "Set-Location Documentos",
+    "salida": ""
+   },
+   {
+    "cmd": "Set-Location ..",
+    "salida": ""
+   },
+   {
+    "cmd": "Get-ChildItem -File",
+    "salida": ""
+   },
+   {
+    "cmd": "Get-ChildItem -Recurse",
+    "salida": "\n    Directorio: C:\\Users\\Alumno\n\nMode                 LastWriteTime         Length Name\n----                 -------------         ------ ----\nd-----        18/12/2026     10:00                Descargas\nd-----        18/12/2026     10:00                Documentos\nd-----        18/12/2026     10:00                Escritorio\nd-----        18/12/2026     10:00                Imágenes\nd-----        18/12/2026     10:00                Música\n\n    Directorio: C:\\Users\\Alumno\\Descargas\n\nMode                 LastWriteTime         Length Name\n----                 -------------         ------ ----\n-a----        18/12/2026     10:00         348160 foto.jpg\n-a----        18/12/2026     10:00        2457600 instalador.exe\n\n    Directorio: C:\\Users\\Alumno\\Documentos\n\nMode                 LastWriteTime         Length Name\n----                 -------------         ------ ----\n-a----        18/12/2026     10:00            138 apuntes.txt\n-a----        18/12/2026     10:00          18432 informe.docx\n-a----        18/12/2026     10:00            115 tareas.txt\n\n    Directorio: C:\\Users\\Alumno\\Escritorio\n\nMode                 LastWriteTime         Length Name\n----                 -------------         ------ ----\n-a----        18/12/2026     10:00             73 leeme.txt\n\n    Directorio: C:\\Users\\Alumno\\Imágenes\n\nMode                 LastWriteTime         Length Name\n----                 -------------         ------ ----\n-a----        18/12/2026     10:00        1048576 vacaciones.png\n"
+   },
+   {
+    "cmd": "New-Item -ItemType Directory Ejemplos",
+    "salida": "\n    Directorio: C:\\Users\\Alumno\n\nMode                 LastWriteTime         Length Name\n----                 -------------         ------ ----\nd-----        18/12/2026     10:00                Ejemplos\n"
+   },
+   {
+    "cmd": "Set-Content Ejemplos\\hola.txt \"Hola desde PowerShell\"",
+    "salida": ""
+   },
+   {
+    "cmd": "Add-Content Ejemplos\\hola.txt \"Segunda línea\"",
+    "salida": ""
+   },
+   {
+    "cmd": "Get-Content Ejemplos\\hola.txt",
+    "salida": "Hola desde PowerShell\nSegunda línea"
+   },
+   {
+    "cmd": "Copy-Item Ejemplos\\hola.txt Ejemplos\\copia.txt",
+    "salida": ""
+   },
+   {
+    "cmd": "Rename-Item Ejemplos\\copia.txt nuevo.txt",
+    "salida": ""
+   },
+   {
+    "cmd": "Move-Item Ejemplos\\nuevo.txt Documentos",
+    "salida": ""
+   },
+   {
+    "cmd": "Remove-Item Ejemplos -Recurse",
+    "salida": ""
+   },
+   {
+    "cmd": "Get-ChildItem Documentos | Where-Object { $_.Name -like \"*.txt\" }",
+    "salida": "\n    Directorio: C:\\Users\\Alumno\\Documentos\n\nMode                 LastWriteTime         Length Name\n----                 -------------         ------ ----\n-a----        18/12/2026     10:00            138 apuntes.txt\n-a----        18/12/2026     10:00             37 nuevo.txt\n-a----        18/12/2026     10:00            115 tareas.txt\n"
+   },
+   {
+    "cmd": "Get-ChildItem Documentos | Select-Object Name",
+    "salida": "\nName\n----\napuntes.txt\ninforme.docx\nnuevo.txt\ntareas.txt\n"
+   },
+   {
+    "cmd": "Get-ChildItem Documentos | Sort-Object Name",
+    "salida": "\n    Directorio: C:\\Users\\Alumno\\Documentos\n\nMode                 LastWriteTime         Length Name\n----                 -------------         ------ ----\n-a----        18/12/2026     10:00            138 apuntes.txt\n-a----        18/12/2026     10:00          18432 informe.docx\n-a----        18/12/2026     10:00             37 nuevo.txt\n-a----        18/12/2026     10:00            115 tareas.txt\n"
+   },
+   {
+    "cmd": "Get-ChildItem Documentos | Measure-Object",
+    "salida": "\nCount    : 4\nAverage  :\nSum      :\nMaximum  :\nMinimum  :\nProperty :\n"
+   },
+   {
+    "cmd": "Get-ChildItem Documentos | Format-Table Name",
+    "salida": "\nName\n----\napuntes.txt\ninforme.docx\nnuevo.txt\ntareas.txt\n"
+   },
+   {
+    "cmd": "foreach ($i in 1..3) { \"Vuelta $i\" }",
+    "salida": "Vuelta 1\nVuelta 2\nVuelta 3"
+   },
+   {
+    "cmd": "for ($i = 1; $i -le 5; $i++) { $i }",
+    "salida": "1\n2\n3\n4\n5"
+   },
+   {
+    "cmd": "$n = 3; while ($n -gt 0) { $n; $n-- }",
+    "salida": "3\n2\n1"
+   },
+   {
+    "cmd": "$n = 1; do { $n; $n++ } until ($n -gt 3)",
+    "salida": "1\n2\n3"
+   },
+   {
+    "cmd": "foreach ($i in 1..10) { if ($i -eq 4) { break }; $i }",
+    "salida": "1\n2\n3"
+   },
+   {
+    "cmd": "Get-ChildItem Documentos\\*.txt | ForEach-Object { $_.Name }",
+    "salida": "apuntes.txt\nnuevo.txt\ntareas.txt"
+   },
+   {
+    "cmd": "$x = 5; \"x vale $x\"",
+    "salida": "x vale 5"
+   },
+   {
+    "cmd": "if ($x -gt 3) { \"mayor\" } else { \"menor\" }",
+    "salida": "mayor"
+   },
+   {
+    "cmd": "if (Test-Path Documentos) { \"existe\" } else { \"no existe\" }",
+    "salida": "existe"
+   },
+   {
+    "cmd": "$nombre = \"Ana\"; \"Hola $nombre\"",
+    "salida": "Hola Ana"
+   }
+  ],
+  "disco": {
+   "n": "C:",
+   "d": 1,
+   "k": {
+    "program files": {
+     "n": "Program Files",
+     "d": 1,
+     "k": {
+      "common files": {
+       "n": "Common Files",
+       "d": 1,
+       "k": {},
+       "m": 1797609600000
+      },
+      "herramientas": {
+       "n": "Herramientas",
+       "d": 1,
+       "k": {},
+       "m": 1797609600000
+      }
+     },
+     "m": 1797609600000
+    },
+    "users": {
+     "n": "Users",
+     "d": 1,
+     "k": {
+      "alumno": {
+       "n": "Alumno",
+       "d": 1,
+       "k": {
+        "documentos": {
+         "n": "Documentos",
+         "d": 1,
+         "k": {
+          "apuntes.txt": {
+           "n": "apuntes.txt",
+           "d": 0,
+           "x": "Apuntes de terminal\n- dir / Get-ChildItem: lista archivos\n- cd / Set-Location: cambia de carpeta\n- type / Get-Content: muestra un archivo\n",
+           "m": 1797609600000
+          },
+          "tareas.txt": {
+           "n": "tareas.txt",
+           "d": 0,
+           "x": "Repasar comandos de CMD\nPracticar PowerShell el lunes\nEntregar el informe el viernes\nCopia de seguridad el viernes\n",
+           "m": 1797609600000
+          },
+          "informe.docx": {
+           "n": "informe.docx",
+           "d": 0,
+           "x": "",
+           "b": 18432,
+           "m": 1797609600000
+          },
+          "nuevo.txt": {
+           "n": "nuevo.txt",
+           "d": 0,
+           "x": "Hola desde PowerShell\nSegunda línea\n",
+           "m": 1797609600000
+          }
+         },
+         "m": 1797609600000
+        },
+        "descargas": {
+         "n": "Descargas",
+         "d": 1,
+         "k": {
+          "instalador.exe": {
+           "n": "instalador.exe",
+           "d": 0,
+           "x": "",
+           "b": 2457600,
+           "m": 1797609600000
+          },
+          "foto.jpg": {
+           "n": "foto.jpg",
+           "d": 0,
+           "x": "",
+           "b": 348160,
+           "m": 1797609600000
+          }
+         },
+         "m": 1797609600000
+        },
+        "escritorio": {
+         "n": "Escritorio",
+         "d": 1,
+         "k": {
+          "leeme.txt": {
+           "n": "leeme.txt",
+           "d": 0,
+           "x": "Bienvenido al simulador.\nNada de lo que hagas aquí toca tu equipo real.\n",
+           "m": 1797609600000
+          }
+         },
+         "m": 1797609600000
+        },
+        "imágenes": {
+         "n": "Imágenes",
+         "d": 1,
+         "k": {
+          "vacaciones.png": {
+           "n": "vacaciones.png",
+           "d": 0,
+           "x": "",
+           "b": 1048576,
+           "m": 1797609600000
+          }
+         },
+         "m": 1797609600000
+        },
+        "música": {
+         "n": "Música",
+         "d": 1,
+         "k": {},
+         "m": 1797609600000
+        }
+       },
+       "m": 1797609600000
+      },
+      "public": {
+       "n": "Public",
+       "d": 1,
+       "k": {},
+       "m": 1797609600000
+      }
+     },
+     "m": 1797609600000
+    },
+    "windows": {
+     "n": "Windows",
+     "d": 1,
+     "k": {
+      "system32": {
+       "n": "System32",
+       "d": 1,
+       "k": {
+        "cmd.exe": {
+         "n": "cmd.exe",
+         "d": 0,
+         "x": "",
+         "b": 289792,
+         "m": 1797609600000
+        },
+        "notepad.exe": {
+         "n": "notepad.exe",
+         "d": 0,
+         "x": "",
+         "b": 360448,
+         "m": 1797609600000
+        },
+        "drivers": {
+         "n": "drivers",
+         "d": 1,
+         "k": {},
+         "m": 1797609600000
+        }
+       },
+       "m": 1797609600000
+      },
+      "temp": {
+       "n": "Temp",
+       "d": 1,
+       "k": {},
+       "m": 1797609600000
+      }
+     },
+     "m": 1797609600000
+    }
+   },
+   "m": 1797609600000
+  },
+  "hechos": []
+ },
+ "ps/retos": {
+  "banner": "PowerShell · simulador de prácticas\nEscribe Get-Help para ver los cmdlets. Nada de esto toca tu equipo real.\n",
+  "lineas": [
+   {
+    "cmd": "New-Item -ItemType Directory Practicas",
+    "salida": "\n    Directorio: C:\\Users\\Alumno\n\nMode                 LastWriteTime         Length Name\n----                 -------------         ------ ----\nd-----        18/12/2026     10:00                Practicas\n"
+   },
+   {
+    "cmd": "Set-Content Practicas\\saludo.txt \"Hola mundo\"",
+    "salida": ""
+   },
+   {
+    "cmd": "Add-Content Practicas\\saludo.txt \"Adiós\"",
+    "salida": ""
+   },
+   {
+    "cmd": "Copy-Item Practicas\\saludo.txt Practicas\\copia.txt",
+    "salida": ""
+   },
+   {
+    "cmd": "Rename-Item Practicas\\copia.txt respaldo.txt",
+    "salida": ""
+   },
+   {
+    "cmd": "New-Item -ItemType Directory Proyectos\\Web\\css",
+    "salida": "\n    Directorio: C:\\Users\\Alumno\\Proyectos\\Web\n\nMode                 LastWriteTime         Length Name\n----                 -------------         ------ ----\nd-----        18/12/2026     10:00                css\n"
+   },
+   {
+    "cmd": "Move-Item Practicas\\respaldo.txt Proyectos",
+    "salida": ""
+   },
+   {
+    "cmd": "Get-Content Documentos\\tareas.txt | Where-Object { $_ -like \"*viernes*\" } | Set-Content Proyectos\\viernes.txt",
+    "salida": ""
+   },
+   {
+    "cmd": "Get-Process | Out-File procesos.txt",
+    "salida": ""
+   },
+   {
+    "cmd": "Remove-Item Practicas -Recurse",
+    "salida": ""
+   },
+   {
+    "cmd": "foreach ($i in 1..3) { New-Item -ItemType Directory \"Proyectos\\Tema$i\" }",
+    "salida": "\n    Directorio: C:\\Users\\Alumno\\Proyectos\n\nMode                 LastWriteTime         Length Name\n----                 -------------         ------ ----\nd-----        18/12/2026     10:00                Tema1\nd-----        18/12/2026     10:00                Tema2\nd-----        18/12/2026     10:00                Tema3\n"
+   },
+   {
+    "cmd": "Get-ChildItem Documentos\\*.txt | ForEach-Object { Copy-Item $_.FullName \"$($_.FullName).bak\" }",
+    "salida": ""
+   },
+   {
+    "cmd": "$n = 5; while ($n -gt 0) { Add-Content cuenta.txt $n; $n-- }",
+    "salida": ""
+   }
+  ],
+  "disco": {
+   "n": "C:",
+   "d": 1,
+   "k": {
+    "program files": {
+     "n": "Program Files",
+     "d": 1,
+     "k": {
+      "common files": {
+       "n": "Common Files",
+       "d": 1,
+       "k": {},
+       "m": 1797609600000
+      },
+      "herramientas": {
+       "n": "Herramientas",
+       "d": 1,
+       "k": {},
+       "m": 1797609600000
+      }
+     },
+     "m": 1797609600000
+    },
+    "users": {
+     "n": "Users",
+     "d": 1,
+     "k": {
+      "alumno": {
+       "n": "Alumno",
+       "d": 1,
+       "k": {
+        "documentos": {
+         "n": "Documentos",
+         "d": 1,
+         "k": {
+          "apuntes.txt": {
+           "n": "apuntes.txt",
+           "d": 0,
+           "x": "Apuntes de terminal\n- dir / Get-ChildItem: lista archivos\n- cd / Set-Location: cambia de carpeta\n- type / Get-Content: muestra un archivo\n",
+           "m": 1797609600000
+          },
+          "tareas.txt": {
+           "n": "tareas.txt",
+           "d": 0,
+           "x": "Repasar comandos de CMD\nPracticar PowerShell el lunes\nEntregar el informe el viernes\nCopia de seguridad el viernes\n",
+           "m": 1797609600000
+          },
+          "informe.docx": {
+           "n": "informe.docx",
+           "d": 0,
+           "x": "",
+           "b": 18432,
+           "m": 1797609600000
+          },
+          "apuntes.txt.bak": {
+           "n": "apuntes.txt.bak",
+           "d": 0,
+           "x": "Apuntes de terminal\n- dir / Get-ChildItem: lista archivos\n- cd / Set-Location: cambia de carpeta\n- type / Get-Content: muestra un archivo\n",
+           "m": 1797609600000
+          },
+          "tareas.txt.bak": {
+           "n": "tareas.txt.bak",
+           "d": 0,
+           "x": "Repasar comandos de CMD\nPracticar PowerShell el lunes\nEntregar el informe el viernes\nCopia de seguridad el viernes\n",
+           "m": 1797609600000
+          }
+         },
+         "m": 1797609600000
+        },
+        "descargas": {
+         "n": "Descargas",
+         "d": 1,
+         "k": {
+          "instalador.exe": {
+           "n": "instalador.exe",
+           "d": 0,
+           "x": "",
+           "b": 2457600,
+           "m": 1797609600000
+          },
+          "foto.jpg": {
+           "n": "foto.jpg",
+           "d": 0,
+           "x": "",
+           "b": 348160,
+           "m": 1797609600000
+          }
+         },
+         "m": 1797609600000
+        },
+        "escritorio": {
+         "n": "Escritorio",
+         "d": 1,
+         "k": {
+          "leeme.txt": {
+           "n": "leeme.txt",
+           "d": 0,
+           "x": "Bienvenido al simulador.\nNada de lo que hagas aquí toca tu equipo real.\n",
+           "m": 1797609600000
+          }
+         },
+         "m": 1797609600000
+        },
+        "imágenes": {
+         "n": "Imágenes",
+         "d": 1,
+         "k": {
+          "vacaciones.png": {
+           "n": "vacaciones.png",
+           "d": 0,
+           "x": "",
+           "b": 1048576,
+           "m": 1797609600000
+          }
+         },
+         "m": 1797609600000
+        },
+        "música": {
+         "n": "Música",
+         "d": 1,
+         "k": {},
+         "m": 1797609600000
+        },
+        "proyectos": {
+         "n": "Proyectos",
+         "d": 1,
+         "k": {
+          "web": {
+           "n": "Web",
+           "d": 1,
+           "k": {
+            "css": {
+             "n": "css",
+             "d": 1,
+             "k": {},
+             "m": 1797609600000
+            }
+           },
+           "m": 1797609600000
+          },
+          "respaldo.txt": {
+           "n": "respaldo.txt",
+           "d": 0,
+           "x": "Hola mundo\nAdiós\n",
+           "m": 1797609600000
+          },
+          "viernes.txt": {
+           "n": "viernes.txt",
+           "d": 0,
+           "x": "Entregar el informe el viernes\nCopia de seguridad el viernes\n",
+           "m": 1797609600000
+          },
+          "tema1": {
+           "n": "Tema1",
+           "d": 1,
+           "k": {},
+           "m": 1797609600000
+          },
+          "tema2": {
+           "n": "Tema2",
+           "d": 1,
+           "k": {},
+           "m": 1797609600000
+          },
+          "tema3": {
+           "n": "Tema3",
+           "d": 1,
+           "k": {},
+           "m": 1797609600000
+          }
+         },
+         "m": 1797609600000
+        },
+        "procesos.txt": {
+         "n": "procesos.txt",
+         "d": 0,
+         "x": "\nHandles NPM(K) PM(K)  WS(K) CPU(s)   Id SI ProcessName\n------- ------ -----  ----- ------   -- -- -----------\n    120      6  2100   4800      0    0  0 Idle\n    148     10  2152   4868   1.23    4  0 System\n    136     14 16244  23296  56.43 1088  1 svchost\n    948     10 17752  25268   1.23 1204  1 dwm\n   1172     42 18168  25812  10.83 1236  1 svchost\n   1680     26 22640  31660  24.03 1580  1 svchost\n    884     18 10576  15884  15.63  652  0 csrss\n   1500     26 11720  17380  42.03  740  1 winlogon\n   2004     18 12656  18604  63.63  812  1 lsass\n   1504     18 64656  86604   3.63 4812  1 explorer\n    860     26 88160 117340   6.03 6620  1 SearchHost\n    628     10 80672 107548  13.23 6044  1 RuntimeBroker\n    960      6 12460 136040  66.03 7720  1 notepad\n   1200      6 27020 155080  42.03 8840  1 cmd\n   1284     18 27176 155284  45.63 8852  1 conhost\n    812     22 29828 158752  16.83 9056  1 powershell\n\n",
+         "m": 1797609600000
+        },
+        "cuenta.txt": {
+         "n": "cuenta.txt",
+         "d": 0,
+         "x": "5\n4\n3\n2\n1\n",
+         "m": 1797609600000
+        }
+       },
+       "m": 1797609600000
+      },
+      "public": {
+       "n": "Public",
+       "d": 1,
+       "k": {},
+       "m": 1797609600000
+      }
+     },
+     "m": 1797609600000
+    },
+    "windows": {
+     "n": "Windows",
+     "d": 1,
+     "k": {
+      "system32": {
+       "n": "System32",
+       "d": 1,
+       "k": {
+        "cmd.exe": {
+         "n": "cmd.exe",
+         "d": 0,
+         "x": "",
+         "b": 289792,
+         "m": 1797609600000
+        },
+        "notepad.exe": {
+         "n": "notepad.exe",
+         "d": 0,
+         "x": "",
+         "b": 360448,
+         "m": 1797609600000
+        },
+        "drivers": {
+         "n": "drivers",
+         "d": 1,
+         "k": {},
+         "m": 1797609600000
+        }
+       },
+       "m": 1797609600000
+      },
+      "temp": {
+       "n": "Temp",
+       "d": 1,
+       "k": {},
+       "m": 1797609600000
+      }
+     },
+     "m": 1797609600000
+    }
+   },
+   "m": 1797609600000
+  },
+  "hechos": [
+   "anadir",
+   "arbol",
+   "archivo",
+   "borrar",
+   "bucle",
+   "carpeta",
+   "copiar",
+   "copias",
+   "cuenta",
+   "filtrar",
+   "mover",
+   "procesos",
+   "renombrar"
+  ]
+ },
+ "ps/extra": {
+  "banner": "PowerShell · simulador de prácticas\nEscribe Get-Help para ver los cmdlets. Nada de esto toca tu equipo real.\n",
+  "lineas": [
+   {
+    "cmd": "Get-Content noexiste.txt",
+    "salida": "Get-Content : No se encuentra la ruta de acceso 'C:\\Users\\Alumno\\noexiste.txt' porque no existe.\nEn línea: 1 Carácter: 1\n+ Get-Content noexiste.txt\n+ ~~~~~~~~~~~~~~~~~~~~~~~~"
+   },
+   {
+    "cmd": "Get-ChildItem -Recurse -Filter *.txt",
+    "salida": "\n    Directorio: C:\\Users\\Alumno\\Documentos\n\nMode                 LastWriteTime         Length Name\n----                 -------------         ------ ----\n-a----        18/12/2026     10:00            138 apuntes.txt\n-a----        18/12/2026     10:00            115 tareas.txt\n\n    Directorio: C:\\Users\\Alumno\\Escritorio\n\nMode                 LastWriteTime         Length Name\n----                 -------------         ------ ----\n-a----        18/12/2026     10:00             73 leeme.txt\n"
+   },
+   {
+    "cmd": "Get-Content tareas.txt | Select-String viernes",
+    "salida": "Get-Content : No se encuentra la ruta de acceso 'C:\\Users\\Alumno\\tareas.txt' porque no existe.\nEn línea: 1 Carácter: 1\n+ Get-Content tareas.txt | Select-String viernes\n+ ~~~~~~~~~~~~~~~~~~~~~~"
+   },
+   {
+    "cmd": "Get-ChildItem | Measure-Object",
+    "salida": "\nCount    : 5\nAverage  :\nSum      :\nMaximum  :\nMinimum  :\nProperty :\n"
+   },
+   {
+    "cmd": "$x = 5; $x * 2",
+    "salida": "10"
+   },
+   {
+    "cmd": "Set-Location nada",
+    "salida": "Set-Location : No se encuentra la ruta de acceso 'C:\\Users\\Alumno\\nada' porque no existe.\nEn línea: 1 Carácter: 1\n+ Set-Location nada\n+ ~~~~~~~~~~~~~~~~~"
+   },
+   {
+    "cmd": "Remove-Item nada",
+    "salida": "Remove-Item : No se encuentra la ruta de acceso 'C:\\Users\\Alumno\\nada' porque no existe.\nEn línea: 1 Carácter: 1\n+ Remove-Item nada\n+ ~~~~~~~~~~~~~~~~"
+   },
+   {
+    "cmd": "nada-que-no-existe",
+    "salida": "nada-que-no-existe : El término 'nada-que-no-existe' no se reconoce como nombre de un cmdlet, función, archivo de script o programa ejecutable. Compruebe si escribió correctamente el nombre o, si incluyó una ruta de acceso, compruebe que dicha ruta es correcta e inténtelo de nuevo.\nEn línea: 1 Carácter: 1\n+ nada-que-no-existe\n+ ~~~~~~~~~~~~~~~~~~"
+   }
+  ],
+  "disco": {
+   "n": "C:",
+   "d": 1,
+   "k": {
+    "program files": {
+     "n": "Program Files",
+     "d": 1,
+     "k": {
+      "common files": {
+       "n": "Common Files",
+       "d": 1,
+       "k": {},
+       "m": 1797609600000
+      },
+      "herramientas": {
+       "n": "Herramientas",
+       "d": 1,
+       "k": {},
+       "m": 1797609600000
+      }
+     },
+     "m": 1797609600000
+    },
+    "users": {
+     "n": "Users",
+     "d": 1,
+     "k": {
+      "alumno": {
+       "n": "Alumno",
+       "d": 1,
+       "k": {
+        "documentos": {
+         "n": "Documentos",
+         "d": 1,
+         "k": {
+          "apuntes.txt": {
+           "n": "apuntes.txt",
+           "d": 0,
+           "x": "Apuntes de terminal\n- dir / Get-ChildItem: lista archivos\n- cd / Set-Location: cambia de carpeta\n- type / Get-Content: muestra un archivo\n",
+           "m": 1797609600000
+          },
+          "tareas.txt": {
+           "n": "tareas.txt",
+           "d": 0,
+           "x": "Repasar comandos de CMD\nPracticar PowerShell el lunes\nEntregar el informe el viernes\nCopia de seguridad el viernes\n",
+           "m": 1797609600000
+          },
+          "informe.docx": {
+           "n": "informe.docx",
+           "d": 0,
+           "x": "",
+           "b": 18432,
+           "m": 1797609600000
+          }
+         },
+         "m": 1797609600000
+        },
+        "descargas": {
+         "n": "Descargas",
+         "d": 1,
+         "k": {
+          "instalador.exe": {
+           "n": "instalador.exe",
+           "d": 0,
+           "x": "",
+           "b": 2457600,
+           "m": 1797609600000
+          },
+          "foto.jpg": {
+           "n": "foto.jpg",
+           "d": 0,
+           "x": "",
+           "b": 348160,
+           "m": 1797609600000
+          }
+         },
+         "m": 1797609600000
+        },
+        "escritorio": {
+         "n": "Escritorio",
+         "d": 1,
+         "k": {
+          "leeme.txt": {
+           "n": "leeme.txt",
+           "d": 0,
+           "x": "Bienvenido al simulador.\nNada de lo que hagas aquí toca tu equipo real.\n",
+           "m": 1797609600000
+          }
+         },
+         "m": 1797609600000
+        },
+        "imágenes": {
+         "n": "Imágenes",
+         "d": 1,
+         "k": {
+          "vacaciones.png": {
+           "n": "vacaciones.png",
+           "d": 0,
+           "x": "",
+           "b": 1048576,
+           "m": 1797609600000
+          }
+         },
+         "m": 1797609600000
+        },
+        "música": {
+         "n": "Música",
+         "d": 1,
+         "k": {},
+         "m": 1797609600000
+        }
+       },
+       "m": 1797609600000
+      },
+      "public": {
+       "n": "Public",
+       "d": 1,
+       "k": {},
+       "m": 1797609600000
+      }
+     },
+     "m": 1797609600000
+    },
+    "windows": {
+     "n": "Windows",
+     "d": 1,
+     "k": {
+      "system32": {
+       "n": "System32",
+       "d": 1,
+       "k": {
+        "cmd.exe": {
+         "n": "cmd.exe",
+         "d": 0,
+         "x": "",
+         "b": 289792,
+         "m": 1797609600000
+        },
+        "notepad.exe": {
+         "n": "notepad.exe",
+         "d": 0,
+         "x": "",
+         "b": 360448,
+         "m": 1797609600000
+        },
+        "drivers": {
+         "n": "drivers",
+         "d": 1,
+         "k": {},
+         "m": 1797609600000
+        }
+       },
+       "m": 1797609600000
+      },
+      "temp": {
+       "n": "Temp",
+       "d": 1,
+       "k": {},
+       "m": 1797609600000
+      }
+     },
+     "m": 1797609600000
+    }
+   },
+   "m": 1797609600000
+  },
+  "hechos": []
+ },
+ "lin/ejemplos": {
+  "banner": "Terminal Linux (bash) · simulador de prácticas\nEscribe help para ver los comandos o man ls para leer un manual. Nada de esto toca tu equipo real.\n",
+  "lineas": [
+   {
+    "cmd": "pwd",
+    "salida": "/home/alumno"
+   },
+   {
+    "cmd": "cd Documentos",
+    "salida": ""
+   },
+   {
+    "cmd": "cd ../..",
+    "salida": ""
+   },
+   {
+    "cmd": "ls -la",
+    "salida": "total 12\ndrwxr-xr-x  3 root    root      4096 Dec 18 10:00 .\ndrwxr-xr-x  3 root    root      4096 Dec 18 10:00 ..\ndrwxr-xr-x  6 alumno  alumno    4096 Dec  1 03:00 alumno"
+   },
+   {
+    "cmd": "ls -lh Documentos",
+    "salida": "ls: cannot access 'Documentos': No such file or directory"
+   },
+   {
+    "cmd": "ls Documentos | sort -r",
+    "salida": "ls: cannot access 'Documentos': No such file or directory"
+   },
+   {
+    "cmd": "cat apuntes.txt",
+    "salida": "cat: apuntes.txt: No such file or directory"
+   },
+   {
+    "cmd": "cat -n tareas.txt",
+    "salida": "cat: tareas.txt: No such file or directory"
+   },
+   {
+    "cmd": "echo \"Hola mundo\"",
+    "salida": "Hola mundo"
+   },
+   {
+    "cmd": "echo \"más\" >> notas.txt",
+    "salida": "bash: notas.txt: Permission denied"
+   },
+   {
+    "cmd": "printf 'Hola %s\\n' Ana",
+    "salida": "Hola Ana"
+   },
+   {
+    "cmd": "mkdir practica",
+    "salida": "mkdir: cannot create directory 'practica': Permission denied"
+   },
+   {
+    "cmd": "mkdir -p proyectos/web/css",
+    "salida": "mkdir: cannot create directory 'proyectos/web/css': Permission denied"
+   },
+   {
+    "cmd": "rmdir vacia",
+    "salida": "rmdir: failed to remove 'vacia': No such file or directory"
+   },
+   {
+    "cmd": "rm tareas.txt",
+    "salida": "rm: cannot remove 'tareas.txt': No such file or directory"
+   },
+   {
+    "cmd": "rm -r proyectos",
+    "salida": "rm: cannot remove 'proyectos': No such file or directory"
+   },
+   {
+    "cmd": "cp a.txt b.txt",
+    "salida": "cp: cannot stat 'a.txt': No such file or directory"
+   },
+   {
+    "cmd": "cp -r proyectos copia_proyectos",
+    "salida": "cp: cannot stat 'proyectos': No such file or directory"
+   },
+   {
+    "cmd": "cp Documentos/*.txt practica/",
+    "salida": "cp: cannot stat 'Documentos/*.txt': No such file or directory"
+   },
+   {
+    "cmd": "mv a.txt b.txt",
+    "salida": "mv: cannot stat 'a.txt': No such file or directory"
+   },
+   {
+    "cmd": "mv a.txt Documentos/",
+    "salida": "mv: cannot stat 'a.txt': No such file or directory"
+   },
+   {
+    "cmd": "touch nuevo.txt",
+    "salida": "touch: cannot touch 'nuevo.txt': Permission denied"
+   },
+   {
+    "cmd": "head -n 3 tareas.txt",
+    "salida": "head: cannot open 'tareas.txt' for reading: No such file or directory"
+   },
+   {
+    "cmd": "tail -n 3 /var/log/syslog",
+    "salida": "tail: cannot open '/var/log/syslog' for reading: Permission denied"
+   },
+   {
+    "cmd": "wc -l tareas.txt",
+    "salida": "wc: tareas.txt: No such file or directory"
+   },
+   {
+    "cmd": "wc -l < tareas.txt",
+    "salida": "bash: tareas.txt: No such file or directory"
+   },
+   {
+    "cmd": "grep -i viernes tareas.txt",
+    "salida": "grep: tareas.txt: No such file or directory"
+   },
+   {
+    "cmd": "grep -rn \"TODO\" proyectos",
+    "salida": "grep: proyectos: No such file or directory"
+   },
+   {
+    "cmd": "find . -name \"*.txt\"",
+    "salida": "./alumno/Documentos/apuntes.txt\n./alumno/Documentos/tareas.txt\n./alumno/Escritorio/leeme.txt"
+   },
+   {
+    "cmd": "find Documentos -type d",
+    "salida": "find: 'Documentos': No such file or directory"
+   },
+   {
+    "cmd": "sort nombres.txt",
+    "salida": "sort: cannot read: nombres.txt: No such file or directory"
+   },
+   {
+    "cmd": "ls | sort -r",
+    "salida": "alumno"
+   },
+   {
+    "cmd": "sort lista.txt | uniq -c",
+    "salida": "sort: cannot read: lista.txt: No such file or directory"
+   },
+   {
+    "cmd": "cut -d ':' -f 1 /etc/passwd",
+    "salida": "root\nalumno"
+   },
+   {
+    "cmd": "echo hola | tr a-z A-Z",
+    "salida": "HOLA"
+   },
+   {
+    "cmd": "sed 's/viernes/lunes/g' tareas.txt",
+    "salida": "sed: can't read tareas.txt: No such file or directory"
+   },
+   {
+    "cmd": "awk '{print $1}' tareas.txt",
+    "salida": "awk: tareas.txt: No such file or directory"
+   },
+   {
+    "cmd": "ls | tee lista.txt",
+    "salida": "tee: lista.txt: Permission denied\nalumno"
+   },
+   {
+    "cmd": "chmod +x hola.sh",
+    "salida": "chmod: cannot access 'hola.sh': No such file or directory"
+   },
+   {
+    "cmd": "chmod 644 notas.md",
+    "salida": "chmod: cannot access 'notas.md': No such file or directory"
+   },
+   {
+    "cmd": "file hola.sh",
+    "salida": "hola.sh: cannot open (No such file or directory)"
+   },
+   {
+    "cmd": "du -sh Documentos",
+    "salida": "du: cannot access 'Documentos': No such file or directory"
+   },
+   {
+    "cmd": "df -h",
+    "salida": "Filesystem      Size  Used Avail Use% Mounted on\n/dev/sda1        50G   12G   36G  25% /\ntmpfs           7.8G     0  7.8G   0% /dev/shm\n/dev/sda2       200G   90G  100G  48% /home"
+   },
+   {
+    "cmd": "free -h",
+    "salida": "               total        used        free      shared  buff/cache   available\nMem:            16Gi       6.7Gi       4.0Gi        51Mi       5.0Gi       8.5Gi\nSwap:          2.0Gi          0B       2.0Gi"
+   },
+   {
+    "cmd": "ps aux | grep bash",
+    "salida": "alumno      1210  0.0  0.2  46770  9470 pts/0    Ss   09:00   0:00 -bash"
+   },
+   {
+    "cmd": "kill 1234",
+    "salida": "bash: kill: (1234) - No such process"
+   },
+   {
+    "cmd": "uname -a",
+    "salida": "Linux pc-practicas 6.8.0-simulado #1 SMP x86_64 GNU/Linux"
+   },
+   {
+    "cmd": "hostname",
+    "salida": "pc-practicas"
+   },
+   {
+    "cmd": "whoami",
+    "salida": "alumno"
+   },
+   {
+    "cmd": "id",
+    "salida": "uid=1000(alumno) gid=1000(alumno) groups=1000(alumno),27(sudo)"
+   },
+   {
+    "cmd": "date +%F",
+    "salida": "2026-12-18"
+   },
+   {
+    "cmd": "uptime",
+    "salida": " 10:00:00 up 3 days,  2:14,  1 user,  load average: 0.08, 0.10, 0.12"
+   },
+   {
+    "cmd": "env | grep HOME",
+    "salida": "bash: env: error interno: Cannot convert undefined or null to object"
+   },
+   {
+    "cmd": "export NOMBRE=Ana",
+    "salida": ""
+   },
+   {
+    "cmd": "unset NOMBRE",
+    "salida": ""
+   },
+   {
+    "cmd": "history",
+    "salida": "bash: history: error interno: Cannot read properties of undefined (reading 'se')"
+   },
+   {
+    "cmd": "clear",
+    "salida": "bash: clear: error interno: Cannot set properties of undefined (setting 'clear')"
+   },
+   {
+    "cmd": "man grep",
+    "salida": "NOMBRE\n    grep - busca líneas que contengan un patrón.\n\nSINOPSIS\n    grep [opciones] patrón [archivo ...]\n\nOPCIONES\n    -i   no distingue mayúsculas\n    -n   muestra el número de línea\n    -v   muestra las líneas que NO coinciden\n    -c   cuenta las coincidencias\n    -r   busca dentro de carpetas\n    -l   solo muestra los nombres de archivo\n\nEJEMPLOS\n    grep -i viernes tareas.txt\n    grep -rn \"TODO\" proyectos\n"
+   },
+   {
+    "cmd": "which ls",
+    "salida": "/usr/bin/ls"
+   },
+   {
+    "cmd": "seq 1 3 | sort -r",
+    "salida": "3\n2\n1"
+   },
+   {
+    "cmd": "sudo tail -n 3 /var/log/syslog",
+    "salida": "Dec 18 09:00:02 pc-practicas kernel: Linux version 6.8.0-simulado\nDec 18 09:05:17 pc-practicas sshd[812]: Server listening on 0.0.0.0 port 22.\nDec 18 09:10:44 pc-practicas cron[644]: (root) CMD (run-parts /etc/cron.hourly)"
+   },
+   {
+    "cmd": "[ -f tareas.txt ] && echo \"existe\"",
+    "salida": ""
+   },
+   {
+    "cmd": "[ 5 -gt 3 ] && echo mayor",
+    "salida": "mayor"
+   },
+   {
+    "cmd": "sleep 1",
+    "salida": ""
+   },
+   {
+    "cmd": "basename Documentos/tareas.txt",
+    "salida": "tareas.txt"
+   },
+   {
+    "cmd": "dirname Documentos/tareas.txt",
+    "salida": "Documentos"
+   },
+   {
+    "cmd": "tree ~",
+    "salida": "/home/alumno\n├── Descargas\n│   └── instalador.sh\n├── Documentos\n│   ├── apuntes.txt\n│   ├── notas.md\n│   └── tareas.txt\n├── Escritorio\n│   └── leeme.txt\n└── proyectos\n\n4 directories, 5 files"
+   },
+   {
+    "cmd": "bash hola.sh",
+    "salida": "bash: hola.sh: No such file or directory"
+   },
+   {
+    "cmd": "bash -c \"echo hola\"",
+    "salida": "hola"
+   },
+   {
+    "cmd": "help",
+    "salida": "Comandos disponibles en este simulador:\n[  awk  basename  bash  cat  cd  chmod  clear  cp  cut  date  df  dirname  du  echo  env  exit  export  false  file  find  free  grep  head  help  history  hostname  id  ip  kill  ls  man  mkdir  mv  netstat  nslookup  ping  printenv  printf  ps  pwd  rm  rmdir  sed  seq  sh  sleep  sort  tail  tee  test  touch  tr  traceroute  tree  true  uname  uniq  unset  uptime  wc  which  whoami\n\nEscribe man <comando> para ver su manual."
+   },
+   {
+    "cmd": "exit",
+    "salida": "bash: exit: error interno: Cannot set properties of undefined (setting 'exit')"
+   }
+  ],
+  "disco": {
+   "d": 1,
+   "n": "/",
+   "o": "root",
+   "g": "root",
+   "p": "rwxr-xr-x",
+   "m": 1797609600000,
+   "k": {
+    "bin": {
+     "d": 1,
+     "n": "bin",
+     "o": "root",
+     "g": "root",
+     "p": "rwxr-xr-x",
+     "m": 1797609600000,
+     "k": {}
+    },
+    "etc": {
+     "d": 1,
+     "n": "etc",
+     "o": "root",
+     "g": "root",
+     "p": "rwxr-xr-x",
+     "m": 1797609600000,
+     "k": {
+      "hostname": {
+       "d": 0,
+       "n": "hostname",
+       "o": "root",
+       "g": "root",
+       "p": "rw-r--r--",
+       "m": 1797609600000,
+       "x": "pc-practicas\n"
+      },
+      "os-release": {
+       "d": 0,
+       "n": "os-release",
+       "o": "root",
+       "g": "root",
+       "p": "rw-r--r--",
+       "m": 1797609600000,
+       "x": "NAME=\"Ubuntu\"\nVERSION_ID=\"24.04\"\nID=ubuntu\nPRETTY_NAME=\"Ubuntu 24.04 LTS (simulado)\"\n"
+      },
+      "passwd": {
+       "d": 0,
+       "n": "passwd",
+       "o": "root",
+       "g": "root",
+       "p": "rw-r--r--",
+       "m": 1797609600000,
+       "x": "root:x:0:0:root:/root:/bin/bash\nalumno:x:1000:1000:Alumno:/home/alumno:/bin/bash\n"
+      }
+     }
+    },
+    "home": {
+     "d": 1,
+     "n": "home",
+     "o": "root",
+     "g": "root",
+     "p": "rwxr-xr-x",
+     "m": 1797609600000,
+     "k": {
+      "alumno": {
+       "d": 1,
+       "n": "alumno",
+       "o": "alumno",
+       "g": "alumno",
+       "p": "rwxr-xr-x",
+       "m": 1796115600000,
+       "k": {
+        "Documentos": {
+         "d": 1,
+         "n": "Documentos",
+         "o": "alumno",
+         "g": "alumno",
+         "p": "rwxr-xr-x",
+         "m": 1796115600000,
+         "k": {
+          "apuntes.txt": {
+           "d": 0,
+           "n": "apuntes.txt",
+           "o": "alumno",
+           "g": "alumno",
+           "p": "rw-r--r--",
+           "m": 1796115600000,
+           "x": "Apuntes de Linux\n- pwd: dónde estoy\n- ls: qué hay aquí\n- cd: cambiar de carpeta\n- cat: leer un archivo\n"
+          },
+          "tareas.txt": {
+           "d": 0,
+           "n": "tareas.txt",
+           "o": "alumno",
+           "g": "alumno",
+           "p": "rw-r--r--",
+           "m": 1796115600000,
+           "x": "Repasar comandos de Linux\nPracticar grep el lunes\nEntregar el informe el viernes\nCopia de seguridad el viernes\n"
+          },
+          "notas.md": {
+           "d": 0,
+           "n": "notas.md",
+           "o": "alumno",
+           "g": "alumno",
+           "p": "rw-r--r--",
+           "m": 1796115600000,
+           "x": "# Notas\n\nLos permisos se ven con ls -l.\n"
+          }
+         }
+        },
+        "Descargas": {
+         "d": 1,
+         "n": "Descargas",
+         "o": "alumno",
+         "g": "alumno",
+         "p": "rwxr-xr-x",
+         "m": 1796115600000,
+         "k": {
+          "instalador.sh": {
+           "d": 0,
+           "n": "instalador.sh",
+           "o": "alumno",
+           "g": "alumno",
+           "p": "rw-r--r--",
+           "m": 1796115600000,
+           "x": "#!/bin/bash\necho \"Instalando...\"\n"
+          }
+         }
+        },
+        "Escritorio": {
+         "d": 1,
+         "n": "Escritorio",
+         "o": "alumno",
+         "g": "alumno",
+         "p": "rwxr-xr-x",
+         "m": 1796115600000,
+         "k": {
+          "leeme.txt": {
+           "d": 0,
+           "n": "leeme.txt",
+           "o": "alumno",
+           "g": "alumno",
+           "p": "rw-r--r--",
+           "m": 1796115600000,
+           "x": "Bienvenido al simulador de Linux.\nNada de lo que hagas aquí toca tu equipo real.\n"
+          }
+         }
+        },
+        "proyectos": {
+         "d": 1,
+         "n": "proyectos",
+         "o": "alumno",
+         "g": "alumno",
+         "p": "rwxr-xr-x",
+         "m": 1796115600000,
+         "k": {}
+        },
+        ".bashrc": {
+         "d": 0,
+         "n": ".bashrc",
+         "o": "alumno",
+         "g": "alumno",
+         "p": "rw-r--r--",
+         "m": 1796115600000,
+         "x": "alias ll=\"ls -la\"\n"
+        }
+       }
+      }
+     }
+    },
+    "root": {
+     "d": 1,
+     "n": "root",
+     "o": "root",
+     "g": "root",
+     "p": "rwx------",
+     "m": 1797609600000,
+     "k": {
+      "secreto.txt": {
+       "d": 0,
+       "n": "secreto.txt",
+       "o": "root",
+       "g": "root",
+       "p": "rw-------",
+       "m": 1797609600000,
+       "x": "Solo root puede leer esto.\n"
+      }
+     }
+    },
+    "tmp": {
+     "d": 1,
+     "n": "tmp",
+     "o": "root",
+     "g": "root",
+     "p": "rwxrwxrwt",
+     "m": 1797609600000,
+     "k": {}
+    },
+    "usr": {
+     "d": 1,
+     "n": "usr",
+     "o": "root",
+     "g": "root",
+     "p": "rwxr-xr-x",
+     "m": 1797609600000,
+     "k": {
+      "bin": {
+       "d": 1,
+       "n": "bin",
+       "o": "root",
+       "g": "root",
+       "p": "rwxr-xr-x",
+       "m": 1797609600000,
+       "k": {}
+      },
+      "share": {
+       "d": 1,
+       "n": "share",
+       "o": "root",
+       "g": "root",
+       "p": "rwxr-xr-x",
+       "m": 1797609600000,
+       "k": {}
+      }
+     }
+    },
+    "var": {
+     "d": 1,
+     "n": "var",
+     "o": "root",
+     "g": "root",
+     "p": "rwxr-xr-x",
+     "m": 1797609600000,
+     "k": {
+      "log": {
+       "d": 1,
+       "n": "log",
+       "o": "root",
+       "g": "root",
+       "p": "rwxr-xr-x",
+       "m": 1797609600000,
+       "k": {
+        "syslog": {
+         "d": 0,
+         "n": "syslog",
+         "o": "root",
+         "g": "adm",
+         "p": "rw-r-----",
+         "m": 1796115600000,
+         "x": "Dec 18 09:00:01 pc-practicas systemd[1]: Started Session 1 of user alumno.\nDec 18 09:00:02 pc-practicas kernel: Linux version 6.8.0-simulado\nDec 18 09:05:17 pc-practicas sshd[812]: Server listening on 0.0.0.0 port 22.\nDec 18 09:10:44 pc-practicas cron[644]: (root) CMD (run-parts /etc/cron.hourly)\n"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "hechos": []
+ },
+ "lin/lecciones": {
+  "banner": "Terminal Linux (bash) · simulador de prácticas\nEscribe help para ver los comandos o man ls para leer un manual. Nada de esto toca tu equipo real.\n",
+  "lineas": [
+   {
+    "cmd": "whoami",
+    "salida": "alumno"
+   },
+   {
+    "cmd": "hostname",
+    "salida": "pc-practicas"
+   },
+   {
+    "cmd": "echo \"Hola, Linux\"",
+    "salida": "Hola, Linux"
+   },
+   {
+    "cmd": "ls documentos",
+    "salida": "ls: cannot access 'documentos': No such file or directory"
+   },
+   {
+    "cmd": "comandoquenoexiste",
+    "salida": "bash: comandoquenoexiste: command not found"
+   },
+   {
+    "cmd": "pwd",
+    "salida": "/home/alumno"
+   },
+   {
+    "cmd": "ls",
+    "salida": "Descargas  Documentos  Escritorio  proyectos"
+   },
+   {
+    "cmd": "ls -a",
+    "salida": ".  ..  .bashrc  Descargas  Documentos  Escritorio  proyectos"
+   },
+   {
+    "cmd": "ls -l Documentos",
+    "salida": "total 12\n-rw-r--r--  1 alumno  alumno     106 Dec  1 03:00 apuntes.txt\n-rw-r--r--  1 alumno  alumno      40 Dec  1 03:00 notas.md\n-rw-r--r--  1 alumno  alumno     111 Dec  1 03:00 tareas.txt"
+   },
+   {
+    "cmd": "cd Documentos",
+    "salida": ""
+   },
+   {
+    "cmd": "pwd",
+    "salida": "/home/alumno/Documentos"
+   },
+   {
+    "cmd": "cd ..",
+    "salida": ""
+   },
+   {
+    "cmd": "cd ~",
+    "salida": ""
+   },
+   {
+    "cmd": "ls /",
+    "salida": "bin  etc  home  root  tmp  usr  var"
+   },
+   {
+    "cmd": "cat Documentos/apuntes.txt",
+    "salida": "Apuntes de Linux\n- pwd: dónde estoy\n- ls: qué hay aquí\n- cd: cambiar de carpeta\n- cat: leer un archivo"
+   },
+   {
+    "cmd": "head -n 2 Documentos/tareas.txt",
+    "salida": "Repasar comandos de Linux\nPracticar grep el lunes"
+   },
+   {
+    "cmd": "tail -n 1 Documentos/tareas.txt",
+    "salida": "Copia de seguridad el viernes"
+   },
+   {
+    "cmd": "wc -l Documentos/tareas.txt",
+    "salida": "4 Documentos/tareas.txt"
+   },
+   {
+    "cmd": "mkdir -p ejemplos",
+    "salida": ""
+   },
+   {
+    "cmd": "touch ejemplos/vacio.txt",
+    "salida": ""
+   },
+   {
+    "cmd": "echo \"Hola desde la terminal\" > ejemplos/hola.txt",
+    "salida": ""
+   },
+   {
+    "cmd": "cat ejemplos/hola.txt",
+    "salida": "Hola desde la terminal"
+   },
+   {
+    "cmd": "echo \"Segunda línea\" >> ejemplos/hola.txt",
+    "salida": ""
+   },
+   {
+    "cmd": "cat ejemplos/hola.txt",
+    "salida": "Hola desde la terminal\nSegunda línea"
+   },
+   {
+    "cmd": "cp ejemplos/hola.txt ejemplos/copia.txt",
+    "salida": ""
+   },
+   {
+    "cmd": "mv ejemplos/copia.txt ejemplos/renombrado.txt",
+    "salida": ""
+   },
+   {
+    "cmd": "mkdir -p ejemplos/sub",
+    "salida": ""
+   },
+   {
+    "cmd": "mv ejemplos/renombrado.txt ejemplos/sub/",
+    "salida": ""
+   },
+   {
+    "cmd": "rm ejemplos/sub/renombrado.txt",
+    "salida": ""
+   },
+   {
+    "cmd": "rmdir ejemplos/sub",
+    "salida": ""
+   },
+   {
+    "cmd": "rm -rf /",
+    "salida": "rm: it is dangerous to operate recursively on '/'"
+   },
+   {
+    "cmd": "ls Documentos > ejemplos/lista.txt",
+    "salida": ""
+   },
+   {
+    "cmd": "cat ejemplos/lista.txt",
+    "salida": "apuntes.txt\nnotas.md\ntareas.txt"
+   },
+   {
+    "cmd": "echo \"línea extra\" >> ejemplos/lista.txt",
+    "salida": ""
+   },
+   {
+    "cmd": "wc -l < Documentos/tareas.txt",
+    "salida": "4"
+   },
+   {
+    "cmd": "ls carpeta_inexistente 2> ejemplos/errores.txt",
+    "salida": ""
+   },
+   {
+    "cmd": "cat ejemplos/errores.txt",
+    "salida": "ls: cannot access 'carpeta_inexistente': No such file or directory"
+   },
+   {
+    "cmd": "ls no_existe > ejemplos/vacio2.txt",
+    "salida": "ls: cannot access 'no_existe': No such file or directory"
+   },
+   {
+    "cmd": "ls Documentos | wc -l",
+    "salida": "3"
+   },
+   {
+    "cmd": "cat Documentos/tareas.txt | grep viernes",
+    "salida": "Entregar el informe el viernes\nCopia de seguridad el viernes"
+   },
+   {
+    "cmd": "ls Documentos | sort -r",
+    "salida": "tareas.txt\nnotas.md\napuntes.txt"
+   },
+   {
+    "cmd": "cat Documentos/tareas.txt | grep -i viernes | wc -l",
+    "salida": "2"
+   },
+   {
+    "cmd": "ls /etc | head -n 2",
+    "salida": "hostname\nos-release"
+   },
+   {
+    "cmd": "cut -d \" \" -f 1 Documentos/tareas.txt",
+    "salida": "Repasar\nPracticar\nEntregar\nCopia"
+   },
+   {
+    "cmd": "grep -i viernes Documentos/tareas.txt",
+    "salida": "Entregar el informe el viernes\nCopia de seguridad el viernes"
+   },
+   {
+    "cmd": "grep -n lunes Documentos/tareas.txt",
+    "salida": "2:Practicar grep el lunes"
+   },
+   {
+    "cmd": "grep -v viernes Documentos/tareas.txt",
+    "salida": "Repasar comandos de Linux\nPracticar grep el lunes"
+   },
+   {
+    "cmd": "grep -rn viernes Documentos",
+    "salida": "Documentos/tareas.txt:3:Entregar el informe el viernes\nDocumentos/tareas.txt:4:Copia de seguridad el viernes"
+   },
+   {
+    "cmd": "find . -name \"*.txt\"",
+    "salida": "./Documentos/apuntes.txt\n./Documentos/tareas.txt\n./ejemplos/errores.txt\n./ejemplos/hola.txt\n./ejemplos/lista.txt\n./ejemplos/vacio.txt\n./ejemplos/vacio2.txt\n./Escritorio/leeme.txt"
+   },
+   {
+    "cmd": "find Documentos -type f",
+    "salida": "Documentos/apuntes.txt\nDocumentos/notas.md\nDocumentos/tareas.txt"
+   },
+   {
+    "cmd": "grep zzz Documentos/tareas.txt; echo $?",
+    "salida": "1"
+   },
+   {
+    "cmd": "echo \"texto de prueba\" > ejemplos/permisos.txt",
+    "salida": ""
+   },
+   {
+    "cmd": "ls -l ejemplos/permisos.txt",
+    "salida": "-rw-r--r--  1 alumno  alumno      16 Dec 18 10:00 ejemplos/permisos.txt"
+   },
+   {
+    "cmd": "chmod 600 ejemplos/permisos.txt",
+    "salida": ""
+   },
+   {
+    "cmd": "ls -l ejemplos/permisos.txt",
+    "salida": "-rw-------  1 alumno  alumno      16 Dec 18 10:00 ejemplos/permisos.txt"
+   },
+   {
+    "cmd": "chmod a+r ejemplos/permisos.txt",
+    "salida": ""
+   },
+   {
+    "cmd": "cat /var/log/syslog",
+    "salida": "cat: /var/log/syslog: Permission denied"
+   },
+   {
+    "cmd": "sudo cat /var/log/syslog",
+    "salida": "Dec 18 09:00:01 pc-practicas systemd[1]: Started Session 1 of user alumno.\nDec 18 09:00:02 pc-practicas kernel: Linux version 6.8.0-simulado\nDec 18 09:05:17 pc-practicas sshd[812]: Server listening on 0.0.0.0 port 22.\nDec 18 09:10:44 pc-practicas cron[644]: (root) CMD (run-parts /etc/cron.hourly)"
+   },
+   {
+    "cmd": "echo 'echo Hola desde un script' > ejemplos/saluda.sh",
+    "salida": ""
+   },
+   {
+    "cmd": "./ejemplos/saluda.sh",
+    "salida": "bash: ./ejemplos/saluda.sh: Permission denied"
+   },
+   {
+    "cmd": "chmod +x ejemplos/saluda.sh",
+    "salida": ""
+   },
+   {
+    "cmd": "./ejemplos/saluda.sh",
+    "salida": "Hola desde un script\n"
+   },
+   {
+    "cmd": "NOMBRE=Ana",
+    "salida": ""
+   },
+   {
+    "cmd": "echo \"Hola $NOMBRE\"",
+    "salida": "Hola Ana"
+   },
+   {
+    "cmd": "echo 'Hola $NOMBRE'",
+    "salida": "Hola $NOMBRE"
+   },
+   {
+    "cmd": "export CURSO=Linux",
+    "salida": ""
+   },
+   {
+    "cmd": "printenv CURSO",
+    "salida": "Linux"
+   },
+   {
+    "cmd": "ls no_existe",
+    "salida": "ls: cannot access 'no_existe': No such file or directory"
+   },
+   {
+    "cmd": "echo $?",
+    "salida": "2"
+   },
+   {
+    "cmd": "mkdir -p ejemplos && echo \"carpeta lista\"",
+    "salida": "carpeta lista"
+   },
+   {
+    "cmd": "ls no_existe || echo \"falló, pero seguimos\"",
+    "salida": "ls: cannot access 'no_existe': No such file or directory\nfalló, pero seguimos"
+   },
+   {
+    "cmd": "for f in ejemplos/*.txt; do echo \"Archivo: $f\"; done",
+    "salida": "Archivo: ejemplos/errores.txt\nArchivo: ejemplos/hola.txt\nArchivo: ejemplos/lista.txt\nArchivo: ejemplos/permisos.txt\nArchivo: ejemplos/vacio.txt\nArchivo: ejemplos/vacio2.txt"
+   },
+   {
+    "cmd": "for i in 1 2 3; do echo \"Vuelta $i\"; done",
+    "salida": "Vuelta 1\nVuelta 2\nVuelta 3"
+   },
+   {
+    "cmd": "n=3; while [ $n -gt 0 ]; do echo $n; n=$((n-1)); done",
+    "salida": "3\n2\n1"
+   },
+   {
+    "cmd": "if [ -f ejemplos/hola.txt ]; then echo existe; else echo falta; fi",
+    "salida": "existe"
+   },
+   {
+    "cmd": "for f in ejemplos/*.txt; do if [ -s \"$f\" ]; then echo \"$f tiene contenido\"; fi; done",
+    "salida": "ejemplos/errores.txt tiene contenido\nejemplos/hola.txt tiene contenido\nejemplos/lista.txt tiene contenido\nejemplos/permisos.txt tiene contenido"
+   },
+   {
+    "cmd": "[ 5 -ge 5 ] && echo \"sí\"",
+    "salida": "sí"
+   },
+   {
+    "cmd": "uname -a",
+    "salida": "Linux pc-practicas 6.8.0-simulado #1 SMP x86_64 GNU/Linux"
+   },
+   {
+    "cmd": "id",
+    "salida": "uid=1000(alumno) gid=1000(alumno) groups=1000(alumno),27(sudo)"
+   },
+   {
+    "cmd": "ps",
+    "salida": "    PID TTY          TIME CMD\n   1210 pts/0    00:00:00 bash\n   1400 pts/0    00:00:00 ps"
+   },
+   {
+    "cmd": "ps aux",
+    "salida": "USER         PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND\nroot           1  0.0  0.1   2037  1007 ?        Ss   09:00   0:00 /sbin/init\nroot         644  0.0  0.2  25828  5508 ?        Ss   09:00   0:00 /usr/sbin/cron -f\nroot         812  0.0  0.1  32044  6684 ?        Ss   09:00   0:00 sshd: /usr/sbin/sshd -D\nroot        1024  0.1  0.4  39888  8168 ?        Ssl  09:00   0:00 /usr/lib/systemd/systemd-journald\nalumno      1190  0.0  0.3  46030  9330 ?        Ss   09:00   0:00 /usr/lib/systemd/systemd --user\nalumno      1210  0.0  0.2  46770  9470 pts/0    Ss   09:00   0:00 -bash"
+   },
+   {
+    "cmd": "kill 812",
+    "salida": "bash: kill: (812) - Operation not permitted"
+   },
+   {
+    "cmd": "df -h",
+    "salida": "Filesystem      Size  Used Avail Use% Mounted on\n/dev/sda1        50G   12G   36G  25% /\ntmpfs           7.8G     0  7.8G   0% /dev/shm\n/dev/sda2       200G   90G  100G  48% /home"
+   },
+   {
+    "cmd": "free -h",
+    "salida": "               total        used        free      shared  buff/cache   available\nMem:            16Gi       6.7Gi       4.0Gi        51Mi       5.0Gi       8.5Gi\nSwap:          2.0Gi          0B       2.0Gi"
+   },
+   {
+    "cmd": "du -sh Documentos",
+    "salida": "7.0K\tDocumentos"
+   },
+   {
+    "cmd": "sudo tail -n 2 /var/log/syslog",
+    "salida": "Dec 18 09:05:17 pc-practicas sshd[812]: Server listening on 0.0.0.0 port 22.\nDec 18 09:10:44 pc-practicas cron[644]: (root) CMD (run-parts /etc/cron.hourly)"
+   },
+   {
+    "cmd": "man tail",
+    "salida": "NOMBRE\n    tail - muestra las últimas líneas.\n\nSINOPSIS\n    tail [-n N] [archivo]\n\nOPCIONES\n    -n N   N líneas (por defecto 10)\n\nEJEMPLOS\n    tail -n 3 /var/log/syslog\n"
+   },
+   {
+    "cmd": "tail --help",
+    "salida": "tail [-n N] [archivo]\n    muestra las últimas líneas."
+   }
+  ],
+  "disco": {
+   "d": 1,
+   "n": "/",
+   "o": "root",
+   "g": "root",
+   "p": "rwxr-xr-x",
+   "m": 1797609600000,
+   "k": {
+    "bin": {
+     "d": 1,
+     "n": "bin",
+     "o": "root",
+     "g": "root",
+     "p": "rwxr-xr-x",
+     "m": 1797609600000,
+     "k": {}
+    },
+    "etc": {
+     "d": 1,
+     "n": "etc",
+     "o": "root",
+     "g": "root",
+     "p": "rwxr-xr-x",
+     "m": 1797609600000,
+     "k": {
+      "hostname": {
+       "d": 0,
+       "n": "hostname",
+       "o": "root",
+       "g": "root",
+       "p": "rw-r--r--",
+       "m": 1797609600000,
+       "x": "pc-practicas\n"
+      },
+      "os-release": {
+       "d": 0,
+       "n": "os-release",
+       "o": "root",
+       "g": "root",
+       "p": "rw-r--r--",
+       "m": 1797609600000,
+       "x": "NAME=\"Ubuntu\"\nVERSION_ID=\"24.04\"\nID=ubuntu\nPRETTY_NAME=\"Ubuntu 24.04 LTS (simulado)\"\n"
+      },
+      "passwd": {
+       "d": 0,
+       "n": "passwd",
+       "o": "root",
+       "g": "root",
+       "p": "rw-r--r--",
+       "m": 1797609600000,
+       "x": "root:x:0:0:root:/root:/bin/bash\nalumno:x:1000:1000:Alumno:/home/alumno:/bin/bash\n"
+      }
+     }
+    },
+    "home": {
+     "d": 1,
+     "n": "home",
+     "o": "root",
+     "g": "root",
+     "p": "rwxr-xr-x",
+     "m": 1797609600000,
+     "k": {
+      "alumno": {
+       "d": 1,
+       "n": "alumno",
+       "o": "alumno",
+       "g": "alumno",
+       "p": "rwxr-xr-x",
+       "m": 1797609600000,
+       "k": {
+        "Documentos": {
+         "d": 1,
+         "n": "Documentos",
+         "o": "alumno",
+         "g": "alumno",
+         "p": "rwxr-xr-x",
+         "m": 1796115600000,
+         "k": {
+          "apuntes.txt": {
+           "d": 0,
+           "n": "apuntes.txt",
+           "o": "alumno",
+           "g": "alumno",
+           "p": "rw-r--r--",
+           "m": 1796115600000,
+           "x": "Apuntes de Linux\n- pwd: dónde estoy\n- ls: qué hay aquí\n- cd: cambiar de carpeta\n- cat: leer un archivo\n"
+          },
+          "tareas.txt": {
+           "d": 0,
+           "n": "tareas.txt",
+           "o": "alumno",
+           "g": "alumno",
+           "p": "rw-r--r--",
+           "m": 1796115600000,
+           "x": "Repasar comandos de Linux\nPracticar grep el lunes\nEntregar el informe el viernes\nCopia de seguridad el viernes\n"
+          },
+          "notas.md": {
+           "d": 0,
+           "n": "notas.md",
+           "o": "alumno",
+           "g": "alumno",
+           "p": "rw-r--r--",
+           "m": 1796115600000,
+           "x": "# Notas\n\nLos permisos se ven con ls -l.\n"
+          }
+         }
+        },
+        "Descargas": {
+         "d": 1,
+         "n": "Descargas",
+         "o": "alumno",
+         "g": "alumno",
+         "p": "rwxr-xr-x",
+         "m": 1796115600000,
+         "k": {
+          "instalador.sh": {
+           "d": 0,
+           "n": "instalador.sh",
+           "o": "alumno",
+           "g": "alumno",
+           "p": "rw-r--r--",
+           "m": 1796115600000,
+           "x": "#!/bin/bash\necho \"Instalando...\"\n"
+          }
+         }
+        },
+        "Escritorio": {
+         "d": 1,
+         "n": "Escritorio",
+         "o": "alumno",
+         "g": "alumno",
+         "p": "rwxr-xr-x",
+         "m": 1796115600000,
+         "k": {
+          "leeme.txt": {
+           "d": 0,
+           "n": "leeme.txt",
+           "o": "alumno",
+           "g": "alumno",
+           "p": "rw-r--r--",
+           "m": 1796115600000,
+           "x": "Bienvenido al simulador de Linux.\nNada de lo que hagas aquí toca tu equipo real.\n"
+          }
+         }
+        },
+        "proyectos": {
+         "d": 1,
+         "n": "proyectos",
+         "o": "alumno",
+         "g": "alumno",
+         "p": "rwxr-xr-x",
+         "m": 1796115600000,
+         "k": {}
+        },
+        ".bashrc": {
+         "d": 0,
+         "n": ".bashrc",
+         "o": "alumno",
+         "g": "alumno",
+         "p": "rw-r--r--",
+         "m": 1796115600000,
+         "x": "alias ll=\"ls -la\"\n"
+        },
+        "ejemplos": {
+         "d": 1,
+         "n": "ejemplos",
+         "o": "alumno",
+         "g": "alumno",
+         "p": "rwxr-xr-x",
+         "m": 1797609600000,
+         "k": {
+          "vacio.txt": {
+           "d": 0,
+           "n": "vacio.txt",
+           "o": "alumno",
+           "g": "alumno",
+           "p": "rw-r--r--",
+           "m": 1797609600000,
+           "x": ""
+          },
+          "hola.txt": {
+           "d": 0,
+           "n": "hola.txt",
+           "o": "alumno",
+           "g": "alumno",
+           "p": "rw-r--r--",
+           "m": 1797609600000,
+           "x": "Hola desde la terminal\nSegunda línea\n"
+          },
+          "lista.txt": {
+           "d": 0,
+           "n": "lista.txt",
+           "o": "alumno",
+           "g": "alumno",
+           "p": "rw-r--r--",
+           "m": 1797609600000,
+           "x": "apuntes.txt\nnotas.md\ntareas.txt\nlínea extra\n"
+          },
+          "errores.txt": {
+           "d": 0,
+           "n": "errores.txt",
+           "o": "alumno",
+           "g": "alumno",
+           "p": "rw-r--r--",
+           "m": 1797609600000,
+           "x": "ls: cannot access 'carpeta_inexistente': No such file or directory\n"
+          },
+          "vacio2.txt": {
+           "d": 0,
+           "n": "vacio2.txt",
+           "o": "alumno",
+           "g": "alumno",
+           "p": "rw-r--r--",
+           "m": 1797609600000,
+           "x": ""
+          },
+          "permisos.txt": {
+           "d": 0,
+           "n": "permisos.txt",
+           "o": "alumno",
+           "g": "alumno",
+           "p": "rw-r--r--",
+           "m": 1797609600000,
+           "x": "texto de prueba\n"
+          },
+          "saluda.sh": {
+           "d": 0,
+           "n": "saluda.sh",
+           "o": "alumno",
+           "g": "alumno",
+           "p": "rwxr-xr-x",
+           "m": 1797609600000,
+           "x": "echo Hola desde un script\n"
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "root": {
+     "d": 1,
+     "n": "root",
+     "o": "root",
+     "g": "root",
+     "p": "rwx------",
+     "m": 1797609600000,
+     "k": {
+      "secreto.txt": {
+       "d": 0,
+       "n": "secreto.txt",
+       "o": "root",
+       "g": "root",
+       "p": "rw-------",
+       "m": 1797609600000,
+       "x": "Solo root puede leer esto.\n"
+      }
+     }
+    },
+    "tmp": {
+     "d": 1,
+     "n": "tmp",
+     "o": "root",
+     "g": "root",
+     "p": "rwxrwxrwt",
+     "m": 1797609600000,
+     "k": {}
+    },
+    "usr": {
+     "d": 1,
+     "n": "usr",
+     "o": "root",
+     "g": "root",
+     "p": "rwxr-xr-x",
+     "m": 1797609600000,
+     "k": {
+      "bin": {
+       "d": 1,
+       "n": "bin",
+       "o": "root",
+       "g": "root",
+       "p": "rwxr-xr-x",
+       "m": 1797609600000,
+       "k": {}
+      },
+      "share": {
+       "d": 1,
+       "n": "share",
+       "o": "root",
+       "g": "root",
+       "p": "rwxr-xr-x",
+       "m": 1797609600000,
+       "k": {}
+      }
+     }
+    },
+    "var": {
+     "d": 1,
+     "n": "var",
+     "o": "root",
+     "g": "root",
+     "p": "rwxr-xr-x",
+     "m": 1797609600000,
+     "k": {
+      "log": {
+       "d": 1,
+       "n": "log",
+       "o": "root",
+       "g": "root",
+       "p": "rwxr-xr-x",
+       "m": 1797609600000,
+       "k": {
+        "syslog": {
+         "d": 0,
+         "n": "syslog",
+         "o": "root",
+         "g": "adm",
+         "p": "rw-r-----",
+         "m": 1796115600000,
+         "x": "Dec 18 09:00:01 pc-practicas systemd[1]: Started Session 1 of user alumno.\nDec 18 09:00:02 pc-practicas kernel: Linux version 6.8.0-simulado\nDec 18 09:05:17 pc-practicas sshd[812]: Server listening on 0.0.0.0 port 22.\nDec 18 09:10:44 pc-practicas cron[644]: (root) CMD (run-parts /etc/cron.hourly)\n"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "hechos": []
+ },
+ "lin/retos": {
+  "banner": "Terminal Linux (bash) · simulador de prácticas\nEscribe help para ver los comandos o man ls para leer un manual. Nada de esto toca tu equipo real.\n",
+  "lineas": [
+   {
+    "cmd": "mkdir practica",
+    "salida": ""
+   },
+   {
+    "cmd": "echo \"Hola mundo\" > practica/saludo.txt",
+    "salida": ""
+   },
+   {
+    "cmd": "echo \"Adiós\" >> practica/saludo.txt",
+    "salida": ""
+   },
+   {
+    "cmd": "cp practica/saludo.txt practica/copia.txt",
+    "salida": ""
+   },
+   {
+    "cmd": "mv practica/copia.txt practica/respaldo.txt",
+    "salida": ""
+   },
+   {
+    "cmd": "mkdir -p practica/web/css",
+    "salida": ""
+   },
+   {
+    "cmd": "grep -i viernes Documentos/tareas.txt > practica/viernes.txt",
+    "salida": ""
+   },
+   {
+    "cmd": "cp Documentos/*.txt practica/",
+    "salida": ""
+   },
+   {
+    "cmd": "wc -l < Documentos/tareas.txt > practica/lineas.txt",
+    "salida": ""
+   },
+   {
+    "cmd": "ls Documentos | sort -r > practica/orden.txt",
+    "salida": ""
+   },
+   {
+    "cmd": "NOMBRE=Ana; echo \"Hola $NOMBRE\" > practica/bienvenida.txt",
+    "salida": ""
+   },
+   {
+    "cmd": "echo 'echo Hola desde un script' > practica/hola.sh && chmod +x practica/hola.sh",
+    "salida": ""
+   },
+   {
+    "cmd": "for i in 1 2 3; do mkdir practica/tema$i; done",
+    "salida": ""
+   },
+   {
+    "cmd": "sudo tail -n 3 /var/log/syslog > practica/syslog.txt",
+    "salida": ""
+   },
+   {
+    "cmd": "rm -r proyectos",
+    "salida": ""
+   }
+  ],
+  "disco": {
+   "d": 1,
+   "n": "/",
+   "o": "root",
+   "g": "root",
+   "p": "rwxr-xr-x",
+   "m": 1797609600000,
+   "k": {
+    "bin": {
+     "d": 1,
+     "n": "bin",
+     "o": "root",
+     "g": "root",
+     "p": "rwxr-xr-x",
+     "m": 1797609600000,
+     "k": {}
+    },
+    "etc": {
+     "d": 1,
+     "n": "etc",
+     "o": "root",
+     "g": "root",
+     "p": "rwxr-xr-x",
+     "m": 1797609600000,
+     "k": {
+      "hostname": {
+       "d": 0,
+       "n": "hostname",
+       "o": "root",
+       "g": "root",
+       "p": "rw-r--r--",
+       "m": 1797609600000,
+       "x": "pc-practicas\n"
+      },
+      "os-release": {
+       "d": 0,
+       "n": "os-release",
+       "o": "root",
+       "g": "root",
+       "p": "rw-r--r--",
+       "m": 1797609600000,
+       "x": "NAME=\"Ubuntu\"\nVERSION_ID=\"24.04\"\nID=ubuntu\nPRETTY_NAME=\"Ubuntu 24.04 LTS (simulado)\"\n"
+      },
+      "passwd": {
+       "d": 0,
+       "n": "passwd",
+       "o": "root",
+       "g": "root",
+       "p": "rw-r--r--",
+       "m": 1797609600000,
+       "x": "root:x:0:0:root:/root:/bin/bash\nalumno:x:1000:1000:Alumno:/home/alumno:/bin/bash\n"
+      }
+     }
+    },
+    "home": {
+     "d": 1,
+     "n": "home",
+     "o": "root",
+     "g": "root",
+     "p": "rwxr-xr-x",
+     "m": 1797609600000,
+     "k": {
+      "alumno": {
+       "d": 1,
+       "n": "alumno",
+       "o": "alumno",
+       "g": "alumno",
+       "p": "rwxr-xr-x",
+       "m": 1797609600000,
+       "k": {
+        "Documentos": {
+         "d": 1,
+         "n": "Documentos",
+         "o": "alumno",
+         "g": "alumno",
+         "p": "rwxr-xr-x",
+         "m": 1796115600000,
+         "k": {
+          "apuntes.txt": {
+           "d": 0,
+           "n": "apuntes.txt",
+           "o": "alumno",
+           "g": "alumno",
+           "p": "rw-r--r--",
+           "m": 1796115600000,
+           "x": "Apuntes de Linux\n- pwd: dónde estoy\n- ls: qué hay aquí\n- cd: cambiar de carpeta\n- cat: leer un archivo\n"
+          },
+          "tareas.txt": {
+           "d": 0,
+           "n": "tareas.txt",
+           "o": "alumno",
+           "g": "alumno",
+           "p": "rw-r--r--",
+           "m": 1796115600000,
+           "x": "Repasar comandos de Linux\nPracticar grep el lunes\nEntregar el informe el viernes\nCopia de seguridad el viernes\n"
+          },
+          "notas.md": {
+           "d": 0,
+           "n": "notas.md",
+           "o": "alumno",
+           "g": "alumno",
+           "p": "rw-r--r--",
+           "m": 1796115600000,
+           "x": "# Notas\n\nLos permisos se ven con ls -l.\n"
+          }
+         }
+        },
+        "Descargas": {
+         "d": 1,
+         "n": "Descargas",
+         "o": "alumno",
+         "g": "alumno",
+         "p": "rwxr-xr-x",
+         "m": 1796115600000,
+         "k": {
+          "instalador.sh": {
+           "d": 0,
+           "n": "instalador.sh",
+           "o": "alumno",
+           "g": "alumno",
+           "p": "rw-r--r--",
+           "m": 1796115600000,
+           "x": "#!/bin/bash\necho \"Instalando...\"\n"
+          }
+         }
+        },
+        "Escritorio": {
+         "d": 1,
+         "n": "Escritorio",
+         "o": "alumno",
+         "g": "alumno",
+         "p": "rwxr-xr-x",
+         "m": 1796115600000,
+         "k": {
+          "leeme.txt": {
+           "d": 0,
+           "n": "leeme.txt",
+           "o": "alumno",
+           "g": "alumno",
+           "p": "rw-r--r--",
+           "m": 1796115600000,
+           "x": "Bienvenido al simulador de Linux.\nNada de lo que hagas aquí toca tu equipo real.\n"
+          }
+         }
+        },
+        ".bashrc": {
+         "d": 0,
+         "n": ".bashrc",
+         "o": "alumno",
+         "g": "alumno",
+         "p": "rw-r--r--",
+         "m": 1796115600000,
+         "x": "alias ll=\"ls -la\"\n"
+        },
+        "practica": {
+         "d": 1,
+         "n": "practica",
+         "o": "alumno",
+         "g": "alumno",
+         "p": "rwxr-xr-x",
+         "m": 1797609600000,
+         "k": {
+          "saludo.txt": {
+           "d": 0,
+           "n": "saludo.txt",
+           "o": "alumno",
+           "g": "alumno",
+           "p": "rw-r--r--",
+           "m": 1797609600000,
+           "x": "Hola mundo\nAdiós\n"
+          },
+          "respaldo.txt": {
+           "d": 0,
+           "n": "respaldo.txt",
+           "o": "alumno",
+           "g": "alumno",
+           "p": "rw-r--r--",
+           "m": 1797609600000,
+           "x": "Hola mundo\nAdiós\n"
+          },
+          "web": {
+           "d": 1,
+           "n": "web",
+           "o": "alumno",
+           "g": "alumno",
+           "p": "rwxr-xr-x",
+           "m": 1797609600000,
+           "k": {
+            "css": {
+             "d": 1,
+             "n": "css",
+             "o": "alumno",
+             "g": "alumno",
+             "p": "rwxr-xr-x",
+             "m": 1797609600000,
+             "k": {}
+            }
+           }
+          },
+          "viernes.txt": {
+           "d": 0,
+           "n": "viernes.txt",
+           "o": "alumno",
+           "g": "alumno",
+           "p": "rw-r--r--",
+           "m": 1797609600000,
+           "x": "Entregar el informe el viernes\nCopia de seguridad el viernes\n"
+          },
+          "apuntes.txt": {
+           "d": 0,
+           "n": "apuntes.txt",
+           "o": "alumno",
+           "g": "alumno",
+           "p": "rw-r--r--",
+           "m": 1797609600000,
+           "x": "Apuntes de Linux\n- pwd: dónde estoy\n- ls: qué hay aquí\n- cd: cambiar de carpeta\n- cat: leer un archivo\n"
+          },
+          "tareas.txt": {
+           "d": 0,
+           "n": "tareas.txt",
+           "o": "alumno",
+           "g": "alumno",
+           "p": "rw-r--r--",
+           "m": 1797609600000,
+           "x": "Repasar comandos de Linux\nPracticar grep el lunes\nEntregar el informe el viernes\nCopia de seguridad el viernes\n"
+          },
+          "lineas.txt": {
+           "d": 0,
+           "n": "lineas.txt",
+           "o": "alumno",
+           "g": "alumno",
+           "p": "rw-r--r--",
+           "m": 1797609600000,
+           "x": "4\n"
+          },
+          "orden.txt": {
+           "d": 0,
+           "n": "orden.txt",
+           "o": "alumno",
+           "g": "alumno",
+           "p": "rw-r--r--",
+           "m": 1797609600000,
+           "x": "tareas.txt\nnotas.md\napuntes.txt\n"
+          },
+          "bienvenida.txt": {
+           "d": 0,
+           "n": "bienvenida.txt",
+           "o": "alumno",
+           "g": "alumno",
+           "p": "rw-r--r--",
+           "m": 1797609600000,
+           "x": "Hola Ana\n"
+          },
+          "hola.sh": {
+           "d": 0,
+           "n": "hola.sh",
+           "o": "alumno",
+           "g": "alumno",
+           "p": "rwxr-xr-x",
+           "m": 1797609600000,
+           "x": "echo Hola desde un script\n"
+          },
+          "tema1": {
+           "d": 1,
+           "n": "tema1",
+           "o": "alumno",
+           "g": "alumno",
+           "p": "rwxr-xr-x",
+           "m": 1797609600000,
+           "k": {}
+          },
+          "tema2": {
+           "d": 1,
+           "n": "tema2",
+           "o": "alumno",
+           "g": "alumno",
+           "p": "rwxr-xr-x",
+           "m": 1797609600000,
+           "k": {}
+          },
+          "tema3": {
+           "d": 1,
+           "n": "tema3",
+           "o": "alumno",
+           "g": "alumno",
+           "p": "rwxr-xr-x",
+           "m": 1797609600000,
+           "k": {}
+          },
+          "syslog.txt": {
+           "d": 0,
+           "n": "syslog.txt",
+           "o": "alumno",
+           "g": "alumno",
+           "p": "rw-r--r--",
+           "m": 1797609600000,
+           "x": "Dec 18 09:00:02 pc-practicas kernel: Linux version 6.8.0-simulado\nDec 18 09:05:17 pc-practicas sshd[812]: Server listening on 0.0.0.0 port 22.\nDec 18 09:10:44 pc-practicas cron[644]: (root) CMD (run-parts /etc/cron.hourly)\n"
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "root": {
+     "d": 1,
+     "n": "root",
+     "o": "root",
+     "g": "root",
+     "p": "rwx------",
+     "m": 1797609600000,
+     "k": {
+      "secreto.txt": {
+       "d": 0,
+       "n": "secreto.txt",
+       "o": "root",
+       "g": "root",
+       "p": "rw-------",
+       "m": 1797609600000,
+       "x": "Solo root puede leer esto.\n"
+      }
+     }
+    },
+    "tmp": {
+     "d": 1,
+     "n": "tmp",
+     "o": "root",
+     "g": "root",
+     "p": "rwxrwxrwt",
+     "m": 1797609600000,
+     "k": {}
+    },
+    "usr": {
+     "d": 1,
+     "n": "usr",
+     "o": "root",
+     "g": "root",
+     "p": "rwxr-xr-x",
+     "m": 1797609600000,
+     "k": {
+      "bin": {
+       "d": 1,
+       "n": "bin",
+       "o": "root",
+       "g": "root",
+       "p": "rwxr-xr-x",
+       "m": 1797609600000,
+       "k": {}
+      },
+      "share": {
+       "d": 1,
+       "n": "share",
+       "o": "root",
+       "g": "root",
+       "p": "rwxr-xr-x",
+       "m": 1797609600000,
+       "k": {}
+      }
+     }
+    },
+    "var": {
+     "d": 1,
+     "n": "var",
+     "o": "root",
+     "g": "root",
+     "p": "rwxr-xr-x",
+     "m": 1797609600000,
+     "k": {
+      "log": {
+       "d": 1,
+       "n": "log",
+       "o": "root",
+       "g": "root",
+       "p": "rwxr-xr-x",
+       "m": 1797609600000,
+       "k": {
+        "syslog": {
+         "d": 0,
+         "n": "syslog",
+         "o": "root",
+         "g": "adm",
+         "p": "rw-r-----",
+         "m": 1796115600000,
+         "x": "Dec 18 09:00:01 pc-practicas systemd[1]: Started Session 1 of user alumno.\nDec 18 09:00:02 pc-practicas kernel: Linux version 6.8.0-simulado\nDec 18 09:05:17 pc-practicas sshd[812]: Server listening on 0.0.0.0 port 22.\nDec 18 09:10:44 pc-practicas cron[644]: (root) CMD (run-parts /etc/cron.hourly)\n"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "hechos": [
+   "lin-anadir",
+   "lin-archivo",
+   "lin-borrar",
+   "lin-bucle",
+   "lin-buscar",
+   "lin-carpeta",
+   "lin-comodin",
+   "lin-contar",
+   "lin-copia",
+   "lin-mover",
+   "lin-pipe",
+   "lin-ruta",
+   "lin-script",
+   "lin-sudo",
+   "lin-variable"
+  ]
+ },
+ "lin/extra": {
+  "banner": "Terminal Linux (bash) · simulador de prácticas\nEscribe help para ver los comandos o man ls para leer un manual. Nada de esto toca tu equipo real.\n",
+  "lineas": [
+   {
+    "cmd": "cat noexiste",
+    "salida": "cat: noexiste: No such file or directory"
+   },
+   {
+    "cmd": "cd /nada",
+    "salida": "bash: cd: /nada: No such file or directory"
+   },
+   {
+    "cmd": "ls -l",
+    "salida": "total 16\ndrwxr-xr-x  2 alumno  alumno    4096 Dec  1 03:00 Descargas\ndrwxr-xr-x  2 alumno  alumno    4096 Dec  1 03:00 Documentos\ndrwxr-xr-x  2 alumno  alumno    4096 Dec  1 03:00 Escritorio\ndrwxr-xr-x  2 alumno  alumno    4096 Dec  1 03:00 proyectos"
+   },
+   {
+    "cmd": "echo hola > saludo.txt",
+    "salida": ""
+   },
+   {
+    "cmd": "cat saludo.txt",
+    "salida": "hola"
+   },
+   {
+    "cmd": "echo adios >> saludo.txt",
+    "salida": ""
+   },
+   {
+    "cmd": "cat saludo.txt",
+    "salida": "hola\nadios"
+   },
+   {
+    "cmd": "grep -c o saludo.txt",
+    "salida": "2"
+   },
+   {
+    "cmd": "rm -r nada",
+    "salida": "rm: cannot remove 'nada': No such file or directory"
+   },
+   {
+    "cmd": "chmod 000 tareas.txt",
+    "salida": "chmod: cannot access 'tareas.txt': No such file or directory"
+   },
+   {
+    "cmd": "cat tareas.txt",
+    "salida": "cat: tareas.txt: No such file or directory"
+   },
+   {
+    "cmd": "ls *.txt",
+    "salida": "saludo.txt"
+   },
+   {
+    "cmd": "wc -l *",
+    "salida": "wc: Descargas: Is a directory\nwc: Documentos: Is a directory\nwc: Escritorio: Is a directory\nwc: proyectos: Is a directory\n2 saludo.txt\n2 total"
+   },
+   {
+    "cmd": "nadacomando",
+    "salida": "bash: nadacomando: command not found"
+   },
+   {
+    "cmd": "echo $HOME",
+    "salida": "/home/alumno"
+   },
+   {
+    "cmd": "echo \"$USER\"",
+    "salida": "alumno"
+   },
+   {
+    "cmd": "export X=1; echo $X",
+    "salida": "1"
+   },
+   {
+    "cmd": "ls | grep txt | wc -l",
+    "salida": "1"
+   },
+   {
+    "cmd": "false || echo fallo",
+    "salida": "fallo"
+   },
+   {
+    "cmd": "true && echo ok",
+    "salida": "ok"
+   }
+  ],
+  "disco": {
+   "d": 1,
+   "n": "/",
+   "o": "root",
+   "g": "root",
+   "p": "rwxr-xr-x",
+   "m": 1797609600000,
+   "k": {
+    "bin": {
+     "d": 1,
+     "n": "bin",
+     "o": "root",
+     "g": "root",
+     "p": "rwxr-xr-x",
+     "m": 1797609600000,
+     "k": {}
+    },
+    "etc": {
+     "d": 1,
+     "n": "etc",
+     "o": "root",
+     "g": "root",
+     "p": "rwxr-xr-x",
+     "m": 1797609600000,
+     "k": {
+      "hostname": {
+       "d": 0,
+       "n": "hostname",
+       "o": "root",
+       "g": "root",
+       "p": "rw-r--r--",
+       "m": 1797609600000,
+       "x": "pc-practicas\n"
+      },
+      "os-release": {
+       "d": 0,
+       "n": "os-release",
+       "o": "root",
+       "g": "root",
+       "p": "rw-r--r--",
+       "m": 1797609600000,
+       "x": "NAME=\"Ubuntu\"\nVERSION_ID=\"24.04\"\nID=ubuntu\nPRETTY_NAME=\"Ubuntu 24.04 LTS (simulado)\"\n"
+      },
+      "passwd": {
+       "d": 0,
+       "n": "passwd",
+       "o": "root",
+       "g": "root",
+       "p": "rw-r--r--",
+       "m": 1797609600000,
+       "x": "root:x:0:0:root:/root:/bin/bash\nalumno:x:1000:1000:Alumno:/home/alumno:/bin/bash\n"
+      }
+     }
+    },
+    "home": {
+     "d": 1,
+     "n": "home",
+     "o": "root",
+     "g": "root",
+     "p": "rwxr-xr-x",
+     "m": 1797609600000,
+     "k": {
+      "alumno": {
+       "d": 1,
+       "n": "alumno",
+       "o": "alumno",
+       "g": "alumno",
+       "p": "rwxr-xr-x",
+       "m": 1797609600000,
+       "k": {
+        "Documentos": {
+         "d": 1,
+         "n": "Documentos",
+         "o": "alumno",
+         "g": "alumno",
+         "p": "rwxr-xr-x",
+         "m": 1796115600000,
+         "k": {
+          "apuntes.txt": {
+           "d": 0,
+           "n": "apuntes.txt",
+           "o": "alumno",
+           "g": "alumno",
+           "p": "rw-r--r--",
+           "m": 1796115600000,
+           "x": "Apuntes de Linux\n- pwd: dónde estoy\n- ls: qué hay aquí\n- cd: cambiar de carpeta\n- cat: leer un archivo\n"
+          },
+          "tareas.txt": {
+           "d": 0,
+           "n": "tareas.txt",
+           "o": "alumno",
+           "g": "alumno",
+           "p": "rw-r--r--",
+           "m": 1796115600000,
+           "x": "Repasar comandos de Linux\nPracticar grep el lunes\nEntregar el informe el viernes\nCopia de seguridad el viernes\n"
+          },
+          "notas.md": {
+           "d": 0,
+           "n": "notas.md",
+           "o": "alumno",
+           "g": "alumno",
+           "p": "rw-r--r--",
+           "m": 1796115600000,
+           "x": "# Notas\n\nLos permisos se ven con ls -l.\n"
+          }
+         }
+        },
+        "Descargas": {
+         "d": 1,
+         "n": "Descargas",
+         "o": "alumno",
+         "g": "alumno",
+         "p": "rwxr-xr-x",
+         "m": 1796115600000,
+         "k": {
+          "instalador.sh": {
+           "d": 0,
+           "n": "instalador.sh",
+           "o": "alumno",
+           "g": "alumno",
+           "p": "rw-r--r--",
+           "m": 1796115600000,
+           "x": "#!/bin/bash\necho \"Instalando...\"\n"
+          }
+         }
+        },
+        "Escritorio": {
+         "d": 1,
+         "n": "Escritorio",
+         "o": "alumno",
+         "g": "alumno",
+         "p": "rwxr-xr-x",
+         "m": 1796115600000,
+         "k": {
+          "leeme.txt": {
+           "d": 0,
+           "n": "leeme.txt",
+           "o": "alumno",
+           "g": "alumno",
+           "p": "rw-r--r--",
+           "m": 1796115600000,
+           "x": "Bienvenido al simulador de Linux.\nNada de lo que hagas aquí toca tu equipo real.\n"
+          }
+         }
+        },
+        "proyectos": {
+         "d": 1,
+         "n": "proyectos",
+         "o": "alumno",
+         "g": "alumno",
+         "p": "rwxr-xr-x",
+         "m": 1796115600000,
+         "k": {}
+        },
+        ".bashrc": {
+         "d": 0,
+         "n": ".bashrc",
+         "o": "alumno",
+         "g": "alumno",
+         "p": "rw-r--r--",
+         "m": 1796115600000,
+         "x": "alias ll=\"ls -la\"\n"
+        },
+        "saludo.txt": {
+         "d": 0,
+         "n": "saludo.txt",
+         "o": "alumno",
+         "g": "alumno",
+         "p": "rw-r--r--",
+         "m": 1797609600000,
+         "x": "hola\nadios\n"
+        }
+       }
+      }
+     }
+    },
+    "root": {
+     "d": 1,
+     "n": "root",
+     "o": "root",
+     "g": "root",
+     "p": "rwx------",
+     "m": 1797609600000,
+     "k": {
+      "secreto.txt": {
+       "d": 0,
+       "n": "secreto.txt",
+       "o": "root",
+       "g": "root",
+       "p": "rw-------",
+       "m": 1797609600000,
+       "x": "Solo root puede leer esto.\n"
+      }
+     }
+    },
+    "tmp": {
+     "d": 1,
+     "n": "tmp",
+     "o": "root",
+     "g": "root",
+     "p": "rwxrwxrwt",
+     "m": 1797609600000,
+     "k": {}
+    },
+    "usr": {
+     "d": 1,
+     "n": "usr",
+     "o": "root",
+     "g": "root",
+     "p": "rwxr-xr-x",
+     "m": 1797609600000,
+     "k": {
+      "bin": {
+       "d": 1,
+       "n": "bin",
+       "o": "root",
+       "g": "root",
+       "p": "rwxr-xr-x",
+       "m": 1797609600000,
+       "k": {}
+      },
+      "share": {
+       "d": 1,
+       "n": "share",
+       "o": "root",
+       "g": "root",
+       "p": "rwxr-xr-x",
+       "m": 1797609600000,
+       "k": {}
+      }
+     }
+    },
+    "var": {
+     "d": 1,
+     "n": "var",
+     "o": "root",
+     "g": "root",
+     "p": "rwxr-xr-x",
+     "m": 1797609600000,
+     "k": {
+      "log": {
+       "d": 1,
+       "n": "log",
+       "o": "root",
+       "g": "root",
+       "p": "rwxr-xr-x",
+       "m": 1797609600000,
+       "k": {
+        "syslog": {
+         "d": 0,
+         "n": "syslog",
+         "o": "root",
+         "g": "adm",
+         "p": "rw-r-----",
+         "m": 1796115600000,
+         "x": "Dec 18 09:00:01 pc-practicas systemd[1]: Started Session 1 of user alumno.\nDec 18 09:00:02 pc-practicas kernel: Linux version 6.8.0-simulado\nDec 18 09:05:17 pc-practicas sshd[812]: Server listening on 0.0.0.0 port 22.\nDec 18 09:10:44 pc-practicas cron[644]: (root) CMD (run-parts /etc/cron.hourly)\n"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "hechos": []
+ }
+}
