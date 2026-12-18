@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Simulador de terminal</title>
 <meta name="description" content="Simulador web de terminal para practicar CMD, PowerShell y Linux (bash) con lecciones y ejercicios guiados, en un disco virtual.">
-<meta name="claude:search" content="Simulador web de terminal con tres consolas: Símbolo del sistema (CMD), PowerShell y Linux (bash), sobre un disco virtual. Incluye lecciones paso a paso con comandos para probar, ejercicios guiados que se marcan solos, bucles, condiciones, tuberías, redirecciones, permisos, sudo y una chuleta de equivalencias entre Windows y Linux.">
+<meta name="claude:search" content="Simulador web de terminal con tres consolas: Símbolo del sistema (CMD), PowerShell y Linux (bash), sobre un disco virtual. Incluye lecciones paso a paso con comandos para probar, ejercicios guiados que se marcan solos, bucles, condiciones, tuberías, redirecciones, permisos, sudo y una tabla de equivalencias entre Windows y Linux.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -48,7 +48,7 @@ h1{font:500 clamp(30px,4vw,42px)/1.1 var(--serif);margin:0 0 10px;letter-spacing
 
 /* ventana de terminal (lo único oscuro de la página) */
 .win{background:var(--term);border-radius:var(--r);overflow:hidden;border:1px solid #0b0d11;display:flex;flex-direction:column;height:min(76vh,740px);min-height:460px;box-shadow:0 1px 2px #0000000f,0 10px 28px #00000020}
-.bar{display:flex;background:var(--term-bar);border-bottom:1px solid var(--term-line);overflow-x:auto}
+.bar{display:flex;background:var(--term-bar);border-bottom:1px solid var(--term-line);overflow-x:auto;overflow-y:hidden}
 .bar button{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--term-mute);font:500 14px var(--sans);white-space:nowrap;margin-bottom:-1px}
 .bar button[aria-selected=true]{color:#fff;border-bottom-color:var(--term-accent)}
 .bar button:not([aria-selected=true]):hover{color:var(--term-ink)}
@@ -101,10 +101,14 @@ summary{cursor:pointer;color:var(--accent);font-weight:500;min-height:32px;displ
 .cmdbtn:hover{border-color:var(--accent)}
 .cmdbtn.probar{font:500 14px var(--sans);justify-content:center;color:var(--accent);border-color:var(--accent-line);background:var(--accent-soft)}
 .cmdbtn.probar:hover{background:#e9effb}
-table{width:100%;border-collapse:collapse;font-size:14px}
-th{text-align:left;color:var(--mute);font:500 13px var(--sans);padding:8px 4px;border-bottom:1px solid var(--line)}
-td{padding:8px 4px;border-bottom:1px solid var(--line);vertical-align:top}
-td .cmdbtn{padding:4px 6px;min-height:30px;width:100%}
+.chu{padding:14px 0;border-top:1px solid var(--line)}
+.chu:first-child{border-top:0;padding-top:2px}
+.chu h3{margin:0 0 8px;font:500 15px/1.4 var(--sans)}
+.chu dl{margin:0;display:grid;gap:6px}
+.chu dl>div{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px;align-items:center}
+.chu dt{font-size:13px;color:var(--mute)}
+.chu dd{margin:0;min-width:0}
+.chu .cmdbtn{min-height:34px;padding:6px 10px;font-size:13px}
 .none{font-size:13px;color:var(--mute)}
 .note{font-size:13.5px;color:var(--mute);margin:14px 0 0}
 
@@ -192,7 +196,7 @@ code{font-size:.92em}
     <div class="ptabs" role="tablist" aria-label="Panel">
       <button role="tab" id="at-ex" aria-controls="p-ex" aria-selected="true" tabindex="0">Ejercicios</button>
       <button role="tab" id="at-lec" aria-controls="p-lec" aria-selected="false" tabindex="-1">Lecciones</button>
-      <button role="tab" id="at-chu" aria-controls="p-chu" aria-selected="false" tabindex="-1">Chuleta</button>
+      <button role="tab" id="at-chu" aria-controls="p-chu" aria-selected="false" tabindex="-1">Equivalencias</button>
     </div>
 
     <div class="pane" id="p-ex" role="tabpanel" aria-labelledby="at-ex">
@@ -216,10 +220,7 @@ code{font-size:.92em}
     </div>
 
     <div class="pane" id="p-chu" role="tabpanel" aria-labelledby="at-chu" hidden>
-      <table>
-        <thead><tr><th>Para</th><th>CMD</th><th>PowerShell</th><th>Linux</th></tr></thead>
-        <tbody id="cheat"></tbody>
-      </table>
+      <div id="cheat"></div>
       <p class="note">Pulsa un comando para escribirlo en su consola. En PowerShell también funcionan muchos nombres de CMD (dir, cd, del) porque son alias.</p>
     </div>
   </aside>
@@ -471,8 +472,15 @@ const CHEAT = [
   ['Permisos', '', '', 'ls -l Documentos'],
   ['Ejecutar como administrador', '', '', 'sudo tail -n 2 /var/log/syslog'],
 ];
-document.getElementById('cheat').innerHTML = CHEAT.map(([w, c, p, l]) =>
-  `<tr><td>${esc(w)}</td><td>${c ? btn('cmd', c) : '<span class="none">No existe en CMD</span>'}</td><td>${p ? btn('ps', p) : '<span class="none">—</span>'}</td><td>${l ? btn('lin', l) : '<span class="none">—</span>'}</td></tr>`).join('');
+document.getElementById('cheat').innerHTML = CHEAT.map(([w, c, p, l]) => `
+  <article class="chu">
+    <h3>${esc(w)}</h3>
+    <dl>
+      <div><dt>CMD</dt><dd>${c ? btn('cmd', c) : '<span class="none">No existe en CMD</span>'}</dd></div>
+      <div><dt>PowerShell</dt><dd>${p ? btn('ps', p) : '<span class="none">—</span>'}</dd></div>
+      <div><dt>Linux</dt><dd>${l ? btn('lin', l) : '<span class="none">—</span>'}</dd></div>
+    </dl>
+  </article>`).join('');
 
 // ---------- pestañas del panel ----------
 const ptabs = [...document.querySelectorAll('.ptabs button')];
