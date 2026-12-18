@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Simulador de terminal</title>
 <meta name="description" content="Simulador web de terminal para practicar CMD, PowerShell y Linux (bash) con lecciones y ejercicios guiados, en un disco virtual.">
-<meta name="claude:search" content="Simulador web de terminal con tres consolas: Símbolo del sistema (CMD), PowerShell y Linux (bash), sobre un disco virtual. Incluye lecciones paso a paso con comandos para probar, ejercicios guiados que se marcan solos, bucles, condiciones, tuberías, redirecciones, permisos, sudo y una tabla de equivalencias entre Windows y Linux.">
+<meta name="claude:search" content="Simulador web de terminal con tres consolas: Símbolo del sistema (CMD), PowerShell y Linux (bash), sobre un disco virtual. Incluye lecciones paso a paso con comandos para probar, ejercicios guiados que se marcan solos, bucles, condiciones, tuberías, redirecciones, permisos y sudo.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -101,15 +101,6 @@ summary{cursor:pointer;color:var(--accent);font-weight:500;min-height:32px;displ
 .cmdbtn:hover{border-color:var(--accent)}
 .cmdbtn.probar{font:500 14px var(--sans);justify-content:center;color:var(--accent);border-color:var(--accent-line);background:var(--accent-soft)}
 .cmdbtn.probar:hover{background:#e9effb}
-.chu{padding:14px 0;border-top:1px solid var(--line)}
-.chu:first-child{border-top:0;padding-top:2px}
-.chu h3{margin:0 0 8px;font:500 15px/1.4 var(--sans)}
-.chu dl{margin:0;display:grid;gap:6px}
-.chu dl>div{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px;align-items:center}
-.chu dt{font-size:13px;color:var(--mute)}
-.chu dd{margin:0;min-width:0}
-.chu .cmdbtn{min-height:34px;padding:6px 10px;font-size:13px}
-.none{font-size:13px;color:var(--mute)}
 .note{font-size:13.5px;color:var(--mute);margin:14px 0 0}
 
 /* lecciones */
@@ -196,7 +187,6 @@ code{font-size:.92em}
     <div class="ptabs" role="tablist" aria-label="Panel">
       <button role="tab" id="at-ex" aria-controls="p-ex" aria-selected="true" tabindex="0">Ejercicios</button>
       <button role="tab" id="at-lec" aria-controls="p-lec" aria-selected="false" tabindex="-1">Lecciones</button>
-      <button role="tab" id="at-chu" aria-controls="p-chu" aria-selected="false" tabindex="-1">Equivalencias</button>
     </div>
 
     <div class="pane" id="p-ex" role="tabpanel" aria-labelledby="at-ex">
@@ -219,10 +209,6 @@ code{font-size:.92em}
       <div id="lecciones"></div>
     </div>
 
-    <div class="pane" id="p-chu" role="tabpanel" aria-labelledby="at-chu" hidden>
-      <div id="cheat"></div>
-      <p class="note">Pulsa un comando para escribirlo en su consola. En PowerShell también funcionan muchos nombres de CMD (dir, cd, del) porque son alias.</p>
-    </div>
   </aside>
 </main>
 
@@ -436,51 +422,6 @@ document.querySelector('#p-lec .chips').addEventListener('click', e => {
   for (const c of document.querySelectorAll('#p-lec .chip')) c.setAttribute('aria-pressed', c === b);
   renderLec();
 });
-
-// ---------- chuleta ----------
-const CHEAT = [
-  ['Ver dónde estás', 'cd', 'Get-Location', 'pwd'],
-  ['Listar archivos', 'dir', 'Get-ChildItem', 'ls -la'],
-  ['Entrar en una carpeta', 'cd Documentos', 'Set-Location Documentos', 'cd Documentos'],
-  ['Subir un nivel', 'cd ..', 'Set-Location ..', 'cd ..'],
-  ['Crear carpeta', 'md Nueva', 'New-Item -ItemType Directory Nueva', 'mkdir -p Nueva/sub'],
-  ['Crear archivo con texto', 'echo hola> a.txt', 'Set-Content a.txt "hola"', 'echo "hola" > a.txt'],
-  ['Añadir texto', 'echo más>> a.txt', 'Add-Content a.txt "más"', 'echo "más" >> a.txt'],
-  ['Ver un archivo', 'type a.txt', 'Get-Content a.txt', 'cat a.txt'],
-  ['Copiar', 'copy a.txt b.txt', 'Copy-Item a.txt b.txt', 'cp a.txt b.txt'],
-  ['Mover', 'move b.txt Documentos', 'Move-Item b.txt Documentos', 'mv b.txt Documentos/'],
-  ['Renombrar', 'ren a.txt c.txt', 'Rename-Item a.txt c.txt', 'mv a.txt c.txt'],
-  ['Borrar archivo', 'del c.txt', 'Remove-Item c.txt', 'rm c.txt'],
-  ['Borrar carpeta llena', 'rd /s /q Nueva', 'Remove-Item Nueva -Recurse', 'rm -r Nueva'],
-  ['Buscar texto', 'find "viernes" Documentos\\tareas.txt', 'Select-String viernes Documentos\\tareas.txt', 'grep viernes Documentos/tareas.txt'],
-  ['Filtrar una lista', 'dir /b | find ".txt"', 'Get-ChildItem | Where-Object { $_.Name -like "*.txt" }', 'ls | grep txt'],
-  ['Árbol de carpetas', 'tree /f', 'Get-ChildItem -Recurse', 'find . -type f'],
-  ['Repetir con una lista', 'for %i in (a b c) do @echo %i', 'foreach ($i in 1..3) { "Vuelta $i" }', 'for i in a b c; do echo $i; done'],
-  ['Contar', 'for /l %n in (1,1,5) do @echo %n', 'for ($i = 1; $i -le 5; $i++) { $i }', 'n=1; while [ $n -le 5 ]; do echo $n; n=$((n+1)); done'],
-  ['Cada archivo', 'for %f in (*.txt) do @echo %f', 'Get-ChildItem *.txt | ForEach-Object { $_.Name }', 'for f in *.txt; do echo $f; done'],
-  ['Cada carpeta', 'for /d %d in (*) do @echo %d', 'Get-ChildItem -Directory | ForEach-Object { $_.Name }', 'for d in */; do echo $d; done'],
-  ['Repetir mientras se cumpla', '', '$n = 3; while ($n -gt 0) { $n; $n-- }', 'n=3; while [ $n -gt 0 ]; do echo $n; n=$((n-1)); done'],
-  ['Salir de un bucle', '', 'foreach ($i in 1..10) { if ($i -eq 4) { break }; $i }', ''],
-  ['Decidir', 'if exist Documentos (echo sí) else (echo no)', 'if (Test-Path Documentos) { "sí" } else { "no" }', 'if [ -d Documentos ]; then echo sí; else echo no; fi'],
-  ['Comparar números', 'if 5 GTR 3 echo mayor', 'if (5 -gt 3) { "mayor" }', '[ 5 -gt 3 ] && echo mayor'],
-  ['Variables', 'set X=5', '$x = 5', 'X=5'],
-  ['Usar variable', 'echo %X%', 'Write-Output $x', 'echo $X'],
-  ['Procesos', 'tasklist', 'Get-Process', 'ps aux'],
-  ['Red', 'ipconfig', 'Test-Connection localhost', ''],
-  ['Limpiar pantalla', 'cls', 'Clear-Host', 'clear'],
-  ['Ayuda', 'help copy', 'Get-Help Copy-Item', 'man cp'],
-  ['Permisos', '', '', 'ls -l Documentos'],
-  ['Ejecutar como administrador', '', '', 'sudo tail -n 2 /var/log/syslog'],
-];
-document.getElementById('cheat').innerHTML = CHEAT.map(([w, c, p, l]) => `
-  <article class="chu">
-    <h3>${esc(w)}</h3>
-    <dl>
-      <div><dt>CMD</dt><dd>${c ? btn('cmd', c) : '<span class="none">No existe en CMD</span>'}</dd></div>
-      <div><dt>PowerShell</dt><dd>${p ? btn('ps', p) : '<span class="none">—</span>'}</dd></div>
-      <div><dt>Linux</dt><dd>${l ? btn('lin', l) : '<span class="none">—</span>'}</dd></div>
-    </dl>
-  </article>`).join('');
 
 // ---------- pestañas del panel ----------
 const ptabs = [...document.querySelectorAll('.ptabs button')];
