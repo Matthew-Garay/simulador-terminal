@@ -63,7 +63,9 @@ code,kbd,pre{font-family:var(--mono)}
 .status{display:flex;flex-wrap:wrap;gap:6px 22px;justify-content:space-between;align-items:center;padding:10px 20px;background:var(--term-2);border-top:1px solid var(--term-rule);color:var(--term-mute);font-size:13px}
 .status kbd{font:11.5px var(--mono);background:#24231e;border:1px solid #37352d;border-radius:5px;padding:0 5px;color:var(--term-ink)}
 .status .keys{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
-@media(max-width:700px){.screen{font-size:13.5px;padding:16px}.line input{font-size:16px}.status .keys{display:none}.bar .lbl{display:none}.bar button[aria-selected=true] .lbl{display:inline}}
+.lbl-corto{display:none}
+@media(max-width:700px){.screen{font-size:13.5px;padding:16px}.line input{font-size:16px}.status .keys{display:none}.bar button{flex:1 1 0;justify-content:center;gap:6px;padding:0 6px;min-height:48px;font-size:13px}.bar .lbl{display:none}.bar .lbl-corto{display:inline}}
+@media(max-width:400px){.bar .ic{display:none}}
 
 /* panel de referencia */
 .deck{display:grid;grid-template-columns:330px minmax(0,1fr);margin-top:20px;background:var(--panel);border-radius:16px;min-height:480px;overflow:hidden}
@@ -147,15 +149,19 @@ details.sol>summary{cursor:pointer;font-weight:700;min-height:38px;display:flex;
 .redes a:hover{opacity:.8}
 
 /* escritorio: menú, ficha y terminal a la vista a la vez, sin desplazar la página */
+@media (min-width:1180px) and (max-width:1259px){
+  .bar .lbl{display:none}
+  .bar .lbl-corto{display:inline}
+}
 @media (min-width:1180px){
   html,body{height:100%}
   body{height:100vh;height:100dvh;overflow:hidden}
   .app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:14px;padding:18px 20px 14px}
-  .top{padding:0;flex-wrap:nowrap;align-items:center}
-  .top>div:first-child{display:flex;align-items:baseline;gap:18px;min-width:0}
-  .top h1{margin:0;font-size:26px;white-space:nowrap;flex:none}
-  .top p{font-size:14.5px;max-width:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}
-  .estado{flex:none}
+  .top{padding:0;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"title estado" "sub estado";align-items:center;column-gap:24px;row-gap:2px}
+  .top>div:first-child{display:contents}
+  .top h1{grid-area:title;margin:0;font-size:26px;white-space:nowrap}
+  .top p{grid-area:sub;margin:0;font-size:14.5px;max-width:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .estado{grid-area:estado}
   .seg button{padding:0 4px;font-size:13.5px}
   .bar button{padding:0 14px}
   .work{display:grid;grid-template-columns:270px minmax(0,1fr) minmax(0,1.2fr);grid-template-rows:minmax(0,1fr);gap:14px;min-height:0}
@@ -180,7 +186,7 @@ details.sol>summary{cursor:pointer;font-weight:700;min-height:38px;display:flex;
   <header class="top">
     <div>
       <h1>Simulador de terminal</h1>
-      <p>Practica CMD, PowerShell y Linux en un disco virtual. Lo que escribes no toca tu equipo, y tu progreso se guarda en este navegador.</p>
+      <p>Practica CMD, PowerShell y Linux en un disco virtual. Nada de lo que escribes toca tu equipo.</p>
     </div>
     <div class="estado">
       <p class="prog-global" aria-live="polite"><b id="total">0/28</b> completados</p>
@@ -192,9 +198,9 @@ details.sol>summary{cursor:pointer;font-weight:700;min-height:38px;display:flex;
   <div class="work">
   <section class="stage" aria-label="Terminal">
     <div class="bar" role="tablist" aria-label="Consolas">
-      <button role="tab" id="tab-cmd" aria-controls="scr-cmd" aria-selected="true" tabindex="0" data-s="cmd"><span class="ic">C:\</span><span class="lbl">Símbolo del sistema</span></button>
-      <button role="tab" id="tab-ps" aria-controls="scr-ps" aria-selected="false" tabindex="-1" data-s="ps"><span class="ic ps">PS</span><span class="lbl">PowerShell</span></button>
-      <button role="tab" id="tab-lin" aria-controls="scr-lin" aria-selected="false" tabindex="-1" data-s="lin"><span class="ic lin">bash</span><span class="lbl">Linux</span></button>
+      <button role="tab" id="tab-cmd" aria-controls="scr-cmd" aria-selected="true" tabindex="0" data-s="cmd"><span class="ic">C:\</span><span class="lbl">Símbolo del sistema</span><span class="lbl-corto">CMD</span></button>
+      <button role="tab" id="tab-ps" aria-controls="scr-ps" aria-selected="false" tabindex="-1" data-s="ps"><span class="ic ps">PS</span><span class="lbl">PowerShell</span><span class="lbl-corto">PowerShell</span></button>
+      <button role="tab" id="tab-lin" aria-controls="scr-lin" aria-selected="false" tabindex="-1" data-s="lin"><span class="ic lin">bash</span><span class="lbl">Linux</span><span class="lbl-corto">Linux</span></button>
     </div>
     <div class="screen cmd" id="scr-cmd" role="tabpanel" aria-labelledby="tab-cmd">
       <div class="out" role="log" aria-live="polite"></div>
