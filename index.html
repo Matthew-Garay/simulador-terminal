@@ -43,28 +43,31 @@ code,kbd,pre{font-family:var(--mono)}
 #reset.arm{background:var(--err);border-color:var(--err);color:#fff}
 
 /* terminal */
-.stage{background:var(--term);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;height:min(60vh,620px);min-height:420px;box-shadow:0 40px 80px -48px rgba(12,12,11,.7)}
-.bar{display:flex;background:var(--term-2);border-bottom:1px solid var(--term-rule);overflow-x:auto;overflow-y:hidden}
-.bar button{display:flex;align-items:center;gap:9px;min-height:50px;padding:0 20px;border:0;background:transparent;color:var(--term-mute);font:700 14px var(--body);white-space:nowrap;border-bottom:2px solid transparent;margin-bottom:-1px}
-.bar button[aria-selected=true]{color:var(--term-ink);border-bottom-color:var(--amber)}
-.bar button:not([aria-selected=true]):hover{color:var(--term-ink)}
+.stage{background:#0c0c0c;border:1px solid #2b2b2b;border-radius:10px;overflow:hidden;display:flex;flex-direction:column;height:min(60vh,620px);min-height:420px;box-shadow:0 18px 40px -28px rgba(0,0,0,.55)}
+.bar{display:flex;background:#1f1f1f;border-bottom:1px solid #000;overflow-x:auto;overflow-y:hidden;padding:6px 6px 0 6px;gap:2px}
+.bar button{display:flex;align-items:center;gap:8px;min-height:36px;padding:0 14px;border:0;background:transparent;color:#a0a0a0;font:600 13px var(--body);white-space:nowrap;border-radius:7px 7px 0 0}
+.bar button[aria-selected=true]{color:#f2f2f2;background:#0c0c0c}
+#tab-ps[aria-selected=true]{background:#012456}
+#tab-lin[aria-selected=true]{background:#300a24}
+.bar button:not([aria-selected=true]):hover{color:#f2f2f2;background:#2b2b2b}
 .bar .lbl{overflow:hidden;text-overflow:ellipsis}
-.ic{font:600 11px var(--mono);padding:2px 7px;border-radius:5px;background:#24231e;color:#d8d5c8;flex:none}
-.ic.ps{background:#1d3553;color:#cfe2ff}
-.ic.lin{background:#3a3016;color:#f5d98a}
-.screen{--tbg:var(--term);--tfg:var(--term-ink);flex:1;overflow-y:auto;padding:20px 26px;background:var(--tbg);color:var(--tfg);font:15px/1.6 var(--mono);cursor:text;overflow-wrap:anywhere}
+.ic{font:600 11px var(--mono);padding:1px 6px;border-radius:4px;background:#3a3a3a;color:#e6e6e6;flex:none}
+.screen{--tbg:#0c0c0c;--tfg:#cccccc;flex:1;min-height:0;overflow-y:auto;padding:10px 12px;background:var(--tbg);color:var(--tfg);font:14.5px/1.25 'Cascadia Mono',Consolas,'JetBrains Mono',monospace;cursor:text;overflow-wrap:anywhere}
+.screen.cmd{--tbg:#0c0c0c;--tfg:#cccccc}
+.screen.ps{--tbg:#012456;--tfg:#eeedf0}
+.screen.lin{--tbg:#300a24;--tfg:#eeeeec}
 .screen[hidden]{display:none}
-.out div{white-space:pre-wrap;min-height:1.6em}
-.out .err{color:#ff8f7a}
-.out .hl{color:var(--amber)}
+.out div{white-space:pre-wrap;min-height:1.25em}
+.out .err{color:#e74856}
+.out .hl{color:inherit}
 .line{display:flex;align-items:baseline}
-.pr{white-space:pre;flex:none;max-width:70%;overflow:hidden;text-overflow:ellipsis;color:var(--amber)}
-.line input{flex:1;background:transparent;border:0;outline:0;color:inherit;font:inherit;padding:0;caret-color:var(--amber)}
-.status{display:flex;flex-wrap:wrap;gap:6px 22px;justify-content:space-between;align-items:center;padding:10px 20px;background:var(--term-2);border-top:1px solid var(--term-rule);color:var(--term-mute);font-size:13px}
-.status kbd{font:11.5px var(--mono);background:#24231e;border:1px solid #37352d;border-radius:5px;padding:0 5px;color:var(--term-ink)}
-.status .keys{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
+.pr{white-space:pre;flex:none;max-width:70%;overflow:hidden;text-overflow:ellipsis;color:inherit}
+.line input{flex:1;background:transparent;border:0;outline:0;color:inherit;font:inherit;padding:0;caret-color:currentColor}
+.status{display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:space-between;align-items:center;padding:6px 12px;background:#1f1f1f;border-top:1px solid #000;color:#a0a0a0;font-size:12px}
+.status kbd{font:11px var(--mono);background:#2e2e2e;border-radius:3px;padding:0 4px;color:#e6e6e6}
+.status .keys{display:flex;flex-wrap:wrap;gap:3px 6px;align-items:center}
 .lbl-corto{display:none}
-@media(max-width:700px){.screen{font-size:13.5px;padding:16px}.line input{font-size:16px}.status .keys{display:none}.bar button{flex:1 1 0;justify-content:center;gap:6px;padding:0 6px;min-height:48px;font-size:13px}.bar .lbl{display:none}.bar .lbl-corto{display:inline}}
+@media(max-width:700px){.screen{font-size:13.5px;padding:10px 12px}.line input{font-size:16px}.status .keys{display:none}.bar button{flex:1 1 0;justify-content:center;gap:6px;padding:0 6px;min-height:48px;font-size:13px}.bar .lbl{display:none}.bar .lbl-corto{display:inline}}
 @media(max-width:400px){.bar .ic{display:none}}
 
 /* panel de referencia */
@@ -216,7 +219,7 @@ details.sol>summary{cursor:pointer;font-weight:700;min-height:38px;display:flex;
     </div>
     <div class="status">
       <span><span id="st-shell">Símbolo del sistema</span> · <span id="st-runs">0 comandos en esta sesión</span></span>
-      <span class="keys"><kbd>↑</kbd><kbd>↓</kbd> historial <kbd>Tab</kbd> completa <kbd>Ctrl</kbd>+<kbd>L</kbd> limpia <kbd>Ctrl</kbd>+<kbd>C</kbd> cancela <kbd>←</kbd><kbd>→</kbd> cambia de consola</span>
+      <span class="keys"><kbd>↑</kbd><kbd>↓</kbd> historial <kbd>Tab</kbd> completa <kbd>Ctrl</kbd>+<kbd>L</kbd> limpia <kbd>Ctrl</kbd>+<kbd>C</kbd> cancela</span>
     </div>
   </section>
 
