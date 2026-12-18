@@ -361,6 +361,97 @@
         "t": ""
       },
       {
+        "n": "findstr",
+        "q": "Busca texto en archivos o en la salida de otro comando.",
+        "s": "FINDSTR [/I] [/N] [/V] [/R] [/C:\"frase\"] \"palabras\" [archivo ...]\n  /I          sin distinguir mayúsculas\n  /N          muestra el número de línea\n  /V          muestra las líneas que NO coinciden\n  /R          usa expresión regular\n  /C:\"frase\"  busca la frase exacta\nSin /C, cada palabra separada por espacios es una alternativa.",
+        "o": [],
+        "ej": [
+          "findstr /i tarea Documentos\\tareas.txt",
+          "type Documentos\\tareas.txt | findstr /n /i \"entregar\""
+        ],
+        "t": ""
+      },
+      {
+        "n": "fc",
+        "q": "Compara dos archivos y muestra las líneas que cambian.",
+        "s": "FC archivo1 archivo2\nCódigo de salida 1 si hay diferencias.",
+        "o": [],
+        "ej": [
+          "fc Documentos\\apuntes.txt Documentos\\tareas.txt"
+        ],
+        "t": ""
+      },
+      {
+        "n": "taskkill",
+        "q": "Termina procesos por nombre de imagen o por PID.",
+        "s": "TASKKILL [/F] /IM nombre.exe | /PID número\n  /F   fuerza el cierre (en el simulador el proceso se termina igual)",
+        "o": [],
+        "ej": [
+          "taskkill /IM notepad.exe"
+        ],
+        "t": ""
+      },
+      {
+        "n": "icacls",
+        "q": "Muestra los permisos (ACL) de un archivo o carpeta. En el simulador solo se pueden leer.",
+        "s": "ICACLS ruta",
+        "o": [],
+        "ej": [
+          "icacls Documentos\\apuntes.txt"
+        ],
+        "t": ""
+      },
+      {
+        "n": "certutil",
+        "q": "Calcula el hash de un archivo. En el simulador solo está -hashfile con SHA256.",
+        "s": "CERTUTIL -hashfile archivo [SHA256]",
+        "o": [],
+        "ej": [
+          "certutil -hashfile Documentos\\apuntes.txt SHA256"
+        ],
+        "t": ""
+      },
+      {
+        "n": "xcopy",
+        "q": "Copia archivos y carpetas.",
+        "s": "XCOPY origen [destino] [/E] [/S]\n  /E  copia también las subcarpetas\n  /S  igual que /E (en el simulador no se distinguen las vacías)",
+        "o": [],
+        "ej": [
+          "xcopy Documentos Copia /E"
+        ],
+        "t": ""
+      },
+      {
+        "n": "robocopy",
+        "q": "Copia carpetas (versión simplificada).",
+        "s": "ROBOCOPY origen destino [/E] [/L]\n  /E  incluye las subcarpetas\n  /L  solo lista lo que copiaría\n/MIR y /PURGE borran archivos del destino y no están en el simulador.",
+        "o": [],
+        "ej": [
+          "robocopy Documentos Respaldo /E /L"
+        ],
+        "t": ""
+      },
+      {
+        "n": "wmic",
+        "q": "Consulta datos del sistema con alias (simulado).",
+        "s": "WMIC ALIAS get CAMPO1,CAMPO2\nAlias disponibles: os, computersystem, logicaldisk, process",
+        "o": [],
+        "ej": [
+          "wmic os get Caption,Version"
+        ],
+        "t": ""
+      },
+      {
+        "n": "curl",
+        "q": "Pide una página web y muestra la respuesta (red simulada).",
+        "s": "CURL [-I] [-i] [-s] [-o archivo] URL",
+        "o": [],
+        "ej": [
+          "curl -I https://example.com"
+        ],
+        "t": ""
+      },
+      {
         "n": "whoami",
         "q": "Muestra el usuario actual.",
         "s": "WHOAMI",
@@ -631,6 +722,108 @@
         "o": [],
         "ej": [
           "Resolve-DnsName www.ejemplo.es"
+        ],
+        "t": ""
+      },
+      {
+        "n": "Get-FileHash",
+        "q": "Calcula la huella (hash) de un archivo. En el simulador solo está SHA256.",
+        "s": "Get-FileHash [-Path] <ruta> [-Algorithm SHA256]",
+        "o": [],
+        "ej": [
+          "Get-FileHash Documentos\\apuntes.txt",
+          "Get-FileHash Documentos\\apuntes.txt -Algorithm SHA256"
+        ],
+        "t": ""
+      },
+      {
+        "n": "Get-ComputerInfo",
+        "q": "Muestra información del equipo (resumen simulado).",
+        "s": "Get-ComputerInfo",
+        "o": [],
+        "ej": [
+          "Get-ComputerInfo | Select-Object CsName, WindowsProductName"
+        ],
+        "t": ""
+      },
+      {
+        "n": "Get-PSDrive",
+        "q": "Muestra las unidades y su espacio. En el simulador solo existe la unidad C:.",
+        "s": "Get-PSDrive [-Name] C",
+        "o": [],
+        "ej": [
+          "Get-PSDrive"
+        ],
+        "t": ""
+      },
+      {
+        "n": "Get-NetIPAddress",
+        "q": "Muestra las direcciones IP del equipo.",
+        "s": "Get-NetIPAddress",
+        "o": [],
+        "ej": [
+          "Get-NetIPAddress -AddressFamily IPv4"
+        ],
+        "t": ""
+      },
+      {
+        "n": "Test-NetConnection",
+        "q": "Comprueba la conexión con un equipo; con -Port prueba un puerto TCP (simulado).",
+        "s": "Test-NetConnection [-ComputerName] <equipo> [-Port <n>]",
+        "o": [],
+        "ej": [
+          "Test-NetConnection google.com",
+          "Test-NetConnection -ComputerName 192.168.56.10 -Port 80"
+        ],
+        "t": ""
+      },
+      {
+        "n": "Get-NetTCPConnection",
+        "q": "Muestra las conexiones TCP establecidas (simulado).",
+        "s": "Get-NetTCPConnection [-State Established]",
+        "o": [],
+        "ej": [
+          "Get-NetTCPConnection -State Established"
+        ],
+        "t": ""
+      },
+      {
+        "n": "Invoke-RestMethod",
+        "q": "Pide un recurso web y devuelve su contenido (texto o HTML, sin convertir JSON). Desde el PC no hay ruta a la red del laboratorio.",
+        "s": "Invoke-RestMethod [-Uri] <url>",
+        "o": [],
+        "ej": [
+          "Invoke-RestMethod http://web01"
+        ],
+        "t": ""
+      },
+      {
+        "n": "Compress-Archive",
+        "q": "Crea un archivo .zip con los elementos indicados (en el simulador el zip es un formato propio, no se abre fuera).",
+        "s": "Compress-Archive [-Path] <rutas> -DestinationPath <archivo.zip> [-Force]",
+        "o": [],
+        "ej": [
+          "Compress-Archive -Path Documentos -DestinationPath copia.zip"
+        ],
+        "t": ""
+      },
+      {
+        "n": "Expand-Archive",
+        "q": "Extrae un archivo .zip (simulado) en una carpeta.",
+        "s": "Expand-Archive [-Path] <archivo.zip> [-DestinationPath <carpeta>] [-Force]",
+        "o": [],
+        "ej": [
+          "Expand-Archive -Path copia.zip -DestinationPath restaurada"
+        ],
+        "t": ""
+      },
+      {
+        "n": "Get-Acl",
+        "q": "Muestra los permisos (ACL) de un archivo o carpeta. Solo lectura: el simulador no cambia permisos con Set-Acl.",
+        "s": "Get-Acl [-Path] <ruta>",
+        "o": [],
+        "ej": [
+          "Get-Acl Documentos\\apuntes.txt"
         ],
         "t": ""
       },
@@ -1364,6 +1557,178 @@
         "t": ""
       },
       {
+        "n": "sha256sum",
+        "q": "calcula la huella SHA-256 de uno o varios archivos. Sirve para comprobar que un archivo no ha cambiado.",
+        "s": "sha256sum [archivo ...]",
+        "o": [
+          "Sin archivo, calcula la huella de la entrada estándar",
+          "Cada línea: huella, dos espacios y el nombre del archivo"
+        ],
+        "ej": [
+          "sha256sum Documentos/apuntes.txt",
+          "cat Documentos/tareas.txt | sha256sum"
+        ],
+        "t": ""
+      },
+      {
+        "n": "diff",
+        "q": "compara dos archivos línea a línea y muestra lo que cambia.",
+        "s": "diff [-q] archivo1 archivo2",
+        "o": [
+          "Sin opciones: \"<\" son líneas del primero y \">\" líneas del segundo",
+          "-q   solo indica si los archivos son distintos",
+          "Código de salida: 0 si son iguales, 1 si no, 2 si hay error"
+        ],
+        "ej": [
+          "diff Documentos/apuntes.txt Documentos/tareas.txt",
+          "diff -q Documentos/apuntes.txt Documentos/tareas.txt"
+        ],
+        "t": ""
+      },
+      {
+        "n": "tar",
+        "q": "agrupa archivos y carpetas en un solo archivo (.tar) y lo extrae después.",
+        "s": "tar opciones archivo.tar [-C carpeta] [archivo ...]",
+        "o": [
+          "-c   crea un archivo nuevo con los elementos indicados",
+          "-x   extrae el contenido del archivo",
+          "-t   lista lo que contiene, sin extraerlo",
+          "-f   nombre del archivo (en el simulador es obligatorio)",
+          "-z   comprimido con gzip (.tar.gz); aquí se guarda sin comprimir",
+          "-v   muestra cada elemento al procesarlo",
+          "-C   cambia de carpeta antes de crear o extraer"
+        ],
+        "ej": [
+          "tar -cf copia.tar Documentos",
+          "tar -tf copia.tar",
+          "tar -czvf proyectos.tar.gz proyectos",
+          "tar -xf copia.tar -C proyectos"
+        ],
+        "t": ""
+      },
+      {
+        "n": "less",
+        "q": "muestra el contenido de un archivo para leerlo.",
+        "s": "less [archivo ...]",
+        "o": [
+          "En el simulador muestra el archivo entero, sin paginar ni buscar: no es interactivo",
+          "Sin archivo, muestra la entrada estándar"
+        ],
+        "ej": [
+          "less Documentos/apuntes.txt",
+          "cat /etc/passwd | less"
+        ],
+        "t": ""
+      },
+      {
+        "n": "top",
+        "q": "muestra los procesos que más CPU usan, con el uso de memoria.",
+        "s": "top [-b] [-n iteraciones]",
+        "o": [
+          "En el simulador muestra una sola captura y termina, igual que top -b -n 1",
+          "Los procesos aparecen ordenados por uso de CPU"
+        ],
+        "ej": [
+          "top -b -n 1",
+          "top"
+        ],
+        "t": ""
+      },
+      {
+        "n": "pkill",
+        "q": "termina los procesos que coinciden con un nombre.",
+        "s": "pkill [-f] nombre",
+        "o": [
+          "-f   busca el texto en toda la línea de comando, no solo en el nombre",
+          "Si no coincide ningún proceso, no muestra nada y devuelve 1",
+          "Como kill: solo puedes terminar tus procesos, salvo con sudo"
+        ],
+        "ej": [
+          "pkill sleep",
+          "pkill -f systemd"
+        ],
+        "t": ""
+      },
+      {
+        "n": "chown",
+        "q": "cambia el dueño y el grupo de archivos y carpetas.",
+        "s": "chown [-R] dueño[:grupo] archivo ...",
+        "o": [
+          "-R   aplica el cambio a la carpeta y a todo lo que contiene",
+          "Solo root puede pasar un archivo a otro usuario: usa sudo"
+        ],
+        "ej": [
+          "sudo chown alumno:alumno Documentos/tareas.txt",
+          "sudo chown -R alumno proyectos"
+        ],
+        "t": ""
+      },
+      {
+        "n": "ifconfig",
+        "q": "muestra las interfaces de red y sus direcciones (es la versión antigua de ip).",
+        "s": "ifconfig [eth0|lo]",
+        "o": [
+          "eth0 es la tarjeta de red; lo es la interfaz de bucle local",
+          "En Ubuntu moderno no viene instalado (sudo apt install net-tools). Aquí se simula."
+        ],
+        "ej": [
+          "ifconfig",
+          "ifconfig eth0"
+        ],
+        "t": ""
+      },
+      {
+        "n": "dig",
+        "q": "consulta el DNS para saber la IP de un nombre y muestra la respuesta.",
+        "s": "dig [+short] nombre",
+        "o": [
+          "+short   muestra solo la IP",
+          "NXDOMAIN: el nombre no existe",
+          "connection timed out: el servidor DNS no responde"
+        ],
+        "ej": [
+          "dig web01",
+          "dig +short example.com"
+        ],
+        "t": ""
+      },
+      {
+        "n": "curl",
+        "q": "pide una página o un recurso a un servidor web y muestra la respuesta.",
+        "s": "curl [-I] [-i] [-s] [-o archivo] URL",
+        "o": [
+          "-I   muestra solo las cabeceras HTTP",
+          "-i   muestra cabeceras y contenido",
+          "-s   silencioso: no muestra mensajes de error",
+          "-o archivo   guarda la respuesta en un archivo",
+          "Desde el PC no hay ruta a la red del laboratorio; el servidor web01 sí responde"
+        ],
+        "ej": [
+          "curl -I http://web01",
+          "curl -o pagina.html http://web01",
+          "curl -I https://example.com"
+        ],
+        "t": ""
+      },
+      {
+        "n": "lsb_release",
+        "q": "muestra la distribución de Linux y su versión.",
+        "s": "lsb_release [-a] [-i] [-d] [-r] [-c] [-s]",
+        "o": [
+          "-a   muestra todo",
+          "-i   distribuidor (Ubuntu)",
+          "-d   descripción completa",
+          "-r   versión",
+          "-c   nombre en clave",
+          "-s   solo los valores, sin etiquetas"
+        ],
+        "ej": [
+          "lsb_release -a",
+          "lsb_release -rs"
+        ],
+        "t": ""
+      },
+      {
         "n": "tree",
         "q": "dibuja las carpetas en forma de árbol. (En Ubuntu real hay que instalarlo: sudo apt install tree.)",
         "s": "tree [ruta]",
@@ -2092,6 +2457,178 @@
         "ej": [
           "nmap 192.168.56.20",
           "nmap -sn 192.168.56.0/24"
+        ],
+        "t": ""
+      },
+      {
+        "n": "sha256sum",
+        "q": "calcula la huella SHA-256 de uno o varios archivos. Sirve para comprobar que un archivo no ha cambiado.",
+        "s": "sha256sum [archivo ...]",
+        "o": [
+          "Sin archivo, calcula la huella de la entrada estándar",
+          "Cada línea: huella, dos espacios y el nombre del archivo"
+        ],
+        "ej": [
+          "sha256sum Documentos/apuntes.txt",
+          "cat Documentos/tareas.txt | sha256sum"
+        ],
+        "t": ""
+      },
+      {
+        "n": "diff",
+        "q": "compara dos archivos línea a línea y muestra lo que cambia.",
+        "s": "diff [-q] archivo1 archivo2",
+        "o": [
+          "Sin opciones: \"<\" son líneas del primero y \">\" líneas del segundo",
+          "-q   solo indica si los archivos son distintos",
+          "Código de salida: 0 si son iguales, 1 si no, 2 si hay error"
+        ],
+        "ej": [
+          "diff Documentos/apuntes.txt Documentos/tareas.txt",
+          "diff -q Documentos/apuntes.txt Documentos/tareas.txt"
+        ],
+        "t": ""
+      },
+      {
+        "n": "tar",
+        "q": "agrupa archivos y carpetas en un solo archivo (.tar) y lo extrae después.",
+        "s": "tar opciones archivo.tar [-C carpeta] [archivo ...]",
+        "o": [
+          "-c   crea un archivo nuevo con los elementos indicados",
+          "-x   extrae el contenido del archivo",
+          "-t   lista lo que contiene, sin extraerlo",
+          "-f   nombre del archivo (en el simulador es obligatorio)",
+          "-z   comprimido con gzip (.tar.gz); aquí se guarda sin comprimir",
+          "-v   muestra cada elemento al procesarlo",
+          "-C   cambia de carpeta antes de crear o extraer"
+        ],
+        "ej": [
+          "tar -cf copia.tar Documentos",
+          "tar -tf copia.tar",
+          "tar -czvf proyectos.tar.gz proyectos",
+          "tar -xf copia.tar -C proyectos"
+        ],
+        "t": ""
+      },
+      {
+        "n": "less",
+        "q": "muestra el contenido de un archivo para leerlo.",
+        "s": "less [archivo ...]",
+        "o": [
+          "En el simulador muestra el archivo entero, sin paginar ni buscar: no es interactivo",
+          "Sin archivo, muestra la entrada estándar"
+        ],
+        "ej": [
+          "less Documentos/apuntes.txt",
+          "cat /etc/passwd | less"
+        ],
+        "t": ""
+      },
+      {
+        "n": "top",
+        "q": "muestra los procesos que más CPU usan, con el uso de memoria.",
+        "s": "top [-b] [-n iteraciones]",
+        "o": [
+          "En el simulador muestra una sola captura y termina, igual que top -b -n 1",
+          "Los procesos aparecen ordenados por uso de CPU"
+        ],
+        "ej": [
+          "top -b -n 1",
+          "top"
+        ],
+        "t": ""
+      },
+      {
+        "n": "pkill",
+        "q": "termina los procesos que coinciden con un nombre.",
+        "s": "pkill [-f] nombre",
+        "o": [
+          "-f   busca el texto en toda la línea de comando, no solo en el nombre",
+          "Si no coincide ningún proceso, no muestra nada y devuelve 1",
+          "Como kill: solo puedes terminar tus procesos, salvo con sudo"
+        ],
+        "ej": [
+          "pkill sleep",
+          "pkill -f systemd"
+        ],
+        "t": ""
+      },
+      {
+        "n": "chown",
+        "q": "cambia el dueño y el grupo de archivos y carpetas.",
+        "s": "chown [-R] dueño[:grupo] archivo ...",
+        "o": [
+          "-R   aplica el cambio a la carpeta y a todo lo que contiene",
+          "Solo root puede pasar un archivo a otro usuario: usa sudo"
+        ],
+        "ej": [
+          "sudo chown alumno:alumno Documentos/tareas.txt",
+          "sudo chown -R alumno proyectos"
+        ],
+        "t": ""
+      },
+      {
+        "n": "ifconfig",
+        "q": "muestra las interfaces de red y sus direcciones (es la versión antigua de ip).",
+        "s": "ifconfig [eth0|lo]",
+        "o": [
+          "eth0 es la tarjeta de red; lo es la interfaz de bucle local",
+          "En Ubuntu moderno no viene instalado (sudo apt install net-tools). Aquí se simula."
+        ],
+        "ej": [
+          "ifconfig",
+          "ifconfig eth0"
+        ],
+        "t": ""
+      },
+      {
+        "n": "dig",
+        "q": "consulta el DNS para saber la IP de un nombre y muestra la respuesta.",
+        "s": "dig [+short] nombre",
+        "o": [
+          "+short   muestra solo la IP",
+          "NXDOMAIN: el nombre no existe",
+          "connection timed out: el servidor DNS no responde"
+        ],
+        "ej": [
+          "dig web01",
+          "dig +short example.com"
+        ],
+        "t": ""
+      },
+      {
+        "n": "curl",
+        "q": "pide una página o un recurso a un servidor web y muestra la respuesta.",
+        "s": "curl [-I] [-i] [-s] [-o archivo] URL",
+        "o": [
+          "-I   muestra solo las cabeceras HTTP",
+          "-i   muestra cabeceras y contenido",
+          "-s   silencioso: no muestra mensajes de error",
+          "-o archivo   guarda la respuesta en un archivo",
+          "Desde el PC no hay ruta a la red del laboratorio; el servidor web01 sí responde"
+        ],
+        "ej": [
+          "curl -I http://web01",
+          "curl -o pagina.html http://web01",
+          "curl -I https://example.com"
+        ],
+        "t": ""
+      },
+      {
+        "n": "lsb_release",
+        "q": "muestra la distribución de Linux y su versión.",
+        "s": "lsb_release [-a] [-i] [-d] [-r] [-c] [-s]",
+        "o": [
+          "-a   muestra todo",
+          "-i   distribuidor (Ubuntu)",
+          "-d   descripción completa",
+          "-r   versión",
+          "-c   nombre en clave",
+          "-s   solo los valores, sin etiquetas"
+        ],
+        "ej": [
+          "lsb_release -a",
+          "lsb_release -rs"
         ],
         "t": ""
       },

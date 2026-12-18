@@ -6,6 +6,8 @@ const { splitTop } = typeof require === 'function' ? require('./core/parser.js')
 const TOPO = typeof require === 'function' ? require('./sim/topology.js') : root.Topology;
 const RT = typeof require === 'function' ? require('./core/runtime.js') : root.Runtime;
 const PROC = typeof require === 'function' ? require('./sim/procesos.js') : root.Procesos;
+const LAB = typeof require === 'function' ? require('./sim/laboratorio.js') : root.Laboratorio;
+const HERR = typeof require === 'function' ? require('./core/herramientas.js') : root.Herramientas;
 const USER = 'Alumno', HOST = 'PC-PRACTICAS', SERIAL = '5A3C-91F2', FREE = 120034123776;
 const HOME = ['Users', USER];
 const lc = s => String(s).toLowerCase();
@@ -185,6 +187,15 @@ const CMD_HELP = {
   tree: ['Muestra la estructura de carpetas como un árbol.', 'TREE [ruta] [/F]\n  /F  Muestra también los archivos'],
   type: ['Muestra el contenido de un archivo de texto.', 'TYPE archivo'],
   ver: ['Muestra la versión.', 'VER'],
+  findstr: ['Busca texto en archivos o en la salida de otro comando.', 'FINDSTR [/I] [/N] [/V] [/R] [/C:"frase"] "palabras" [archivo ...]\n  /I          sin distinguir mayúsculas\n  /N          muestra el número de línea\n  /V          muestra las líneas que NO coinciden\n  /R          usa expresión regular\n  /C:"frase"  busca la frase exacta\nSin /C, cada palabra separada por espacios es una alternativa.'],
+  fc: ['Compara dos archivos y muestra las líneas que cambian.', 'FC archivo1 archivo2\nCódigo de salida 1 si hay diferencias.'],
+  taskkill: ['Termina procesos por nombre de imagen o por PID.', 'TASKKILL [/F] /IM nombre.exe | /PID número\n  /F   fuerza el cierre (en el simulador el proceso se termina igual)'],
+  icacls: ['Muestra los permisos (ACL) de un archivo o carpeta. En el simulador solo se pueden leer.', 'ICACLS ruta'],
+  certutil: ['Calcula el hash de un archivo. En el simulador solo está -hashfile con SHA256.', 'CERTUTIL -hashfile archivo [SHA256]'],
+  xcopy: ['Copia archivos y carpetas.', 'XCOPY origen [destino] [/E] [/S]\n  /E  copia también las subcarpetas\n  /S  igual que /E (en el simulador no se distinguen las vacías)'],
+  robocopy: ['Copia carpetas (versión simplificada).', 'ROBOCOPY origen destino [/E] [/L]\n  /E  incluye las subcarpetas\n  /L  solo lista lo que copiaría\n/MIR y /PURGE borran archivos del destino y no están en el simulador.'],
+  wmic: ['Consulta datos del sistema con alias (simulado).', 'WMIC ALIAS get CAMPO1,CAMPO2\nAlias disponibles: os, computersystem, logicaldisk, process'],
+  curl: ['Pide una página web y muestra la respuesta (red simulada).', 'CURL [-I] [-i] [-s] [-o archivo] URL'],
   whoami: ['Muestra el usuario actual.', 'WHOAMI'],
 };
 const CMD_ALIAS = { chdir: 'cd', mkdir: 'md', rmdir: 'rd', erase: 'del', rename: 'ren' };
@@ -570,6 +581,250 @@ C.more = (ctx, a, rest, input) => {
   if (ps.length) { const n = walk(ctx.fs, resolve(ctx.fr.cwd, ps[0]) || []); if (!n || n.d) return ctx.e('No se puede tener acceso al archivo ' + ps[0].toUpperCase()); return ctx.o(n.x.replace(/\n$/, '')); }
   (input || []).forEach(l => ctx.o(l));
 };
+// ---------- herramientas nuevas de CMD: findstr, fc, taskkill, icacls, certutil, xcopy, robocopy, wmic, curl ----------
+const copiaArbol = (origen, destino, lista, recursivo) => {
+  for (const h of kids(origen)) {
+    if (h.d) {
+      if (!recursivo) continue;
+      let d = destino.k[lc(h.n)];
+      if (!d || !d.d) { d = D(h.n); addChild(destino, d); }
+      copiaArbol(h, d, lista, true);
+    } else {
+      addChild(destino, Object.assign(clone(h), { m: Date.now() }));
+      lista.push(h.n);
+    }
+  }
+  return lista;
+};
+
+C.findstr = (ctx, a, rest, input) => {
+  const sw = switches(a);
+  const ps = plain(a);
+  const cflag = a.find(x => /^\/c:/i.test(x));
+  let patron, archivos;
+  if (cflag) { patron = cflag.slice(3).replace(/^"(.*)"$/, '$1'); archivos = ps; }
+  else {
+    if (!ps.length) return ctx.e(SYNTAX);
+    patron = ps[0].replace(/^"(.*)"$/, '$1');
+    archivos = ps.slice(1);
+  }
+  // Sin /C: cada palabra separada por espacios es una alternativa.
+  const palabras = cflag ? [patron] : patron.split(/\s+/).filter(Boolean);
+  const ci = sw.has('i');
+  const cuadra = l => palabras.some(p => {
+    if (sw.has('r')) { try { return new RegExp(p, ci ? 'i' : '').test(l); } catch (err) { return false; } }
+    return ci ? lc(l).includes(lc(p)) : l.includes(p);
+  });
+  const hit = l => cuadra(l) !== sw.has('v');
+  const emite = (lineas, prefijo) => {
+    let n = 0;
+    lineas.forEach((l, i) => {
+      if (!hit(l)) return;
+      n++;
+      ctx.o((prefijo ? prefijo + ':' : '') + (sw.has('n') ? `${i + 1}:` : '') + l);
+    });
+    return n;
+  };
+  if (!archivos.length) {
+    if (input == null) return ctx.e(SYNTAX);
+    if (!emite(input, null)) ctx.err = true;
+    return;
+  }
+  const todos = [];
+  for (const p of archivos) {
+    const ms = (glob(ctx.fs, ctx.fr.cwd, p) || []).filter(m => !m.node.d);
+    if (!ms.length) { ctx.e(`FINDSTR: no se puede abrir ${p}`); continue; }
+    todos.push(...ms);
+  }
+  let encontrados = 0;
+  for (const m of todos) encontrados += emite(textLines(m.node.x), todos.length > 1 ? m.node.n : null);
+  if (!encontrados) ctx.err = true;
+};
+
+C.fc = (ctx, a) => {
+  const ps = plain(a);
+  if (ps.length < 2) return ctx.e(SYNTAX);
+  const leer = p => {
+    const parts = resolve(ctx.fr.cwd, p);
+    const n = parts && walk(ctx.fs, parts);
+    return n && !n.d ? n : null;
+  };
+  const A = leer(ps[0]), B = leer(ps[1]);
+  if (!A) return ctx.e(`FC: no se puede abrir ${ps[0]}`);
+  if (!B) return ctx.e(`FC: no se puede abrir ${ps[1]}`);
+  const r = HERR.fcSalida(textLines(A.x), textLines(B.x), ps[0], ps[1]);
+  r.lineas.forEach(l => ctx.o(l));
+  if (!r.iguales) ctx.err = true;
+};
+
+C.taskkill = (ctx, a) => {
+  const nombres = [], pids = [];
+  for (let i = 0; i < a.length; i++) {
+    if (/^\/im$/i.test(a[i])) nombres.push(a[++i]);
+    else if (/^\/pid$/i.test(a[i])) pids.push(a[++i]);
+  }
+  if (!nombres.length && !pids.length) return ctx.e('ERROR: Debe especificar un proceso con /PID o /IM.');
+  const lista = PROC.filasWindows(ctx.st.procs);
+  const ids = new Set();
+  let fallo = false;
+  const quitar = x => {
+    if (PROC.PROTEGIDOS_WIN.includes(x.nombre)) {
+      ctx.e(`ERROR: No se puede terminar el proceso "${x.nombre}.exe" con PID ${x.id}. Acceso denegado.`);
+      fallo = true; return;
+    }
+    ids.add(x.id);
+    ctx.o(`CORRECTO: el proceso "${x.nombre}.exe" con PID ${x.id} ha sido terminado.`);
+  };
+  for (const n of nombres) {
+    const base = lc(n.replace(/\.exe$/i, ''));
+    const coin = lista.filter(x => lc(x.nombre) === base);
+    if (!coin.length) { ctx.e(`ERROR: el proceso "${n}" no se encuentra.`); fallo = true; continue; }
+    coin.forEach(quitar);
+  }
+  for (const p of pids) {
+    const coin = lista.filter(x => x.id === +p);
+    if (!coin.length) { ctx.e(`ERROR: el proceso con PID ${p} no se encuentra.`); fallo = true; continue; }
+    coin.forEach(quitar);
+  }
+  if (ids.size) ctx.st.procs = lista.filter(x => !ids.has(x.id)).map(x => [x.nombre, x.id]);
+  if (fallo) ctx.err = true;
+};
+
+C.icacls = (ctx, a) => {
+  if (a.some(x => x[0] === '/')) { ctx.err = true; return ctx.e('En el simulador icacls solo muestra los permisos; no los cambia.'); }
+  const ps = plain(a);
+  if (!ps.length) return ctx.e(SYNTAX);
+  const parts = resolve(ctx.fr.cwd, ps[0]);
+  const n = parts && walk(ctx.fs, parts);
+  if (!n) return ctx.e('El sistema no puede encontrar el archivo especificado.');
+  const ruta = pstr(canon(ctx.fs, parts));
+  const herencia = n.d ? '(OI)(CI)' : '(I)';
+  const entradas = [
+    `NT AUTHORITY\\SYSTEM:${herencia}(F)`,
+    `BUILTIN\\Administradores:${herencia}(F)`,
+    `${HOST}\\${USER}:${herencia}(${n.ro ? 'R' : 'F'})`,
+  ];
+  const sangria = ' '.repeat(ruta.length + 1);
+  entradas.forEach((e, i) => ctx.o((i ? sangria : ruta + ' ') + e));
+  ctx.o('');
+};
+
+// Hash SHA-256 en formato de certutil: bytes en hexadecimal separados por espacios.
+C.certutil = (ctx, a) => {
+  const i = a.findIndex(x => /^-hashfile$/i.test(x));
+  if (i < 0) return ctx.e('CertUtil: en el simulador solo está disponible -hashfile (certutil -hashfile archivo SHA256).');
+  const archivo = a[i + 1];
+  if (!archivo) return ctx.e(SYNTAX);
+  const alg = (a[i + 2] || 'SHA256').toUpperCase();
+  if (alg !== 'SHA256') { ctx.err = true; return ctx.e(`CertUtil: algoritmo ${alg} no disponible en el simulador (usa SHA256).`); }
+  const parts = resolve(ctx.fr.cwd, archivo);
+  const n = parts && walk(ctx.fs, parts);
+  if (!n || n.d) { ctx.err = true; return ctx.e('CertUtil: -hashfile error de comando: 0x80070002 (WIN32: 2 ERROR_FILE_NOT_FOUND)'); }
+  ctx.o(`SHA256 de ${archivo}:`);
+  ctx.o(HERR.sha256(n.x).match(/../g).join(' '));
+  ctx.o('CertUtil: El comando -hashfile se completó correctamente.');
+};
+
+C.xcopy = (ctx, a) => {
+  const sw = switches(a), ps = plain(a);
+  if (!ps.length) return ctx.e(SYNTAX);
+  const origen = (glob(ctx.fs, ctx.fr.cwd, ps[0]) || [])[0];
+  if (!origen) return ctx.e(NOFILE);
+  const dparts = resolve(ctx.fr.cwd, ps[1] || '.');
+  if (!dparts) return ctx.e('El sistema no puede encontrar la unidad especificada.');
+  const dn = walk(ctx.fs, dparts);
+  const lista = [];
+  if (origen.node.d) {
+    const destino = dn && dn.d ? dn : mkdirp(ctx.fs, dparts);
+    if (!destino) return ctx.e(NOPATH);
+    copiaArbol(origen.node, destino, lista, sw.has('e') || sw.has('s'));
+  } else if (dn && dn.d) {
+    addChild(dn, Object.assign(clone(origen.node), { m: Date.now() }));
+    lista.push(origen.node.n);
+  } else {
+    const par = parent(ctx.fs, dparts);
+    if (!par || !par.d) return ctx.e(NOPATH);
+    addChild(par, Object.assign(clone(origen.node), { n: dparts[dparts.length - 1], m: Date.now() }));
+    lista.push(origen.node.n);
+  }
+  lista.forEach(n => ctx.o(n));
+  ctx.o(`${lista.length} archivo(s) copiado(s)`);
+};
+
+// robocopy simplificado: copia carpetas con /E (o /S); /L solo lista lo que copiaría.
+C.robocopy = (ctx, a) => {
+  const sw = switches(a), ps = plain(a);
+  if (sw.has('mir') || sw.has('purge')) return ctx.e('ROBOCOPY: /MIR y /PURGE borran archivos del destino; no están en el simulador.');
+  if (ps.length < 2) return ctx.e('ROBOCOPY     ::     Copia de archivos para Windows\n\n   Uso:  ROBOCOPY origen destino [archivo [archivo]...] [opciones]');
+  const origen = walk(ctx.fs, resolve(ctx.fr.cwd, ps[0]) || []);
+  if (!origen || !origen.d) return ctx.e('ERROR : No se encuentra el directorio de origen ' + ps[0]);
+  const dparts = resolve(ctx.fr.cwd, ps[1]);
+  if (!dparts) return ctx.e('ERROR : Ruta de destino no válida.');
+  const recursivo = sw.has('e') || sw.has('s');
+  const lista = [];
+  const recorre = (nodo, ruta) => {
+    for (const h of kids(nodo)) {
+      if (h.d) { if (recursivo) recorre(h, ruta + '\\' + h.n); }
+      else lista.push(ruta + '\\' + h.n);
+    }
+  };
+  recorre(origen, pstr(canon(ctx.fs, resolve(ctx.fr.cwd, ps[0]))));
+  const soloLista = sw.has('l');
+  if (!soloLista) {
+    const destino = walk(ctx.fs, dparts) || mkdirp(ctx.fs, dparts);
+    if (!destino || !destino.d) return ctx.e('ERROR : No se puede crear el directorio de destino ' + ps[1]);
+    copiaArbol(origen, destino, [], recursivo);
+  }
+  ctx.o('-------------------------------------------------------------------------------');
+  ctx.o(`   ROBOCOPY     ::     Copia de archivos para Windows${soloLista ? ' (solo lista)' : ''}`);
+  ctx.o('-------------------------------------------------------------------------------');
+  ctx.o(`  Origen : ${pstr(canon(ctx.fs, resolve(ctx.fr.cwd, ps[0])))}\\`);
+  ctx.o(`  Destino : ${pstr(dparts)}\\`);
+  ctx.o('');
+  ctx.o(`        Archivos : ${lista.length} ${soloLista ? 'listados' : 'copiados'}`);
+  lista.forEach(f => ctx.o(`     ${soloLista ? 'Copiar' : 'Nuevo'}   ${f}`));
+  ctx.o('-------------------------------------------------------------------------------');
+};
+
+const WMIC = {
+  os: [{ Caption: 'Microsoft Windows 11 Pro', Version: '10.0.22631', BuildNumber: '22631', OSArchitecture: '64-bit', CSName: HOST }],
+  computersystem: [{ Name: HOST, Manufacturer: 'Simulado', Model: 'Equipo de prácticas', TotalPhysicalMemory: '17179869184' }],
+  logicaldisk: [{ DeviceID: 'C:', FileSystem: 'NTFS', Size: '375000000000', FreeSpace: String(FREE) }],
+};
+C.wmic = (ctx, a) => {
+  if (a.length < 2 || lc(a[1]) !== 'get') return ctx.e('ERROR:\nDescripción = Sintaxis: wmic ALIAS get CAMPOS (en el simulador: os, computersystem, logicaldisk, process).');
+  const alias = lc(a[0]);
+  const filas = alias === 'process'
+    ? PROC.filasWindows(ctx.st.procs).map(p => ({ Name: p.nombre === 'Idle' ? 'System Idle Process' : p.nombre === 'System' ? 'System' : p.nombre + '.exe', ProcessId: String(p.id) }))
+    : WMIC[alias];
+  if (!filas) return ctx.e('ERROR:\nDescripción = Alias no válido');
+  const todas = Object.keys(filas[0]);
+  const pedidas = (a[2] || todas.join(',')).split(',').map(s => s.trim()).filter(Boolean);
+  const cols = pedidas.map(p => todas.find(k => lc(k) === lc(p)));
+  if (cols.some(c => !c)) return ctx.e('ERROR:\nDescripción = Parámetro no válido');
+  const anchos = cols.map(c => Math.max(c.length, ...filas.map(f => String(f[c]).length)));
+  ctx.o(cols.map((c, i) => c.padEnd(anchos[i])).join('  ').trimEnd());
+  filas.forEach(f => ctx.o(cols.map((c, i) => String(f[c]).padEnd(anchos[i])).join('  ').trimEnd()));
+  ctx.o('');
+};
+
+// curl de Windows 10/11: la misma red simulada que en Linux, sin servidor en el PC.
+C.curl = (ctx, a) => {
+  const red = redDe(ctx.st);
+  const r = LAB.curl(a, { desdeLab: false, dns: red.dns });
+  if (r.error) {
+    ctx.err = true;
+    if (!a.some(x => /^-[A-Za-z]*s/.test(x))) ctx.e(r.error);
+    return;
+  }
+  if (r.guardar != null) {
+    const parts = resolve(ctx.fr.cwd, r.archivo);
+    const err = parts && writeFile(ctx.fs, parts, r.guardar, false);
+    if (!parts || err) { ctx.err = true; return ctx.e('curl: (23) Failure writing output to destination'); }
+  }
+  if (r.salida) r.salida.replace(/\n$/, '').split('\n').forEach(l => ctx.o(l));
+};
+
 const GUI = ['notepad', 'calc', 'explorer', 'mspaint', 'start', 'code'];
 
 function expandPct(ctx, line) {
@@ -1146,6 +1401,132 @@ def('Resolve-DnsName', [], { p: ['Name', 'Type'], pos: ['Name'] }, (ctx, a) => {
     : `Resolve-DnsName : No se ha podido resolver el nombre '${n}': No existe el dominio.`);
   return [{ T: 'row', cols: ['Name', 'Type', 'TTL', 'Section', 'IPAddress'], Name: c.nombre, Type: 'A', TTL: 3600, Section: 'Answer', IPAddress: c.ip }];
 }, ['Resuelve un nombre de equipo o dominio con el DNS.', 'Resolve-DnsName [-Name] <nombre>', 'Resolve-DnsName www.ejemplo.es']);
+// ---------- cmdlets nuevos de PowerShell ----------
+def('Get-FileHash', [], { p: ['Path', 'Algorithm'], pos: ['Path'] }, (ctx, a) => {
+  if (!a.Path) throw new PsErr('Get-FileHash', 'Falta el argumento del parámetro Path.');
+  const alg = String(a.Algorithm || 'SHA256').toUpperCase();
+  if (alg !== 'SHA256') throw new PsErr('Get-FileHash', `El algoritmo '${a.Algorithm}' no está disponible en el simulador (usa SHA256).`);
+  return globPs(ctx, 'Get-FileHash', a.Path).filter(m => !m.node.d).map(m => ({
+    T: 'row', cols: ['Algorithm', 'Hash', 'Path'],
+    Algorithm: 'SHA256', Hash: HERR.sha256(m.node.x).toUpperCase(), Path: pstr(canon(ctx.fs, m.parts)),
+  }));
+}, ['Calcula la huella (hash) de un archivo. En el simulador solo está SHA256.', 'Get-FileHash [-Path] <ruta> [-Algorithm SHA256]', 'Get-FileHash Documentos\\apuntes.txt', 'Get-FileHash Documentos\\apuntes.txt -Algorithm SHA256']);
+
+def('Get-ComputerInfo', [], { p: [], pos: [] }, () => [{
+  T: 'list', cols: ['CsName', 'WindowsProductName', 'WindowsVersion', 'OsArchitecture', 'CsNumberOfLogicalProcessors', 'CsTotalPhysicalMemory'],
+  CsName: HOST, WindowsProductName: 'Windows 11 Pro', WindowsVersion: '23H2', OsArchitecture: '64-bit',
+  CsNumberOfLogicalProcessors: 8, CsTotalPhysicalMemory: 17179869184,
+}], ['Muestra información del equipo (resumen simulado).', 'Get-ComputerInfo', 'Get-ComputerInfo | Select-Object CsName, WindowsProductName']);
+
+def('Get-PSDrive', ['gdr'], { p: ['Name'], pos: ['Name'] }, (ctx, a) => {
+  if (a.Name && !/^c:?$/i.test(String(a.Name))) throw new PsErr('Get-PSDrive', `No se encuentra la unidad. No existe ninguna unidad con el nombre '${a.Name}'.`);
+  return [{
+    T: 'row', cols: ['Name', 'Used (GB)', 'Free (GB)', 'Provider', 'Root', 'CurrentLocation'],
+    Name: 'C', 'Used (GB)': 238.2, 'Free (GB)': +(FREE / 1073741824).toFixed(1),
+    Provider: 'FileSystem', Root: 'C:\\', CurrentLocation: ctx.fr.cwd.join('\\'),
+  }];
+}, ['Muestra las unidades y su espacio. En el simulador solo existe la unidad C:.', 'Get-PSDrive [-Name] C', 'Get-PSDrive']);
+
+def('Get-NetIPAddress', [], { p: [], pos: [] }, ctx => {
+  const cols = ['IPAddress', 'InterfaceAlias', 'AddressFamily', 'PrefixLength'];
+  const filas = [{ T: 'row', cols, IPAddress: '127.0.0.1', InterfaceAlias: 'Loopback Pseudo-Interface 1', AddressFamily: 'IPv4', PrefixLength: 8 }];
+  if (redDe(ctx.st).interfaz) filas.push({ T: 'row', cols, IPAddress: TOPO.LOCAL_IP, InterfaceAlias: 'Ethernet', AddressFamily: 'IPv4', PrefixLength: 24 });
+  return filas;
+}, ['Muestra las direcciones IP del equipo.', 'Get-NetIPAddress', 'Get-NetIPAddress -AddressFamily IPv4']);
+
+def('Test-NetConnection', ['tnc'], { p: ['ComputerName', 'Port'], pos: ['ComputerName'], a: { cn: 'ComputerName' } }, (ctx, a) => {
+  const h = a.ComputerName;
+  if (!h) throw new PsErr('Test-NetConnection', 'Falta el argumento del parámetro ComputerName.');
+  const red = redDe(ctx.st);
+  const r = TOPO.resolver(String(h), red);
+  const ip = r.ok ? r.ip : null;
+  const eco = ip ? TOPO.respuesta(ip, red, 0) : { ok: false };
+  const o = {
+    T: 'list', cols: ['ComputerName', 'RemoteAddress', 'InterfaceAlias', 'SourceAddress', 'PingSucceeded', 'PingReplyDetails (RTT)'],
+    ComputerName: String(h), RemoteAddress: ip || '', InterfaceAlias: 'Ethernet', SourceAddress: TOPO.LOCAL_IP,
+    PingSucceeded: eco.ok ? 'True' : 'False', 'PingReplyDetails (RTT)': eco.ok ? `${eco.ms} ms` : '',
+  };
+  if (a.Port != null) {
+    const puerto = +a.Port;
+    const lab = ip && LAB.HOSTS.find(x => x.ip === ip);
+    const abierto = lab
+      ? !!(lab.activo && lab.puertos.some(p => p.p === puerto) && TOPO.alcanzable(ip, red))
+      : !!(eco.ok && [80, 443].includes(puerto));
+    o.cols = [...o.cols, 'TcpTestSucceeded'];
+    o.TcpTestSucceeded = abierto ? 'True' : 'False';
+  }
+  return [o];
+}, ['Comprueba la conexión con un equipo; con -Port prueba un puerto TCP (simulado).', 'Test-NetConnection [-ComputerName] <equipo> [-Port <n>]', 'Test-NetConnection google.com', 'Test-NetConnection -ComputerName 192.168.56.10 -Port 80']);
+
+def('Get-NetTCPConnection', [], { p: ['State'], pos: [] }, (ctx, a) => {
+  const cols = ['LocalAddress', 'LocalPort', 'RemoteAddress', 'RemotePort', 'State'];
+  const corta = s => { const i = s.lastIndexOf(':'); return [s.slice(0, i), +s.slice(i + 1)]; };
+  if (a.State && !/^established$/i.test(String(a.State))) return [];
+  return TOPO.conexiones(redDe(ctx.st)).map(c => {
+    const [la, lp] = corta(c.local), [ra, rp] = corta(c.remota);
+    return { T: 'row', cols, LocalAddress: la, LocalPort: lp, RemoteAddress: ra, RemotePort: rp, State: 'Established' };
+  });
+}, ['Muestra las conexiones TCP establecidas (simulado).', 'Get-NetTCPConnection [-State Established]', 'Get-NetTCPConnection -State Established']);
+
+def('Invoke-RestMethod', ['irm'], { p: ['Uri'], pos: ['Uri'], a: { uri: 'Uri' } }, (ctx, a) => {
+  if (!a.Uri) throw new PsErr('Invoke-RestMethod', 'Falta el argumento del parámetro Uri.');
+  const r = LAB.peticion(String(a.Uri), { desdeLab: false, dns: redDe(ctx.st).dns });
+  if (!r.ok) throw new PsErr('Invoke-RestMethod', `No es posible conectar con el servidor remoto: ${r.error.replace(/^curl: \(\d+\) /, '')}`);
+  return r.cuerpo.replace(/\n$/, '');
+}, ['Pide un recurso web y devuelve su contenido (texto o HTML, sin convertir JSON). Desde el PC no hay ruta a la red del laboratorio.', 'Invoke-RestMethod [-Uri] <url>', 'Invoke-RestMethod http://web01']);
+
+// Archivos comprimidos simulados: el .zip guarda las entradas en el formato de core/herramientas.js.
+def('Compress-Archive', [], { p: ['Path', 'DestinationPath'], s: ['Force'], pos: ['Path'] }, (ctx, a) => {
+  if (!a.Path) throw new PsErr('Compress-Archive', 'Falta el argumento del parámetro Path.');
+  if (!a.DestinationPath) throw new PsErr('Compress-Archive', 'Falta el argumento del parámetro DestinationPath.');
+  const destino = resolve(ctx.fr.cwd, String(a.DestinationPath));
+  if (!destino) throw new PsErr('Compress-Archive', 'No se encuentra la unidad especificada.');
+  if (walk(ctx.fs, destino) && !a.Force) throw new PsErr('Compress-Archive', `El archivo '${a.DestinationPath}' ya existe. Use -Force para sobrescribirlo.`);
+  const entradas = [];
+  const recoge = (nodo, ruta) => {
+    entradas.push({ ruta, d: nodo.d ? 1 : 0, x: nodo.d ? '' : nodo.x });
+    if (nodo.d) for (const h of kids(nodo)) recoge(h, ruta + '/' + h.n);
+  };
+  for (const m of globPs(ctx, 'Compress-Archive', a.Path)) recoge(m.node, m.node.n);
+  if (writeFile(ctx.fs, destino, HERR.empaquetar(entradas), false)) throw new PsErr('Compress-Archive', `No se puede crear el archivo '${a.DestinationPath}'.`);
+  return [];
+}, ['Crea un archivo .zip con los elementos indicados (en el simulador el zip es un formato propio, no se abre fuera).', 'Compress-Archive [-Path] <rutas> -DestinationPath <archivo.zip> [-Force]', 'Compress-Archive -Path Documentos -DestinationPath copia.zip']);
+
+def('Expand-Archive', [], { p: ['Path', 'DestinationPath'], s: ['Force'], pos: ['Path'] }, (ctx, a) => {
+  if (!a.Path) throw new PsErr('Expand-Archive', 'Falta el argumento del parámetro Path.');
+  const origen = globPs(ctx, 'Expand-Archive', a.Path).filter(m => !m.node.d)[0];
+  if (!origen) throw new PsErr('Expand-Archive', `No se encuentra el archivo '${a.Path}'.`);
+  const entradas = HERR.leerArchivo(origen.node.x);
+  if (!entradas) throw new PsErr('Expand-Archive', `El archivo '${a.Path}' no es un archivo comprimido válido.`);
+  const dest = resolve(ctx.fr.cwd, a.DestinationPath ? String(a.DestinationPath) : '.');
+  if (!dest) throw new PsErr('Expand-Archive', 'No se encuentra la unidad especificada.');
+  const destinos = entradas.map(x => ({ x, partes: [...dest, ...x.ruta.split('/')] }));
+  if (!a.Force) {
+    const choca = destinos.find(d => !d.x.d && walk(ctx.fs, d.partes));
+    if (choca) throw new PsErr('Expand-Archive', `El archivo '${pstr(canon(ctx.fs, choca.partes))}' ya existe. Use -Force para sobrescribirlo.`);
+  }
+  for (const { x, partes } of destinos) {
+    if (x.d) { mkdirp(ctx.fs, partes); continue; }
+    mkdirp(ctx.fs, partes.slice(0, -1));
+    if (writeFile(ctx.fs, partes, x.x, false)) throw new PsErr('Expand-Archive', `No se puede escribir '${x.ruta}'.`);
+  }
+  return [];
+}, ['Extrae un archivo .zip (simulado) en una carpeta.', 'Expand-Archive [-Path] <archivo.zip> [-DestinationPath <carpeta>] [-Force]', 'Expand-Archive -Path copia.zip -DestinationPath restaurada']);
+
+def('Get-Acl', [], { p: ['Path'], pos: ['Path'] }, (ctx, a) => {
+  if (!a.Path) throw new PsErr('Get-Acl', 'Falta el argumento del parámetro Path.');
+  return globPs(ctx, 'Get-Acl', a.Path).map(m => {
+    const sistema = m.parts[0] === 'Windows';
+    const ro = !!m.node.ro;
+    return {
+      T: 'list', cols: ['Path', 'Owner', 'Access'],
+      Path: 'Microsoft.PowerShell.Core\\FileSystem::' + pstr(canon(ctx.fs, m.parts)),
+      Owner: sistema ? 'NT AUTHORITY\\SYSTEM' : `${HOST}\\${USER}`,
+      Access: `BUILTIN\\Administradores Allow FullControl; ${HOST}\\${USER} Allow ${ro ? 'ReadAndExecute' : 'Modify, Synchronize'}`,
+    };
+  });
+}, ['Muestra los permisos (ACL) de un archivo o carpeta. Solo lectura: el simulador no cambia permisos con Set-Acl.', 'Get-Acl [-Path] <ruta>', 'Get-Acl Documentos\\apuntes.txt']);
+
 def('Stop-Process', [], { p: ['Name', 'Id'], s: ['Force'], pos: ['Name'] }, (ctx, a) => {
   const st = ctx.st;
   const lista = PROC.filasWindows(st.procs);
@@ -1223,7 +1604,8 @@ def('Format-List', ['fl'], { p: ['Property'], pos: ['Property'] }, (ctx, a, inpu
 def('Format-Table', ['ft'], { p: ['Property'], s: ['AutoSize'], pos: ['Property'] }, (ctx, a, input) => (a.Property ? P['Select-Object'].fn(ctx, { Property: a.Property, _rest: [] }, input) : input || []), ['Muestra los objetos como tabla.', 'comando | Format-Table [<propiedades>]', 'Get-Process | Format-Table ProcessName, Id']);
 def('Out-Host', ['oh'], { p: [] }, (ctx, a, input) => input || [], ['Muestra la salida en pantalla.', 'comando | Out-Host', 'Get-Date | Out-Host']);
 
-const PS_EXT = ['ipconfig', 'ping', 'whoami', 'hostname', 'tasklist', 'systeminfo', 'tracert', 'nslookup', 'netstat', 'attrib'];
+const PS_EXT = ['ipconfig', 'ping', 'whoami', 'hostname', 'tasklist', 'systeminfo', 'tracert', 'nslookup', 'netstat', 'attrib',
+  'taskkill', 'findstr', 'fc', 'icacls', 'certutil', 'xcopy', 'robocopy', 'wmic', 'curl'];
 
 function runPsLine(ctx, line) {
   for (const { s } of splitTop(line, [';'], true)) {
@@ -1391,7 +1773,7 @@ function runPsCommand(ctx, seg, input, first) {
   if (key === 'cmd' || key === 'powershell') { C[key](ctx); return []; }
   if (PS_EXT.includes(key)) {
     const prev = ctx.buf; ctx.buf = [];
-    C[key](ctx, args.map(x => x.v), seg.slice(toks[0].v.length), null);
+    C[key](ctx, args.map(x => x.v), seg.slice(toks[0].v.length), input ? toText(input) : null);
     const lines = ctx.buf.map(x => x.t); ctx.buf = prev;
     return lines;
   }

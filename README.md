@@ -18,7 +18,7 @@ Sandbox multi-shell seguro para entrenar administración, soporte y diagnóstico
 - **Lecciones paso a paso** (27): 11 de Linux, 6 de CMD, 6 de PowerShell y 4 del servidor. Cada paso con comando trae un botón **Escribir en la consola**.
 - **32 ejercicios** (15 de Linux, 13 de CMD/PowerShell y 4 del servidor), que se marcan solos cuando el disco queda como piden. Con los 9 escenarios, la cabecera cuenta **41 retos**.
 - **Escenarios** (9): retos con una preparación del disco, pistas en tres niveles y una validación por estado (archivos, contenido, permisos o servicios). Cuatro son incidentes del servidor: un disco lleno, un intento de fuerza bruta en `auth.log`, nginx caído y un reconocimiento de red con nmap. Puedes **importar más escenarios** desde un archivo JSON con el botón Importar retos (`formato` `simterm-retos`, o una lista, o un solo reto); se guardan en tu navegador y se pueden quitar.
-- **Comandos:** referencia de 54 comandos de Linux, 4 de servidor, 37 de CMD y 36 de PowerShell. Cada uno trae resumen, sintaxis, opciones, ejemplos que puedes pulsar y un consejo de uso.
+- **Comandos:** referencia de 65 comandos de Linux, 4 de servidor, 46 de CMD y 46 de PowerShell. Cada uno trae resumen, sintaxis, opciones, ejemplos que puedes pulsar y un consejo de uso.
 - **Equivalencias:** 28 filas que comparan CMD, PowerShell y Linux por navegación, texto, sistema, red y archivos (`datos/equivalencias.json`).
 - **Modo sin ayuda:** oculta la sintaxis y, en los retos, las pistas y la solución.
 - **Tema claro u oscuro,** panel de sintaxis plegable y un acento de color por consola.
@@ -59,6 +59,7 @@ node test-lecciones.js      # cada comando de cada lección funciona en su conso
 node test-comandos.js       # cada ejemplo de la referencia se ejecuta en su consola
 node test-catalogo.js       # commands.json y challenges.json coinciden con el código
 node test-golden.js         # la salida de los motores no cambia sin querer (compara con golden.json)
+node test-herramientas.js    # SHA-256 (contra crypto de Node), diff, fc, tar, curl y los comandos nuevos de CMD y PowerShell
 ```
 
 ## Archivos
@@ -67,6 +68,7 @@ node test-golden.js         # la salida de los motores no cambia sin querer (com
 |---|---|
 | `index.html` | Interfaz: consolas, referencia, lecciones, retos y escenarios |
 | `core/vfs.js` | Disco virtual: rutas, comodines, validación, exportación e importación |
+| `core/herramientas.js` | SHA-256, comparación de textos (formatos de diff y fc) y archivos comprimidos simulados |
 | `core/parser.js` | Separación de comandos (`\|`, `;`, `&&`, `\|\|`) respetando comillas |
 | `core/runtime.js` | Trabajos en segundo plano (`ping -t`) y cancelación con Ctrl+C |
 | `core/escenarios.js` | Motor de escenarios: preparación, pruebas y progreso |
