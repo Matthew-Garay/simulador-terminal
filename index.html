@@ -145,6 +145,33 @@ details.sol>summary{cursor:pointer;font-weight:700;min-height:38px;display:flex;
 .redes a{display:block}
 .redes img{display:block;width:48px;height:48px}
 .redes a:hover{opacity:.8}
+
+/* escritorio: menú, ficha y terminal a la vista a la vez, sin desplazar la página */
+@media (min-width:1180px){
+  html,body{height:100%}
+  body{height:100vh;height:100dvh;overflow:hidden}
+  .app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:14px;padding:18px 20px 14px}
+  .top{padding:0;flex-wrap:nowrap;align-items:center}
+  .top>div:first-child{display:flex;align-items:baseline;gap:18px;min-width:0}
+  .top h1{margin:0;font-size:26px;white-space:nowrap;flex:none}
+  .top p{font-size:14.5px;max-width:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}
+  .estado{flex:none}
+  .seg button{padding:0 4px;font-size:13.5px}
+  .bar button{padding:0 14px}
+  .work{display:grid;grid-template-columns:270px minmax(0,1fr) minmax(0,1.2fr);grid-template-rows:minmax(0,1fr);gap:14px;min-height:0}
+  .deck{display:contents;margin:0}
+  .menu{grid-column:1;grid-row:1;border-right:0;min-height:0;height:100%;background:var(--panel);border-radius:16px;overflow:hidden}
+  .items{max-height:none}
+  .doc{grid-column:2;grid-row:1;min-height:0;height:100%;overflow-y:auto;background:var(--panel);border-radius:16px;padding:24px 26px 26px}
+  .stage{grid-column:3;grid-row:1;height:auto;min-height:0}
+  .screen{min-height:0}
+  .pie{margin:0;padding:12px 0 0;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:nowrap}
+  .pie>section{display:flex;align-items:center;gap:14px;min-width:0}
+  .pie h2{margin:0;font-size:15px;white-space:nowrap}
+  .pie p{font-size:14px}
+  .redes{gap:10px}
+  .redes img{width:32px;height:32px}
+}
 </style>
 </head>
 <body>
@@ -162,6 +189,7 @@ details.sol>summary{cursor:pointer;font-weight:700;min-height:38px;display:flex;
     </div>
   </header>
 
+  <div class="work">
   <section class="stage" aria-label="Terminal">
     <div class="bar" role="tablist" aria-label="Consolas">
       <button role="tab" id="tab-cmd" aria-controls="scr-cmd" aria-selected="true" tabindex="0" data-s="cmd"><span class="ic">C:\</span><span class="lbl">Símbolo del sistema</span></button>
@@ -200,6 +228,7 @@ details.sol>summary{cursor:pointer;font-weight:700;min-height:38px;display:flex;
     </aside>
     <article class="doc" id="doc" aria-live="polite"></article>
   </section>
+  </div>
 
   <footer class="pie">
     <section aria-labelledby="h-valor">
