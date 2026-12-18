@@ -122,3 +122,26 @@ prueba('registrarUso ignora líneas vacías y comandos con caracteres raros', ()
 
 if (fallos) { console.log(fallos + ' prueba(s) fallaron.'); process.exit(1); }
 console.log(`OK: ${escenarios.length} escenarios válidos, preparables y resolubles con el motor real.`);
+
+// Importación de retos desde texto JSON (core/escenarios.js: importarTexto).
+{
+  const ESCR = require('./core/escenarios.js');
+  const retos = require('./challenges.json').retos;
+  const base = retos[0];
+  const copia = id => ({ ...base, id });
+  const ok = ESCR.importarTexto(JSON.stringify({ formato: 'simterm-retos', retos: [copia('extra-uno')] }), retos.map(r => r.id));
+  assert.ok(ok.ok && ok.retos.length === 1 && ok.errores.length === 0, 'un archivo con formato y un reto válido debe importarse');
+  const unico = ESCR.importarTexto(JSON.stringify(copia('extra-dos')), []);
+  assert.ok(unico.ok && unico.retos.length === 1, 'un solo reto (objeto) debe importarse');
+  const lista = ESCR.importarTexto(JSON.stringify([copia('extra-tres')]), []);
+  assert.ok(lista.ok && lista.retos.length === 1, 'una lista de retos debe importarse');
+  const repetido = ESCR.importarTexto(JSON.stringify([base]), [base.id]);
+  assert.ok(!repetido.ok && repetido.errores.length === 1, 'un id ya ocupado no debe importarse');
+  const roto = ESCR.importarTexto('{"id": ', []);
+  assert.ok(!roto.ok && /no es JSON/.test(roto.errores[0]), 'JSON roto debe rechazarse con un mensaje');
+  const sinReto = ESCR.importarTexto('[1, null, "x"]', []);
+  assert.ok(!sinReto.ok && sinReto.errores.length === 3, 'elementos que no son retos deben rechazarse uno a uno');
+  const demasiados = ESCR.importarTexto(JSON.stringify(Array.from({ length: 51 }, (_, i) => copia('x-' + i))), []);
+  assert.ok(!demasiados.ok && /Máximo 50/.test(demasiados.errores[0]), 'más de 50 retos debe rechazarse');
+  console.log('OK: importación de retos (formatos, ids repetidos, JSON roto, límite).');
+}

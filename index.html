@@ -229,7 +229,7 @@ details.sol>summary{cursor:pointer;font-weight:600;min-height:36px;display:flex;
       <p>Practica CMD, PowerShell, Linux y un servidor de laboratorio en un disco virtual. Nada de lo que escribes toca tu equipo.</p>
     </div>
     <div class="estado">
-      <p class="prog-global" aria-live="polite">Retos: <b id="total">0/28</b></p>
+      <p class="prog-global" aria-live="polite">Retos: <b id="total">0/41</b></p>
       <div class="barra" aria-hidden="true"><i id="gfill"></i></div>
       <div class="ajustes">
         <button id="tema" type="button" aria-pressed="false">Tema claro</button>
@@ -298,6 +298,9 @@ details.sol>summary{cursor:pointer;font-weight:600;min-height:36px;display:flex;
         <button id="exportar" type="button">Exportar</button>
         <button id="importar" type="button">Importar</button>
         <input id="fichero" type="file" accept=".json,application/json" hidden>
+        <button id="importar-retos" type="button">Importar retos</button>
+        <button id="quitar-retos" type="button">Quitar retos importados</button>
+        <input id="fichero-retos" type="file" accept=".json,application/json" hidden>
       </div>
       <p id="aviso" class="aviso" role="status"></p>
     </section>
@@ -335,7 +338,7 @@ const ORDER = ['cmd', 'ps', 'lin', 'srv'];
 const TITLES = { cmd: 'Símbolo del sistema', ps: 'PowerShell', lin: 'Linux · bash', srv: 'Servidor · web01' };
 const NIVEL = { 'Básico': 'b', 'Intermedio': 'i', 'Avanzado': 'a' };
 const SHELL_NAME = { cmd: 'CMD', ps: 'PowerShell', lin: 'Linux', srv: 'Servidor', win: 'Windows' };
-const SHELLS = { com: ['cmd', 'ps', 'lin', 'srv'], lec: ['cmd', 'ps', 'lin'], ex: ['win', 'lin'], esc: ['cmd', 'ps', 'lin', 'srv'] };
+const SHELLS = { com: ['cmd', 'ps', 'lin', 'srv'], lec: ['cmd', 'ps', 'lin', 'srv'], ex: ['win', 'lin', 'srv'], esc: ['cmd', 'ps', 'lin', 'srv'] };
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const load = (k, E) => { try { return E.createState(JSON.parse(localStorage.getItem(k))); } catch (e) { return E.createState(); } };
@@ -349,7 +352,9 @@ const save = () => {
 };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const md = s => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>');
-const doneEx = (sh, x) => (sh === 'lin' ? !!lst.done[x.id] : !!st.done[x.id]);
+const doneEx = (sh, x) => (sh === 'srv' ? !!sst.done[x.id] : sh === 'lin' ? !!lst.done[x.id] : !!st.done[x.id]);
+// Lista de retos de cada pestaña de Retos: CMD/PowerShell, Linux o servidor.
+const ejerciciosDe = sh => (sh === 'srv' ? LIN.EXERCISES_SERVIDOR : sh === 'lin' ? LIN.EXERCISES : CMD.EXERCISES);
 // Disco (estado) de una sesión y de una consola de escenario.
 const discoDe = s => (s.t === 'srv' ? sst : s.t === 'lin' ? lst : st);
 const discoPorConsola = c => (c === 'srv' ? sst : c === 'lin' ? lst : st);
@@ -499,7 +504,7 @@ function itemsFor() {
   if (nav.mode === 'com') return COM[nav.shell].map(c => ({ key: c.n, title: c.n, sub: c.q, c }));
   if (nav.mode === 'lec') return LEC[nav.shell].map((l, i) => ({ key: String(i), title: l.titulo, sub: l.nivel, l }));
   if (nav.mode === 'esc') return ESCS.filter(e => e.consola === nav.shell).map(e => ({ key: e.id, title: e.titulo, sub: escHecho(e) ? 'Completado' : 'Pendiente', e, done: escHecho(e) }));
-  const lista = nav.shell === 'lin' ? LIN.EXERCISES : CMD.EXERCISES;
+  const lista = ejerciciosDe(nav.shell);
   return lista.map(x => {
     const done = doneEx(nav.shell, x);
     return { key: x.id, title: x.title, sub: done ? 'Completado' : 'Pendiente', x, done };
@@ -559,7 +564,7 @@ function docLec(l) {
 }
 function docEx(x) {
   const hecho = doneEx(nav.shell, x);
-  const sol = nav.shell === 'lin' ? [['lin', x.lin]] : [['cmd', x.cmd], ['ps', x.ps]];
+  const sol = nav.shell === 'lin' || nav.shell === 'srv' ? [[nav.shell, x.lin]] : [['cmd', x.cmd], ['ps', x.ps]];
   // En modo sin ayuda no se muestra la solución.
   const solucion = sinAyuda ? '' : `<details class="sol"><summary>Ver la solución</summary>
       <ul class="ejs">${sol.map(([t, c]) => `<li><span class="sl">${SHELL_NAME[t]}</span><code>${esc(c)}</code><button class="ej" type="button" data-t="${t}" data-c="${esc(c)}">Escribir en la consola</button></li>`).join('')}</ul>
@@ -611,7 +616,10 @@ document.getElementById('buscar').addEventListener('input', e => { nav.q = e.tar
 
 // ---------- escenarios: retos con preparación, pistas en tres niveles y pruebas ----------
 const ESC = window.Escenarios;
+const KEY_RETOS = 'simterm-retos-importados';
 let ESCS = [], escError = false;
+// Retos importados desde archivo: se guardan en el navegador y se validan al cargar.
+let escImportados = ESC.importarTexto(localStorage.getItem(KEY_RETOS) || '[]', []).retos;
 const ESC_ERROR = 'No se pudieron cargar los escenarios. Abre la página desde su dirección web, no desde un archivo local.';
 let sinAyuda = localStorage.getItem('simterm-sin-ayuda') === '1';
 const escHecho = e => !!discoPorConsola(e.consola).done['esc:' + e.id];
@@ -620,11 +628,16 @@ function progresoEsc() {
   return `Retos: ${a.retos + b.retos + c.retos} de ${ESCS.length} · Comandos explorados: ${a.explorados + b.explorados + c.explorados}`;
 }
 async function cargarEscenarios() {
+  let base = [];
   try {
     const datos = await (await fetch('challenges.json')).json();
-    ESCS = datos.retos.filter(e => { const err = ESC.validar(e); if (err) console.warn(err); return !err; });
-  } catch (err) { ESCS = []; escError = true; }
+    base = datos.retos.filter(e => { const err = ESC.validar(e); if (err) console.warn(err); return !err; });
+  } catch (err) { escError = true; }
+  // Los importados no pueden reemplazar un reto de serie con el mismo id.
+  const ids = new Set(base.map(e => e.id));
+  ESCS = base.concat(escImportados.filter(e => !ids.has(e.id)));
   renderNav();
+  paintGlobal();
 }
 // Reinicia el disco de la consola del reto (CMD y PowerShell comparten disco) y monta el reto.
 function prepararEscenario(e) {
@@ -653,6 +666,7 @@ function comprobarEscenarios(s) {
 function docEsc(e) {
   const hecho = escHecho(e), nivel = nav.pista[e.id] || 0, consola = SHELL_NAME[e.consola];
   return `<h2>${esc(e.titulo)}</h2>
+    ${escImportados.some(x => x.id === e.id) ? '<span class="badge">Importado</span>' : ''}
     <p class="doc-q">${md(e.objetivo)}</p>
     <span class="ex-estado${hecho ? ' ok' : ''}">${hecho ? 'Completado' : 'Pendiente'}</span>
     <div class="esc-acc"><button type="button" class="acc" data-prep="${esc(e.id)}">Preparar el reto en ${consola}</button>
@@ -667,8 +681,10 @@ function docEsc(e) {
 
 // ---------- progreso ----------
 function paintGlobal() {
-  const all = CMD.EXERCISES.length + LIN.EXERCISES.length;
-  const done = CMD.EXERCISES.filter(x => st.done[x.id]).length + LIN.EXERCISES.filter(x => lst.done[x.id]).length;
+  // Retos = ejercicios de las tres consolas + escenarios (incluidos los importados).
+  const hechosEjercicios = CMD.EXERCISES.filter(x => st.done[x.id]).length + LIN.EXERCISES.filter(x => lst.done[x.id]).length + LIN.EXERCISES_SERVIDOR.filter(x => sst.done[x.id]).length;
+  const all = CMD.EXERCISES.length + LIN.EXERCISES.length + LIN.EXERCISES_SERVIDOR.length + ESCS.length;
+  const done = hechosEjercicios + ESCS.filter(escHecho).length;
   document.getElementById('total').textContent = `${done}/${all}`;
   document.getElementById('gfill').style.width = (100 * done / all) + '%';
 }
@@ -711,6 +727,33 @@ fichero.addEventListener('change', async () => {
   Object.values(S).forEach(boot);
   paintGlobal(); renderNav(); updateStatus(); cur.inp.focus({ preventScroll: true });
   avisar('Disco importado.');
+});
+
+// ---------- retos importados: un archivo JSON con uno o varios escenarios ----------
+const ficheroRetos = document.getElementById('fichero-retos');
+document.getElementById('importar-retos').addEventListener('click', () => ficheroRetos.click());
+ficheroRetos.addEventListener('change', async () => {
+  const f = ficheroRetos.files[0];
+  ficheroRetos.value = '';
+  if (!f) return;
+  if (f.size > 512 * 1024) { avisar('No se importó: el archivo pasa de 512 KB.', true); return; }
+  const r = ESC.importarTexto(await f.text(), ESCS.map(e => e.id));
+  if (!r.ok) { avisar('No se importó ningún reto: ' + r.errores[0], true); return; }
+  escImportados = escImportados.concat(r.retos);
+  try { localStorage.setItem(KEY_RETOS, JSON.stringify(escImportados)); } catch (err) {}
+  ESCS = ESCS.concat(r.retos);
+  renderNav(); paintGlobal();
+  const n = r.retos.length;
+  avisar(`Retos importados: ${n}.` + (r.errores.length ? ` Omitidos: ${r.errores.length} (${r.errores[0]})` : ''), r.errores.length > 0);
+});
+document.getElementById('quitar-retos').addEventListener('click', () => {
+  if (!escImportados.length) { avisar('No hay retos importados.'); return; }
+  const n = escImportados.length, ids = new Set(escImportados.map(e => e.id));
+  escImportados = [];
+  try { localStorage.removeItem(KEY_RETOS); } catch (err) {}
+  ESCS = ESCS.filter(e => !ids.has(e.id));
+  renderNav(); paintGlobal();
+  avisar(`Se quitaron ${n} ${n === 1 ? 'reto importado' : 'retos importados'}.`);
 });
 
 // ---------- arranque ----------

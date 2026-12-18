@@ -1770,12 +1770,24 @@ const EXERCISES = [
   { id: 'lin-borrar', title: 'Borra una carpeta llena', text: 'Borra la carpeta proyectos con todo lo que contenga (rm -r).', lin: 'rm -r proyectos',
     check: fs => !atHome(fs, 'proyectos') },
 ];
+// Retos del servidor web01: se guardan en el disco del servidor. check recibe también el estado completo.
+const EXERCISES_SERVIDOR = [
+  { id: 'srv-logs', title: 'Filtra los intentos fallidos', text: 'Con sudo, guarda en fallidos.txt (en tu carpeta personal) solo las líneas de /var/log/auth.log que contengan Failed.', lin: 'sudo grep Failed /var/log/auth.log > fallidos.txt',
+    check: fs => { const t = linesOf(fs, 'fallidos.txt'); return !!t && t.length > 0 && t.every(l => /Failed/.test(l)); } },
+  { id: 'srv-ip', title: 'Quién intenta entrar', text: 'Escribe en ip-atacante.txt solo la IP con más intentos fallidos de /var/log/auth.log. Pista: cuenta por IP y ordena de mayor a menor.', lin: "sudo grep Failed /var/log/auth.log | awk '{print $11}' | sort | uniq -c | sort -rn | head -1 | awk '{print $2}' > ip-atacante.txt",
+    check: fs => { const t = linesOf(fs, 'ip-atacante.txt'); return !!t && t.length === 1 && t[0] === '203.0.113.45'; } },
+  { id: 'srv-nginx', title: 'Levanta nginx', text: 'Deja nginx activo: corrige la directiva mal escrita de /etc/nginx/nginx.conf y reinicia el servicio con sudo.', lin: "sudo sed -i 's/listn/listen/' /etc/nginx/nginx.conf && sudo systemctl restart nginx",
+    check: (fs, done, st) => !!(st && st.servicios && st.servicios.nginx && st.servicios.nginx.estado === 'active') },
+  { id: 'srv-puerto', title: 'Qué expone db01', text: 'Explora db01 (192.168.56.20) y guarda en puerto-db01.txt los puertos abiertos con nmap. Pista: nmap IP y después grep open.', lin: 'nmap 192.168.56.20 | grep open > puerto-db01.txt',
+    check: fs => { const t = linesOf(fs, 'puerto-db01.txt'); return !!t && t.some(l => /3306\/tcp\s+open\s+mysql/.test(l)); } },
+];
 function checkExercises(st) {
   const fresh = [];
-  for (const ex of EXERCISES) if (!st.done[ex.id] && ex.check(st.fs, st.done)) { st.done[ex.id] = Date.now(); fresh.push(ex.id); }
+  const lista = st.servidor ? EXERCISES_SERVIDOR : EXERCISES;
+  for (const ex of lista) if (!st.done[ex.id] && ex.check(st.fs, st.done, st)) { st.done[ex.id] = Date.now(); fresh.push(ex.id); }
   return fresh;
 }
 
-const api = { createState, createStateServidor, newSession, exec, prompt, complete, BANNER, BANNER_SERVIDOR, EXERCISES, checkExercises, MAN, HOME: HOME.slice(), commands: () => Object.keys(LX).sort(cmpName) };
+const api = { createState, createStateServidor, newSession, exec, prompt, complete, BANNER, BANNER_SERVIDOR, EXERCISES, EXERCISES_SERVIDOR, checkExercises, MAN, HOME: HOME.slice(), commands: () => Object.keys(LX).sort(cmpName) };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.LinuxEngine = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

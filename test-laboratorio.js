@@ -126,5 +126,22 @@ prueba('importar un disco srv con servicios inventados los descarta', () => {
   assert.deepStrictEqual(s.servicios, { nginx: { estado: 'failed' }, sshd: { estado: 'inactive' } });
 });
 
+// Retos del servidor: cada solución completa su reto; en el PC no se completa ninguno.
+prueba('retos del servidor: cada solución los completa', () => {
+  const st = LE.createStateServidor(), se = LE.newSession(true);
+  assert.deepStrictEqual(LE.checkExercises(st), []);
+  for (const ex of LE.EXERCISES_SERVIDOR) {
+    LE.exec(st, se, ex.lin);
+    LE.checkExercises(st);
+    assert.ok(st.done[ex.id], `no se completó ${ex.id} con «${ex.lin}»`);
+  }
+  assert.strictEqual(Object.keys(st.done).length, LE.EXERCISES_SERVIDOR.length);
+});
+prueba('los retos del servidor no se completan desde el PC', () => {
+  const st = LE.createState(), se = LE.newSession();
+  LE.exec(st, se, 'sudo grep Failed /var/log/auth.log > fallidos.txt');
+  assert.deepStrictEqual(LE.checkExercises(st).filter(id => id.startsWith('srv-')), []);
+});
+
 if (fallos) { console.log(fallos + ' prueba(s) fallaron.'); process.exit(1); }
 console.log('OK: nginx, systemctl, journalctl, ss, nmap y filtros de find del laboratorio.');
