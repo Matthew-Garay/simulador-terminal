@@ -12,7 +12,7 @@
 <style>
 :root{
   color-scheme:light;
-  --bg:#f3f3ef;--ink:#121212;--mute:#5a5d63;--line:#dcdcd6;--panel:#ffffff;--soft:#ecebe6;
+  --bg:#eceff3;--ink:#121212;--mute:#515b68;--line:#d2d8e0;--panel:#ffffff;--soft:#e2e6ec;
   --amber:#f2a900;--amber-soft:#fdf1c7;--ok:#16794a;--ok-soft:#dcf1e4;--err:#c0321b;
   --term:#0c0c0b;--term-2:#161614;--term-rule:#2a2922;--term-ink:#ecebe4;--term-mute:#8f8d84;
   --head:'Archivo',system-ui,-apple-system,'Segoe UI',sans-serif;
@@ -31,7 +31,8 @@ code,kbd,pre{font-family:var(--mono)}
 
 /* cabecera */
 .top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px 32px;padding:8px 0 22px}
-.top h1{font:800 clamp(28px,4vw,40px)/1 var(--head);letter-spacing:-.02em;margin:0 0 8px}
+.top h1{display:flex;align-items:center;gap:.4em;font:800 clamp(28px,4vw,40px)/1 var(--head);letter-spacing:-.025em;margin:0 0 8px}
+.marca{width:1.05em;height:1.05em;flex:none}
 .top p{margin:0;color:var(--mute);max-width:62ch}
 .estado{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
 .prog-global{margin:0;display:flex;align-items:baseline;gap:6px;font-size:15px;color:var(--mute)}
@@ -188,7 +189,7 @@ details.sol>summary{cursor:pointer;font-weight:700;min-height:38px;display:flex;
 
   <header class="top">
     <div>
-      <h1>Simulador de terminal</h1>
+      <h1><svg class="marca" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#121212"/><path d="M8.5 11.5 14 16l-5.5 4.5" fill="none" stroke="#f2a900" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M16.5 21.5h7" stroke="#f3f3ef" stroke-width="2.8" stroke-linecap="round"/></svg>Simulador de terminal</h1>
       <p>Practica CMD, PowerShell y Linux en un disco virtual. Nada de lo que escribes toca tu equipo.</p>
     </div>
     <div class="estado">
