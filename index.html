@@ -24,9 +24,7 @@
 }
 *{box-sizing:border-box;min-width:0}
 body{margin:0;min-height:100vh;color:var(--ink);font:400 16px/1.6 var(--sans);overflow-x:clip;
-  background-color:var(--paper);
-  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
-  background-size:28px 28px}
+  background:var(--paper)}
 button{font:inherit;cursor:pointer}
 a{color:var(--act);text-underline-offset:3px}
 code,kbd{font-family:var(--mono)}
@@ -35,7 +33,7 @@ code,kbd{font-family:var(--mono)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
 /* cabecera oscura con la misma cuadrícula, más tenue */
-.cab{background-color:var(--hero);color:#eef2f4;background-image:linear-gradient(var(--hero-grid) 1px,transparent 1px),linear-gradient(90deg,var(--hero-grid) 1px,transparent 1px);background-size:28px 28px}
+.cab{background:var(--hero);color:#eef2f4}
 .cab-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,340px);gap:32px 64px;align-items:end;padding-block:48px 40px}
 @media(max-width:820px){.cab-in{grid-template-columns:minmax(0,1fr)}}
 h1{font:500 clamp(38px,5.2vw,58px)/1 var(--serif);letter-spacing:-.015em;margin:0 0 18px;color:#fff}
@@ -147,6 +145,20 @@ summary{cursor:pointer;color:var(--act);font-weight:700;min-height:30px;display:
 code{font-size:.92em}
 .pasos code,.errores code,.repaso code,.obj code,.note code{background:var(--soft);padding:1px 6px;border-radius:6px}
 
+/* referencia de comandos */
+.com{border-top:1px solid var(--rule)}
+.com:first-child{border-top:0}
+.com>summary{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;padding:14px 0;min-height:48px;color:var(--ink);font-size:14.5px;margin:0;text-decoration:none}
+.com>summary code{font:700 14.5px var(--mono);color:var(--ink);background:none;padding:0}
+.com>summary span{color:var(--mute);flex:1 1 180px}
+.com[open]>summary code{color:var(--act)}
+.com .cuerpo{padding:0 0 20px}
+.sint{margin:0 0 14px;background:var(--soft);border-radius:10px;padding:10px 12px;font:13px/1.55 var(--mono);white-space:pre-wrap;overflow-x:auto;color:var(--ink)}
+.opc{margin:0 0 14px;padding-left:20px;font-size:14.5px}
+.opc li{margin:4px 0}
+.com h4{margin:14px 0 8px;font:700 14px var(--sans);color:var(--mute)}
+.tip{margin:14px 0 0;padding:10px 12px;border-left:3px solid var(--act);background:var(--act-soft);border-radius:0 10px 10px 0;font-size:14.5px}
+
 /* pie */
 .pie{background:var(--surface);border-top:1px solid var(--rule);padding:40px 0 56px}
 .pie-in{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:40px}
@@ -201,6 +213,7 @@ code{font-size:.92em}
     <div class="ptabs" role="tablist" aria-label="Panel">
       <button role="tab" id="at-ex" aria-controls="p-ex" aria-selected="true" tabindex="0">Ejercicios</button>
       <button role="tab" id="at-lec" aria-controls="p-lec" aria-selected="false" tabindex="-1">Lecciones</button>
+      <button role="tab" id="at-com" aria-controls="p-com" aria-selected="false" tabindex="-1">Comandos</button>
     </div>
 
     <div class="pane" id="p-ex" role="tabpanel" aria-labelledby="at-ex">
@@ -221,6 +234,15 @@ code{font-size:.92em}
       </div>
       <p class="note" style="margin:0 0 8px">Lee cada paso y pulsa <strong>Usar en la consola</strong>: el comando se escribe en la terminal y tú pulsas Enter. Así lo practicas de verdad.</p>
       <div id="lecciones"></div>
+    </div>
+    <div class="pane" id="p-com" role="tabpanel" aria-labelledby="at-com" hidden>
+      <p class="note" style="margin:0 0 16px">Cada comando trae su resumen, su sintaxis, sus opciones y ejemplos. Lee la sintaxis, pulsa un ejemplo y después cambia un argumento para ver qué pasa.</p>
+      <div class="chips" role="group" aria-label="Comandos de">
+        <button class="chip" type="button" data-k="lin" aria-pressed="true">Linux</button>
+        <button class="chip" type="button" data-k="cmd" aria-pressed="false">CMD</button>
+        <button class="chip" type="button" data-k="ps" aria-pressed="false">PowerShell</button>
+      </div>
+      <div id="comandos"></div>
     </div>
   </aside>
 </main>
@@ -246,6 +268,7 @@ code{font-size:.92em}
 <script src="engine.js"></script>
 <script src="linux.js"></script>
 <script src="lecciones.js"></script>
+<script src="comandos.js"></script>
 <script>
 {
 const CMD = TermEngine, LIN = LinuxEngine, LEC = LECCIONES;
@@ -439,6 +462,28 @@ document.querySelector('#p-lec .chips').addEventListener('click', e => {
   renderLec();
 });
 
+// ---------- comandos ----------
+let comShell = 'lin';
+const COM = ComandosRef.buildComandos(CMD, LIN);
+function renderCom() {
+  document.getElementById('comandos').innerHTML = COM[comShell].map(c => `
+    <details class="com">
+      <summary><code>${esc(c.n)}</code><span>${esc(c.q)}</span></summary>
+      <div class="cuerpo">
+        <pre class="sint">${esc(c.s)}</pre>
+        ${c.o.length ? `<ul class="opc">${c.o.map(o => `<li>${md(o)}</li>`).join('')}</ul>` : ''}
+        ${c.ej.length ? `<h4>Ejemplos</h4><div class="try">${c.ej.map(e => probar(comShell, e)).join('')}</div>` : ''}
+        ${c.t ? `<p class="tip">${esc(c.t)}</p>` : ''}
+      </div>
+    </details>`).join('');
+}
+document.querySelector('#p-com .chips').addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  comShell = b.dataset.k;
+  for (const c of document.querySelectorAll('#p-com .chip')) c.setAttribute('aria-pressed', c === b);
+  renderCom();
+});
+
 // ---------- pestañas del panel ----------
 const ptabs = [...document.querySelectorAll('.ptabs button')];
 const showPane = b => ptabs.forEach(x => {
@@ -473,6 +518,7 @@ rb.addEventListener('click', () => {
 Object.values(S).forEach(boot);
 buildEx();
 renderLec();
+renderCom();
 paintGlobal();
 pick(S.cmd);
 S.cmd.inp.focus({ preventScroll: true });
