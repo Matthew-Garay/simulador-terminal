@@ -1387,6 +1387,7 @@ function checkExercises(st) {
   return fresh;
 }
 
-const api = { createState, newSession, exec, prompt, complete, top, BANNER, EXERCISES, checkExercises, walk, HOME, CMD_HELP };
+const PS_HELP = Object.fromEntries(Object.entries(P).filter(([, d]) => Array.isArray(d.help)).map(([n, d]) => [n, d.help]));
+const api = { createState, newSession, exec, prompt, complete, top, BANNER, EXERCISES, checkExercises, walk, HOME, CMD_HELP, PS_HELP };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.TermEngine = api;
 })(typeof self !== 'undefined' ? self : this);
