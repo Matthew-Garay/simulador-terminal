@@ -431,6 +431,67 @@ const LECCIONES = {
       repaso: ['$variable = valor.', 'if (condición) { } else { }.', 'Test-Path comprueba rutas; -gt, -eq y -lt comparan.'],
     },
   ],
+  srv: [
+    {
+      id: 'srv-1', nivel: 'Básico', titulo: 'El servidor y sus servicios',
+      objetivo: 'Saber en qué servidor estás y comprobar si un servicio funciona.',
+      pasos: [
+        { texto: 'Estás en `web01`, el servidor del laboratorio. Su prompt muestra el equipo (`alumno@web01`). Este servidor es un simulador: lo que cambies aquí no afecta a tu PC.' },
+        { texto: 'Pregunta el nombre del equipo.', cmd: 'hostname', salida: 'web01' },
+        { texto: '`systemctl` consulta a systemd por los servicios. `status` muestra el estado sin cambiarlo, así que no necesita sudo.', cmd: 'systemctl status sshd', salida: '...' },
+        { texto: '`is-active` responde en una sola palabra: `active` si el servicio funciona, `failed` si ha fallado.', cmd: 'systemctl is-active sshd', salida: 'active' },
+        { texto: 'nginx está caído. Comprueba su estado.', cmd: 'systemctl is-active nginx', salida: 'failed' },
+        { texto: 'Arrancar, parar o reiniciar un servicio cambia el sistema, así que pide permisos de administrador: pon `sudo` delante.', cmd: 'systemctl restart nginx', error: true },
+      ],
+      errores: [
+        { msg: 'Interactive authentication required', que: 'Cambiar un servicio sin sudo. Añade sudo delante del comando.' },
+      ],
+      repaso: ['systemctl status SERVICIO muestra el estado y no cambia nada.', 'systemctl is-active SERVICIO responde active o failed.', 'start, stop, restart y reload necesitan sudo.'],
+    },
+    {
+      id: 'srv-2', nivel: 'Básico', titulo: 'Leer los registros',
+      objetivo: 'Encontrar por qué falla un servicio mirando sus registros.',
+      pasos: [
+        { texto: 'Los registros de un servicio se leen con `journalctl -u`, que filtra por unidad. `-n 5` muestra solo las últimas 5 líneas. Los registros del sistema son de root, así que pide sudo.', cmd: 'sudo journalctl -u nginx -n 5', salida: '...' },
+        { texto: '`-p err` muestra solo los errores. Aquí aparece la causa del fallo de nginx.', cmd: 'sudo journalctl -u nginx -p err', salida: '...' },
+        { texto: 'Otros registros son archivos de texto. `tail -n 3` muestra sus últimas líneas.', cmd: 'sudo tail -n 3 /var/log/nginx/error.log', salida: '...' },
+        { texto: '`/var/log/auth.log` guarda los accesos y solo lo puede leer root. Sin sudo no se abre.', cmd: 'tail -n 3 /var/log/auth.log', error: true },
+        { texto: 'Con sudo, cuenta cuántas veces aparece la palabra Failed.', cmd: 'sudo grep -c Failed /var/log/auth.log', salida: '...' },
+      ],
+      errores: [
+        { msg: 'Permission denied', que: 'Leer un registro de root sin sudo.' },
+      ],
+      repaso: ['journalctl -u UNIDAD muestra los registros de un servicio.', 'tail -n N muestra las últimas líneas de un archivo.', 'grep -c cuenta las líneas que coinciden.'],
+    },
+    {
+      id: 'srv-3', nivel: 'Intermedio', titulo: 'Puertos en escucha con ss',
+      objetivo: 'Ver qué servicios escuchan conexiones y en qué puerto.',
+      pasos: [
+        { texto: '`ss -tulnp` lista los puertos en escucha: `-t` TCP, `-u` UDP, `-l` solo los que escuchan, `-n` números en lugar de nombres y `-p` el proceso que los usa.', cmd: 'ss -tulnp', salida: '...' },
+        { texto: 'Un puerto en `LISTEN` espera conexiones. Aquí solo escucha el 22 de sshd: nginx está caído, así que su puerto 80 no aparece.', cmd: 'ss -tln', salida: '...' },
+        { texto: 'Filtra la salida con grep para ver solo el puerto 22.', cmd: "ss -tln | grep ':22 '", salida: '...' },
+      ],
+      errores: [
+        { msg: 'LISTEN', que: 'El servicio está activo y acepta conexiones en ese puerto.' },
+      ],
+      repaso: ['ss -tulnp: puertos TCP y UDP en escucha, con el proceso que los usa.', 'Un servicio caído no aparece en ss.', 'grep filtra la salida de ss.'],
+    },
+    {
+      id: 'srv-4', nivel: 'Avanzado', titulo: 'Reconocer la red con nmap',
+      objetivo: 'Descubrir los equipos de una red y sus puertos abiertos, solo en redes en las que tienes permiso.',
+      pasos: [
+        { texto: '`nmap` explora equipos y puertos. Es una herramienta de auditoría: úsala solo donde tienes permiso. El laboratorio es la red 192.168.56.0/24.' },
+        { texto: '`-sn` descubre qué equipos responden, sin mirar sus puertos.', cmd: 'nmap -sn 192.168.56.0/24', salida: '...' },
+        { texto: 'Sin opciones, nmap mira los puertos más habituales de un equipo.', cmd: 'nmap 192.168.56.20', salida: '...' },
+        { texto: '`-p` elige los puertos. `-p 3306` mira solo el de MySQL.', cmd: 'nmap -p 3306 192.168.56.20', salida: '...' },
+        { texto: 'Un puerto debe ser un número. Prueba con un texto para ver el error.', cmd: 'nmap -p abc 192.168.56.20', error: true },
+      ],
+      errores: [
+        { msg: 'invalid port specification', que: 'El valor de -p debe ser un número o una lista de números.' },
+      ],
+      repaso: ['nmap -sn RED descubre equipos.', 'nmap IP muestra los puertos abiertos de un equipo.', 'Explora solo redes en las que tienes permiso.'],
+    },
+  ],
 };
 
 if (typeof module !== 'undefined' && module.exports) module.exports = LECCIONES;

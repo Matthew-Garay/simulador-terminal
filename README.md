@@ -15,9 +15,9 @@ Sandbox multi-shell seguro para entrenar administración, soporte y diagnóstico
   - No simulado: `$(…)`, `break`, `continue`, procesos en segundo plano `&` y redirección de otros descriptores.
 - **Servidor web01:** `systemctl` (status, start, stop, restart, enable, disable, is-active; con `sudo` para cambiar estados), `journalctl` (`-u`, `-n`, `-p err`), `ss -tulnp`, `nmap` (`-p`, `-sn`, `-pN`) sobre la red del laboratorio y registros reales de `/var/log/auth.log`, `/var/log/nginx/error.log` y la configuración de nginx y sshd.
 - **Redes en CMD y PowerShell:** `ping` (con `-t` y Ctrl+C), `tracert`, `nslookup`, `netstat`, `attrib`, `ipconfig`, `Test-Connection`, `Resolve-DnsName` y `Stop-Process` (con procesos protegidos).
-- **Lecciones paso a paso** (23): 11 de Linux, 6 de CMD y 6 de PowerShell. Cada paso con comando trae un botón **Escribir en la consola**.
-- **28 ejercicios** (15 de Linux y 13 de CMD/PowerShell), que se marcan solos cuando el disco queda como piden.
-- **Escenarios** (9): retos con una preparación del disco, pistas en tres niveles y una validación por estado (archivos, contenido, permisos o servicios). Cuatro son incidentes del servidor: un disco lleno, un intento de fuerza bruta en `auth.log`, nginx caído y un reconocimiento de red con nmap.
+- **Lecciones paso a paso** (27): 11 de Linux, 6 de CMD, 6 de PowerShell y 4 del servidor. Cada paso con comando trae un botón **Escribir en la consola**.
+- **32 ejercicios** (15 de Linux, 13 de CMD/PowerShell y 4 del servidor), que se marcan solos cuando el disco queda como piden. Con los 9 escenarios, la cabecera cuenta **41 retos**.
+- **Escenarios** (9): retos con una preparación del disco, pistas en tres niveles y una validación por estado (archivos, contenido, permisos o servicios). Cuatro son incidentes del servidor: un disco lleno, un intento de fuerza bruta en `auth.log`, nginx caído y un reconocimiento de red con nmap. Puedes **importar más escenarios** desde un archivo JSON con el botón Importar retos (`formato` `simterm-retos`, o una lista, o un solo reto); se guardan en tu navegador y se pueden quitar.
 - **Comandos:** referencia de 54 comandos de Linux, 4 de servidor, 37 de CMD y 36 de PowerShell. Cada uno trae resumen, sintaxis, opciones, ejemplos que puedes pulsar y un consejo de uso.
 - **Equivalencias:** 28 filas que comparan CMD, PowerShell y Linux por navegación, texto, sistema, red y archivos (`datos/equivalencias.json`).
 - **Modo sin ayuda:** oculta la sintaxis y, en los retos, las pistas y la solución.

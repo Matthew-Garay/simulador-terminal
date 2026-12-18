@@ -47,6 +47,12 @@ function probar(nombreShell, lecciones, ejecutar, esError) {
   probar('ps', LECCIONES.ps, cmd => TE.exec(st, se, cmd).out.map(x => ({ t: x.t, c: x.c })), x => x.c === 'err' || PS_ERR.test(x.t));
 }
 
+// Servidor web01: sus lecciones se ejecutan en el servidor, con su propio estado.
+{
+  const st = LX.createStateServidor(), se = LX.newSession(true);
+  probar('srv', LECCIONES.srv, cmd => LX.exec(st, se, cmd).out, x => x.c === 'err');
+}
+
 // Estructura mínima de cada lección
 for (const [sh, arr] of Object.entries(LECCIONES)) {
   for (const lec of arr) {

@@ -148,6 +148,30 @@ function registrarUso(done, linea) {
   if (w && /^[a-z0-9_.\-]+$/.test(w) && done) done['uso:' + w] = 1;
 }
 
-const api = { CONSOLAS, TIPOS, validar, nodo, comprobar, evaluar, ordenesPreparar, preparar, progreso, registrarUso };
+// Importa retos desde texto JSON: { formato, retos: [...] }, una lista o un solo reto.
+// Devuelve { ok, retos, errores }: solo entran los retos válidos y con id que no esté ocupado.
+const MAX_IMPORTAR = 50;
+function importarTexto(texto, idsOcupados) {
+  let datos;
+  try { datos = JSON.parse(texto); } catch (e) { return { ok: false, retos: [], errores: ['El archivo no es JSON válido.'] }; }
+  let lista;
+  if (Array.isArray(datos)) lista = datos;
+  else if (datos && typeof datos === 'object' && Array.isArray(datos.retos)) lista = datos.retos;
+  else if (datos && typeof datos === 'object') lista = [datos];
+  else return { ok: false, retos: [], errores: ['El contenido no es un reto ni una lista de retos.'] };
+  if (lista.length > MAX_IMPORTAR) return { ok: false, retos: [], errores: [`Máximo ${MAX_IMPORTAR} retos por archivo.`] };
+  const ocupados = new Set(idsOcupados || []);
+  const retos = [], errores = [];
+  for (const r of lista) {
+    const err = validar(r);
+    if (err) { errores.push(err); continue; }
+    if (ocupados.has(r.id)) { errores.push(`${r.id}: ya existe un reto con ese id.`); continue; }
+    ocupados.add(r.id);
+    retos.push(r);
+  }
+  return { ok: retos.length > 0, retos, errores };
+}
+
+const api = { CONSOLAS, TIPOS, validar, nodo, comprobar, evaluar, ordenesPreparar, preparar, progreso, registrarUso, importarTexto };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Escenarios = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
