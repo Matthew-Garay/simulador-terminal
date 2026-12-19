@@ -47,7 +47,7 @@ assert.match(text('ls -la'), /\.bashrc/);
 assert.doesNotMatch(text('ls'), /\.bashrc/);
 assert.match(errs('ls nope'), /cannot access 'nope': No such file or directory/);
 assert.equal(run('ls nope').out.length > 0, true);
-assert.equal(L.exec(s2, q, 'ls nope').out.length, 1);
+assert.match(L.exec(s2, q, 'ls nope').out[0].t, /cannot access 'nope'/); // la pista puede ir en otra línea
 
 // 6) Comandos desconocidos y códigos de salida.
 assert.match(errs('comando_raro'), /comando_raro: command not found/);

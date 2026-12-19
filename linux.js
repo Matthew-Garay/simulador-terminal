@@ -1821,6 +1821,20 @@ LX.lsb_release = a => {
 };
 
 // ---------- ejecución ----------
+// Pistas para los errores más comunes: una línea que indica la causa probable y qué mirar.
+const PISTAS = [
+  [/Connection refused/, 'El servicio no responde en ese puerto. Comprueba si está activo con: systemctl status nginx'],
+  [/No route to host/, 'Esa red no es accesible desde este equipo. La red del laboratorio solo responde desde el servidor web01.'],
+  [/Could not resolve host|NXDOMAIN/, 'El nombre no existe en el DNS. Mira la respuesta completa con dig.'],
+  [/Permission denied|Operation not permitted/, 'No tienes permiso para esta acción. Revisa dueño y permisos con ls -l; para cambios de administrador usa sudo.'],
+  [/No such file or directory/, 'La ruta no existe o está mal escrita. Mira qué hay en la carpeta actual con ls.'],
+  [/command not found/, 'El comando no existe aquí. Escribe help para ver los disponibles o man <comando> para su manual.'],
+];
+const pistaLin = e => {
+  const p = PISTAS.find(([re]) => re.test(e));
+  return p ? `Pista: ${p[1]}\n` : '';
+};
+
 function ctxOf(sh, root) { return { fs: sh.st.fs, cwd: sh.se.cwd, env: sh.st.env, root, sh }; }
 
 function invoke(name, args, cc) {
@@ -1914,6 +1928,8 @@ function runSimple(node, input, sh, isLast) {
     }
     e = '';
   }
+  // La pista es para la pantalla: nunca se escribe en un archivo con 2>.
+  if (e && code) e += pistaLin(e);
   return { o, e, code };
 }
 
@@ -2008,7 +2024,7 @@ function exec(st, se, line) {
   }
   se.last = sh.last;
   if (sh.exit) se.cwd = HOME.slice();
-  return { out, clear: sh.clear, reset: sh.exit, color: undefined, title: undefined, job: sh.job || null };
+  return { out, error: sh.last !== 0, clear: sh.clear, reset: sh.exit, color: undefined, title: undefined, job: sh.job || null };
 }
 
 function complete(st, se, line) {
