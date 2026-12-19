@@ -2599,19 +2599,19 @@
    },
    {
     "cmd": "ls -lh Documentos",
-    "salida": "ls: cannot access 'Documentos': No such file or directory"
+    "salida": "ls: cannot access 'Documentos': No such file or directory\nPista: La ruta no existe o está mal escrita. Mira qué hay en la carpeta actual con ls."
    },
    {
     "cmd": "ls Documentos | sort -r",
-    "salida": "ls: cannot access 'Documentos': No such file or directory"
+    "salida": "ls: cannot access 'Documentos': No such file or directory\nPista: La ruta no existe o está mal escrita. Mira qué hay en la carpeta actual con ls."
    },
    {
     "cmd": "cat apuntes.txt",
-    "salida": "cat: apuntes.txt: No such file or directory"
+    "salida": "cat: apuntes.txt: No such file or directory\nPista: La ruta no existe o está mal escrita. Mira qué hay en la carpeta actual con ls."
    },
    {
     "cmd": "cat -n tareas.txt",
-    "salida": "cat: tareas.txt: No such file or directory"
+    "salida": "cat: tareas.txt: No such file or directory\nPista: La ruta no existe o está mal escrita. Mira qué hay en la carpeta actual con ls."
    },
    {
     "cmd": "echo \"Hola mundo\"",
@@ -2627,59 +2627,59 @@
    },
    {
     "cmd": "mkdir practica",
-    "salida": "mkdir: cannot create directory 'practica': Permission denied"
+    "salida": "mkdir: cannot create directory 'practica': Permission denied\nPista: No tienes permiso para esta acción. Revisa dueño y permisos con ls -l; para cambios de administrador usa sudo."
    },
    {
     "cmd": "mkdir -p proyectos/web/css",
-    "salida": "mkdir: cannot create directory 'proyectos/web/css': Permission denied"
+    "salida": "mkdir: cannot create directory 'proyectos/web/css': Permission denied\nPista: No tienes permiso para esta acción. Revisa dueño y permisos con ls -l; para cambios de administrador usa sudo."
    },
    {
     "cmd": "rmdir vacia",
-    "salida": "rmdir: failed to remove 'vacia': No such file or directory"
+    "salida": "rmdir: failed to remove 'vacia': No such file or directory\nPista: La ruta no existe o está mal escrita. Mira qué hay en la carpeta actual con ls."
    },
    {
     "cmd": "rm tareas.txt",
-    "salida": "rm: cannot remove 'tareas.txt': No such file or directory"
+    "salida": "rm: cannot remove 'tareas.txt': No such file or directory\nPista: La ruta no existe o está mal escrita. Mira qué hay en la carpeta actual con ls."
    },
    {
     "cmd": "rm -r proyectos",
-    "salida": "rm: cannot remove 'proyectos': No such file or directory"
+    "salida": "rm: cannot remove 'proyectos': No such file or directory\nPista: La ruta no existe o está mal escrita. Mira qué hay en la carpeta actual con ls."
    },
    {
     "cmd": "cp a.txt b.txt",
-    "salida": "cp: cannot stat 'a.txt': No such file or directory"
+    "salida": "cp: cannot stat 'a.txt': No such file or directory\nPista: La ruta no existe o está mal escrita. Mira qué hay en la carpeta actual con ls."
    },
    {
     "cmd": "cp -r proyectos copia_proyectos",
-    "salida": "cp: cannot stat 'proyectos': No such file or directory"
+    "salida": "cp: cannot stat 'proyectos': No such file or directory\nPista: La ruta no existe o está mal escrita. Mira qué hay en la carpeta actual con ls."
    },
    {
     "cmd": "cp Documentos/*.txt practica/",
-    "salida": "cp: cannot stat 'Documentos/*.txt': No such file or directory"
+    "salida": "cp: cannot stat 'Documentos/*.txt': No such file or directory\nPista: La ruta no existe o está mal escrita. Mira qué hay en la carpeta actual con ls."
    },
    {
     "cmd": "mv a.txt b.txt",
-    "salida": "mv: cannot stat 'a.txt': No such file or directory"
+    "salida": "mv: cannot stat 'a.txt': No such file or directory\nPista: La ruta no existe o está mal escrita. Mira qué hay en la carpeta actual con ls."
    },
    {
     "cmd": "mv a.txt Documentos/",
-    "salida": "mv: cannot stat 'a.txt': No such file or directory"
+    "salida": "mv: cannot stat 'a.txt': No such file or directory\nPista: La ruta no existe o está mal escrita. Mira qué hay en la carpeta actual con ls."
    },
    {
     "cmd": "touch nuevo.txt",
-    "salida": "touch: cannot touch 'nuevo.txt': Permission denied"
+    "salida": "touch: cannot touch 'nuevo.txt': Permission denied\nPista: No tienes permiso para esta acción. Revisa dueño y permisos con ls -l; para cambios de administrador usa sudo."
    },
    {
     "cmd": "head -n 3 tareas.txt",
-    "salida": "head: cannot open 'tareas.txt' for reading: No such file or directory"
+    "salida": "head: cannot open 'tareas.txt' for reading: No such file or directory\nPista: La ruta no existe o está mal escrita. Mira qué hay en la carpeta actual con ls."
    },
    {
     "cmd": "tail -n 3 /var/log/syslog",
-    "salida": "tail: cannot open '/var/log/syslog' for reading: Permission denied"
+    "salida": "tail: cannot open '/var/log/syslog' for reading: Permission denied\nPista: No tienes permiso para esta acción. Revisa dueño y permisos con ls -l; para cambios de administrador usa sudo."
    },
    {
     "cmd": "wc -l tareas.txt",
-    "salida": "wc: tareas.txt: No such file or directory"
+    "salida": "wc: tareas.txt: No such file or directory\nPista: La ruta no existe o está mal escrita. Mira qué hay en la carpeta actual con ls."
    },
    {
     "cmd": "wc -l < tareas.txt",
@@ -2687,11 +2687,11 @@
    },
    {
     "cmd": "grep -i viernes tareas.txt",
-    "salida": "grep: tareas.txt: No such file or directory"
+    "salida": "grep: tareas.txt: No such file or directory\nPista: La ruta no existe o está mal escrita. Mira qué hay en la carpeta actual con ls."
    },
    {
     "cmd": "grep -rn \"TODO\" proyectos",
-    "salida": "grep: proyectos: No such file or directory"
+    "salida": "grep: proyectos: No such file or directory\nPista: La ruta no existe o está mal escrita. Mira qué hay en la carpeta actual con ls."
    },
    {
     "cmd": "find . -name \"*.txt\"",
@@ -2699,11 +2699,11 @@
    },
    {
     "cmd": "find Documentos -type d",
-    "salida": "find: 'Documentos': No such file or directory"
+    "salida": "find: 'Documentos': No such file or directory\nPista: La ruta no existe o está mal escrita. Mira qué hay en la carpeta actual con ls."
    },
    {
     "cmd": "sort nombres.txt",
-    "salida": "sort: cannot read: nombres.txt: No such file or directory"
+    "salida": "sort: cannot read: nombres.txt: No such file or directory\nPista: La ruta no existe o está mal escrita. Mira qué hay en la carpeta actual con ls."
    },
    {
     "cmd": "ls | sort -r",
@@ -2711,7 +2711,7 @@
    },
    {
     "cmd": "sort lista.txt | uniq -c",
-    "salida": "sort: cannot read: lista.txt: No such file or directory"
+    "salida": "sort: cannot read: lista.txt: No such file or directory\nPista: La ruta no existe o está mal escrita. Mira qué hay en la carpeta actual con ls."
    },
    {
     "cmd": "cut -d ':' -f 1 /etc/passwd",
@@ -2723,31 +2723,31 @@
    },
    {
     "cmd": "sed 's/viernes/lunes/g' tareas.txt",
-    "salida": "sed: can't read tareas.txt: No such file or directory"
+    "salida": "sed: can't read tareas.txt: No such file or directory\nPista: La ruta no existe o está mal escrita. Mira qué hay en la carpeta actual con ls."
    },
    {
     "cmd": "awk '{print $1}' tareas.txt",
-    "salida": "awk: tareas.txt: No such file or directory"
+    "salida": "awk: tareas.txt: No such file or directory\nPista: La ruta no existe o está mal escrita. Mira qué hay en la carpeta actual con ls."
    },
    {
     "cmd": "ls | tee lista.txt",
-    "salida": "tee: lista.txt: Permission denied\nalumno"
+    "salida": "tee: lista.txt: Permission denied\nPista: No tienes permiso para esta acción. Revisa dueño y permisos con ls -l; para cambios de administrador usa sudo.\nalumno"
    },
    {
     "cmd": "chmod +x hola.sh",
-    "salida": "chmod: cannot access 'hola.sh': No such file or directory"
+    "salida": "chmod: cannot access 'hola.sh': No such file or directory\nPista: La ruta no existe o está mal escrita. Mira qué hay en la carpeta actual con ls."
    },
    {
     "cmd": "chmod 644 notas.md",
-    "salida": "chmod: cannot access 'notas.md': No such file or directory"
+    "salida": "chmod: cannot access 'notas.md': No such file or directory\nPista: La ruta no existe o está mal escrita. Mira qué hay en la carpeta actual con ls."
    },
    {
     "cmd": "file hola.sh",
-    "salida": "hola.sh: cannot open (No such file or directory)"
+    "salida": "hola.sh: cannot open (No such file or directory)\nPista: La ruta no existe o está mal escrita. Mira qué hay en la carpeta actual con ls."
    },
    {
     "cmd": "du -sh Documentos",
-    "salida": "du: cannot access 'Documentos': No such file or directory"
+    "salida": "du: cannot access 'Documentos': No such file or directory\nPista: La ruta no existe o está mal escrita. Mira qué hay en la carpeta actual con ls."
    },
    {
     "cmd": "df -h",
@@ -2847,39 +2847,39 @@
    },
    {
     "cmd": "sha256sum Documentos/apuntes.txt",
-    "salida": "sha256sum: Documentos/apuntes.txt: No such file or directory"
+    "salida": "sha256sum: Documentos/apuntes.txt: No such file or directory\nPista: La ruta no existe o está mal escrita. Mira qué hay en la carpeta actual con ls."
    },
    {
     "cmd": "cat Documentos/tareas.txt | sha256sum",
-    "salida": "cat: Documentos/tareas.txt: No such file or directory\ne3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  -"
+    "salida": "cat: Documentos/tareas.txt: No such file or directory\nPista: La ruta no existe o está mal escrita. Mira qué hay en la carpeta actual con ls.\ne3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  -"
    },
    {
     "cmd": "diff Documentos/apuntes.txt Documentos/tareas.txt",
-    "salida": "diff: Documentos/apuntes.txt: No such file or directory\ndiff: Documentos/tareas.txt: No such file or directory"
+    "salida": "diff: Documentos/apuntes.txt: No such file or directory\ndiff: Documentos/tareas.txt: No such file or directory\nPista: La ruta no existe o está mal escrita. Mira qué hay en la carpeta actual con ls."
    },
    {
     "cmd": "diff -q Documentos/apuntes.txt Documentos/tareas.txt",
-    "salida": "diff: Documentos/apuntes.txt: No such file or directory\ndiff: Documentos/tareas.txt: No such file or directory"
+    "salida": "diff: Documentos/apuntes.txt: No such file or directory\ndiff: Documentos/tareas.txt: No such file or directory\nPista: La ruta no existe o está mal escrita. Mira qué hay en la carpeta actual con ls."
    },
    {
     "cmd": "tar -cf copia.tar Documentos",
-    "salida": "tar: Documentos: Cannot stat: No such file or directory\ntar: copia.tar: Cannot open: Permission denied"
+    "salida": "tar: Documentos: Cannot stat: No such file or directory\ntar: copia.tar: Cannot open: Permission denied\nPista: No tienes permiso para esta acción. Revisa dueño y permisos con ls -l; para cambios de administrador usa sudo."
    },
    {
     "cmd": "tar -tf copia.tar",
-    "salida": "tar: copia.tar: Cannot open: No such file or directory\ntar: Error is not recoverable: exiting now"
+    "salida": "tar: copia.tar: Cannot open: No such file or directory\ntar: Error is not recoverable: exiting now\nPista: La ruta no existe o está mal escrita. Mira qué hay en la carpeta actual con ls."
    },
    {
     "cmd": "tar -czvf proyectos.tar.gz proyectos",
-    "salida": "tar: proyectos: Cannot stat: No such file or directory\ntar: proyectos.tar.gz: Cannot open: Permission denied"
+    "salida": "tar: proyectos: Cannot stat: No such file or directory\ntar: proyectos.tar.gz: Cannot open: Permission denied\nPista: No tienes permiso para esta acción. Revisa dueño y permisos con ls -l; para cambios de administrador usa sudo."
    },
    {
     "cmd": "tar -xf copia.tar -C proyectos",
-    "salida": "tar: copia.tar: Cannot open: No such file or directory\ntar: Error is not recoverable: exiting now"
+    "salida": "tar: copia.tar: Cannot open: No such file or directory\ntar: Error is not recoverable: exiting now\nPista: La ruta no existe o está mal escrita. Mira qué hay en la carpeta actual con ls."
    },
    {
     "cmd": "less Documentos/apuntes.txt",
-    "salida": "Documentos/apuntes.txt: No such file or directory"
+    "salida": "Documentos/apuntes.txt: No such file or directory\nPista: La ruta no existe o está mal escrita. Mira qué hay en la carpeta actual con ls."
    },
    {
     "cmd": "cat /etc/passwd | less",
@@ -2899,15 +2899,15 @@
    },
    {
     "cmd": "pkill -f systemd",
-    "salida": "pkill: killing pid 1024 failed: Operation not permitted"
+    "salida": "pkill: killing pid 1024 failed: Operation not permitted\nPista: No tienes permiso para esta acción. Revisa dueño y permisos con ls -l; para cambios de administrador usa sudo."
    },
    {
     "cmd": "sudo chown alumno:alumno Documentos/tareas.txt",
-    "salida": "chown: cannot access 'Documentos/tareas.txt': No such file or directory"
+    "salida": "chown: cannot access 'Documentos/tareas.txt': No such file or directory\nPista: La ruta no existe o está mal escrita. Mira qué hay en la carpeta actual con ls."
    },
    {
     "cmd": "sudo chown -R alumno proyectos",
-    "salida": "chown: cannot access 'proyectos': No such file or directory"
+    "salida": "chown: cannot access 'proyectos': No such file or directory\nPista: La ruta no existe o está mal escrita. Mira qué hay en la carpeta actual con ls."
    },
    {
     "cmd": "ifconfig",
@@ -2927,11 +2927,11 @@
    },
    {
     "cmd": "curl -I http://web01",
-    "salida": "curl: (7) Failed to connect to 192.168.56.10 port 80: No route to host"
+    "salida": "curl: (7) Failed to connect to 192.168.56.10 port 80: No route to host\nPista: Esa red no es accesible desde este equipo. La red del laboratorio solo responde desde el servidor web01."
    },
    {
     "cmd": "curl -o pagina.html http://web01",
-    "salida": "curl: (7) Failed to connect to 192.168.56.10 port 80: No route to host"
+    "salida": "curl: (7) Failed to connect to 192.168.56.10 port 80: No route to host\nPista: Esa red no es accesible desde este equipo. La red del laboratorio solo responde desde el servidor web01."
    },
    {
     "cmd": "curl -I https://example.com",
@@ -2951,7 +2951,7 @@
    },
    {
     "cmd": "bash hola.sh",
-    "salida": "bash: hola.sh: No such file or directory"
+    "salida": "bash: hola.sh: No such file or directory\nPista: La ruta no existe o está mal escrita. Mira qué hay en la carpeta actual con ls."
    },
    {
     "cmd": "bash -c \"echo hola\"",
@@ -3239,11 +3239,11 @@
    },
    {
     "cmd": "ls documentos",
-    "salida": "ls: cannot access 'documentos': No such file or directory"
+    "salida": "ls: cannot access 'documentos': No such file or directory\nPista: La ruta no existe o está mal escrita. Mira qué hay en la carpeta actual con ls."
    },
    {
     "cmd": "comandoquenoexiste",
-    "salida": "bash: comandoquenoexiste: command not found"
+    "salida": "bash: comandoquenoexiste: command not found\nPista: El comando no existe aquí. Escribe help para ver los disponibles o man <comando> para su manual."
    },
    {
     "cmd": "pwd",
@@ -3375,7 +3375,7 @@
    },
    {
     "cmd": "ls no_existe > ejemplos/vacio2.txt",
-    "salida": "ls: cannot access 'no_existe': No such file or directory"
+    "salida": "ls: cannot access 'no_existe': No such file or directory\nPista: La ruta no existe o está mal escrita. Mira qué hay en la carpeta actual con ls."
    },
    {
     "cmd": "ls Documentos | wc -l",
@@ -3451,7 +3451,7 @@
    },
    {
     "cmd": "cat /var/log/syslog",
-    "salida": "cat: /var/log/syslog: Permission denied"
+    "salida": "cat: /var/log/syslog: Permission denied\nPista: No tienes permiso para esta acción. Revisa dueño y permisos con ls -l; para cambios de administrador usa sudo."
    },
    {
     "cmd": "sudo cat /var/log/syslog",
@@ -3463,7 +3463,7 @@
    },
    {
     "cmd": "./ejemplos/saluda.sh",
-    "salida": "bash: ./ejemplos/saluda.sh: Permission denied"
+    "salida": "bash: ./ejemplos/saluda.sh: Permission denied\nPista: No tienes permiso para esta acción. Revisa dueño y permisos con ls -l; para cambios de administrador usa sudo."
    },
    {
     "cmd": "chmod +x ejemplos/saluda.sh",
@@ -3495,7 +3495,7 @@
    },
    {
     "cmd": "ls no_existe",
-    "salida": "ls: cannot access 'no_existe': No such file or directory"
+    "salida": "ls: cannot access 'no_existe': No such file or directory\nPista: La ruta no existe o está mal escrita. Mira qué hay en la carpeta actual con ls."
    },
    {
     "cmd": "echo $?",
@@ -3507,7 +3507,7 @@
    },
    {
     "cmd": "ls no_existe || echo \"falló, pero seguimos\"",
-    "salida": "ls: cannot access 'no_existe': No such file or directory\nfalló, pero seguimos"
+    "salida": "ls: cannot access 'no_existe': No such file or directory\nPista: La ruta no existe o está mal escrita. Mira qué hay en la carpeta actual con ls.\nfalló, pero seguimos"
    },
    {
     "cmd": "for f in ejemplos/*.txt; do echo \"Archivo: $f\"; done",
@@ -3551,7 +3551,7 @@
    },
    {
     "cmd": "kill 812",
-    "salida": "bash: kill: (812) - Operation not permitted"
+    "salida": "bash: kill: (812) - Operation not permitted\nPista: No tienes permiso para esta acción. Revisa dueño y permisos con ls -l; para cambios de administrador usa sudo."
    },
    {
     "cmd": "df -h",
@@ -4385,11 +4385,11 @@
   "lineas": [
    {
     "cmd": "cat noexiste",
-    "salida": "cat: noexiste: No such file or directory"
+    "salida": "cat: noexiste: No such file or directory\nPista: La ruta no existe o está mal escrita. Mira qué hay en la carpeta actual con ls."
    },
    {
     "cmd": "cd /nada",
-    "salida": "bash: cd: /nada: No such file or directory"
+    "salida": "bash: cd: /nada: No such file or directory\nPista: La ruta no existe o está mal escrita. Mira qué hay en la carpeta actual con ls."
    },
    {
     "cmd": "ls -l",
@@ -4417,15 +4417,15 @@
    },
    {
     "cmd": "rm -r nada",
-    "salida": "rm: cannot remove 'nada': No such file or directory"
+    "salida": "rm: cannot remove 'nada': No such file or directory\nPista: La ruta no existe o está mal escrita. Mira qué hay en la carpeta actual con ls."
    },
    {
     "cmd": "chmod 000 tareas.txt",
-    "salida": "chmod: cannot access 'tareas.txt': No such file or directory"
+    "salida": "chmod: cannot access 'tareas.txt': No such file or directory\nPista: La ruta no existe o está mal escrita. Mira qué hay en la carpeta actual con ls."
    },
    {
     "cmd": "cat tareas.txt",
-    "salida": "cat: tareas.txt: No such file or directory"
+    "salida": "cat: tareas.txt: No such file or directory\nPista: La ruta no existe o está mal escrita. Mira qué hay en la carpeta actual con ls."
    },
    {
     "cmd": "ls *.txt",
@@ -4437,7 +4437,7 @@
    },
    {
     "cmd": "nadacomando",
-    "salida": "bash: nadacomando: command not found"
+    "salida": "bash: nadacomando: command not found\nPista: El comando no existe aquí. Escribe help para ver los disponibles o man <comando> para su manual."
    },
    {
     "cmd": "echo $HOME",

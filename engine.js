@@ -1828,7 +1828,7 @@ function exec(st, se, line) {
   }
   if (ctx.exit) { se.frames.pop(); if (!se.frames.length) { se.frames.push(newFrame(se.type)); ctx.reset = true; } }
   if (ctx.push) se.frames.push(ctx.push);
-  return { out: ctx.out, clear: ctx.clear, color: ctx.color, title: ctx.title, reset: !!ctx.reset, job: ctx.job || null };
+  return { out: ctx.out, error: !!ctx.err, clear: ctx.clear, color: ctx.color, title: ctx.title, reset: !!ctx.reset, job: ctx.job || null };
 }
 
 function complete(st, se, line) {

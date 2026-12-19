@@ -1,0 +1,14 @@
+{
+  "name": "simulador-terminal",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Simulador de terminal para practicar CMD, PowerShell, Linux y administración de servidores.",
+  "scripts": {
+    "test": "node test.js && node test-linux.js && node test-lecciones.js && node test-comandos.js && node test-vfs.js && node test-golden.js && node test-catalogo.js && node test-parser.js && node test-red.js && node test-escenarios.js && node test-laboratorio.js && node test-herramientas.js && node test-app.js",
+    "test:navegador": "node test-navegador.js"
+  },
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "playwright-core": "^1.66.1"
+  }
+}
