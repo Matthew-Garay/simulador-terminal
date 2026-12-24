@@ -104,9 +104,33 @@ function servidor() {
     const etiqueta = await pagina.textContent('#examen');
     assert(/Iniciar examen/.test(etiqueta), `el examen sigue activo: ${etiqueta}`);
 
-    // 8) Sin errores de página durante la prueba.
+    // 8) Móvil: la barra de teclas sustituye a Tab, ↑, Ctrl+C y escribe símbolos; nada se sale de la pantalla.
+    const movil = await navegador.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+    movil.on('pageerror', e => errores.push('pageerror (móvil): ' + e.message));
+    await movil.goto(url, { waitUntil: 'load' });
+    assert(await movil.isVisible('.mkeys'), 'la barra de teclas no se ve en el móvil');
+    assert(!(await movil.isVisible('.status .keys')), 'los atajos de teclado siguen visibles en el móvil');
+    const tecla = etiqueta => movil.tap(`.mkeys [aria-label="${etiqueta}"]`);
+    await movil.fill('#scr-cmd input', 'cd Docu');
+    await tecla('Autocompletar (Tab)');
+    assert.strictEqual(await movil.inputValue('#scr-cmd input'), 'cd Documentos', 'el botón Tab no autocompleta');
+    await tecla('Ejecutar (Enter)');
+    assert.strictEqual(await movil.textContent('#scr-cmd .pr'), 'C:\\Users\\Alumno\\Documentos>', 'el botón ⏎ no ejecuta');
+    await tecla('Comando anterior');
+    assert.strictEqual(await movil.inputValue('#scr-cmd input'), 'cd Documentos', 'el botón ↑ no recupera el comando');
+    await movil.fill('#scr-cmd input', 'cd ..');
+    await tecla('Barra invertida');
+    assert.strictEqual(await movil.inputValue('#scr-cmd input'), 'cd ..\\', 'el botón \\ no escribe');
+    await tecla('Cancelar (Ctrl+C)');
+    assert.strictEqual(await movil.inputValue('#scr-cmd input'), '', 'el botón Ctrl+C no cancela');
+    assert.strictEqual(await movil.evaluate(() => document.activeElement && document.activeElement.matches('#scr-cmd input')), true, 'los botones quitan el foco del campo');
+    const ancho = await movil.evaluate(() => [document.documentElement.scrollWidth, innerWidth]);
+    assert(ancho[0] <= ancho[1], `la página se sale por la derecha en el móvil: ${ancho}`);
+    await movil.close();
+
+    // 9) Sin errores de página durante la prueba.
     assert.deepStrictEqual(errores, [], 'errores de página');
-    console.log('test-navegador: carga, 4 consolas, referencia, reto, importación, diagnóstico, examen y sin errores de página');
+    console.log('test-navegador: carga, 4 consolas, referencia, reto, importación, diagnóstico, examen, barra del móvil y sin errores de página');
   } finally {
     await navegador.close();
     srv.close();

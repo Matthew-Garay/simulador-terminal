@@ -91,6 +91,12 @@ kbd{font:11px var(--mono);background:var(--soft);border:1px solid var(--line-2);
 .status kbd{background:#2a2a2a;border-color:#3a3a3a;color:#e6e6e6}
 .status .keys{display:flex;flex-wrap:wrap;gap:3px 6px;align-items:center}
 .lbl-corto{display:none}
+.mkeys{display:none;gap:6px;padding:8px;background:#161616;border-top:1px solid #000;overflow-x:auto;scrollbar-width:none}
+.mkeys button{flex:none;min-width:44px;min-height:44px;padding:0 12px;border:1px solid #3a3a3a;border-radius:8px;background:#2a2a2a;color:#e6e6e6;font:600 15px var(--mono);touch-action:manipulation;cursor:pointer}
+.mkeys button:active{background:#3a3a3a}
+.mkeys button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.mkeys .go{margin-left:auto;background:#e6e6e6;color:#111;border-color:#e6e6e6}
+@media(pointer:coarse),(max-width:700px){.mkeys{display:flex}}
 @media(max-width:700px){.screen{font-size:13.5px;padding:10px 12px}.line input{font-size:16px}.status .keys{display:none}.bar button{flex:1 1 0;justify-content:center;gap:6px;padding:0 6px;min-height:48px;font-size:13px}.bar .lbl{display:none}.bar .lbl-corto{display:inline}}
 @media(max-width:400px){.bar .ic{display:none}}
 
@@ -268,6 +274,23 @@ details.sol>summary{cursor:pointer;font-weight:600;min-height:36px;display:flex;
     <div class="status">
       <span><span id="st-shell">Símbolo del sistema</span> · <span id="st-runs">0 comandos en esta sesión</span></span>
       <span class="keys"><kbd>↑</kbd><kbd>↓</kbd> historial <kbd>Tab</kbd> completa <kbd>Ctrl</kbd>+<kbd>L</kbd> limpia <kbd>Ctrl</kbd>+<kbd>C</kbd> cancela</span>
+    </div>
+    <div class="mkeys" role="toolbar" aria-label="Teclas de la consola">
+      <button type="button" data-k="Tab" aria-label="Autocompletar (Tab)">Tab</button>
+      <button type="button" data-k="ArrowUp" aria-label="Comando anterior">↑</button>
+      <button type="button" data-k="ArrowDown" aria-label="Comando siguiente">↓</button>
+      <button type="button" data-i="\" aria-label="Barra invertida">\</button>
+      <button type="button" data-i="/" aria-label="Barra">/</button>
+      <button type="button" data-i="|" aria-label="Tubería">|</button>
+      <button type="button" data-i="$" aria-label="Dólar">$</button>
+      <button type="button" data-i="-" aria-label="Guion">-</button>
+      <button type="button" data-i='"' aria-label="Comillas">"</button>
+      <button type="button" data-i="%" aria-label="Porcentaje">%</button>
+      <button type="button" data-i="~" aria-label="Virgulilla">~</button>
+      <button type="button" data-i="{ }" aria-label="Llaves">{ }</button>
+      <button type="button" data-k="ctrl-c" aria-label="Cancelar (Ctrl+C)">Ctrl+C</button>
+      <button type="button" data-k="ctrl-l" aria-label="Limpiar la pantalla">Limpiar</button>
+      <button type="button" class="go" data-k="Enter" aria-label="Ejecutar (Enter)">⏎</button>
     </div>
   </section>
 

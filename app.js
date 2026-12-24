@@ -46,8 +46,13 @@ const save = () => {
     localStorage.setItem(KEY, JSON.stringify({ fs: st.fs, env: st.env, done: st.done, red: st.red, procs: st.procs }));
     localStorage.setItem(KEY_LIN, JSON.stringify({ fs: lst.fs, env: lst.env, done: lst.done, procs: lst.procs, red: lst.red }));
     localStorage.setItem(KEY_SRV, JSON.stringify({ fs: sst.fs, env: sst.env, done: sst.done, procs: sst.procs, red: sst.red, servicios: sst.servicios }));
-  } catch (e) {}
+    avisoGuardado = false;
+  } catch (e) {
+    // Una vez por fallo seguido, para no repetirlo en cada comando.
+    if (!avisoGuardado) { avisoGuardado = true; print(cur, [{ t: '[Aviso] No se pudo guardar el disco en este navegador (sin espacio o bloqueado). Si cierras la página, perderás los cambios. Usa Exportar para guardarlo en un archivo.', c: 'err' }]); }
+  }
 };
+let avisoGuardado = false;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const md = s => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>');
 const doneEx = (sh, x) => (sh === 'srv' ? !!sst.done[x.id] : sh === 'lin' ? !!lst.done[x.id] : !!st.done[x.id]);
@@ -151,39 +156,54 @@ for (const s of Object.values(S)) {
   s.scr.addEventListener('click', () => { if (getSelection().isCollapsed) s.inp.focus({ preventScroll: true }); });
   s.inp.addEventListener('input', () => { s.comp = null; });
   s.inp.addEventListener('keydown', e => {
-    const h = s.se.hist, inp = s.inp;
-    // Con un trabajo en marcha, Ctrl+C lo para y Enter no lanza otro comando.
-    if (s.job && e.ctrlKey && /^c$/i.test(e.key)) { e.preventDefault(); cancelarTrabajo(s); return; }
-    if (s.job && e.key === 'Enter') { e.preventDefault(); return; }
-    if (e.key === 'Enter') {
-      e.preventDefault();
-      const v = inp.value; inp.value = ''; s.hi = null; s.comp = null;
-      run(s, v);
-    } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
-      if (!h.length) return;
-      e.preventDefault();
-      if (s.hi === null) { s.draft = inp.value; s.hi = h.length; }
-      s.hi = Math.max(0, Math.min(h.length, s.hi + (e.key === 'ArrowUp' ? -1 : 1)));
-      inp.value = s.hi === h.length ? s.draft : h[s.hi];
-      inp.setSelectionRange(inp.value.length, inp.value.length);
-    } else if (e.key === 'Tab') {
-      e.preventDefault();
-      if (!s.comp) s.comp = { list: isLin(s) ? LIN.complete(discoDe(s), s.se, inp.value) : CMD.complete(st, s.se, inp.value), i: -1 };
-      const c = s.comp;
-      if (!c.list.length) return;
-      c.i = (c.i + (e.shiftKey ? -1 : 1) + c.list.length) % c.list.length;
-      inp.value = c.list[c.i];
-    } else if (e.ctrlKey && (e.key === 'l' || e.key === 'L')) {
-      e.preventDefault(); s.out.textContent = ''; refresh(s);
-    } else if (e.ctrlKey && (e.key === 'c' || e.key === 'C') && inp.selectionStart === inp.selectionEnd) {
-      e.preventDefault();
-      print(s, [{ t: eng(s).prompt(s.se) + inp.value + '^C' }]);
-      inp.value = ''; s.comp = null;
-      if (!isLin(s)) CMD.top(s.se).pending = null;
-      refresh(s);
-    } else if (e.key === 'Escape') { inp.value = ''; s.comp = null; }
+    const k = e.ctrlKey && /^[lc]$/i.test(e.key) ? 'ctrl-' + e.key.toLowerCase() : e.key;
+    if (k === 'ctrl-c' && !s.job && s.inp.selectionStart !== s.inp.selectionEnd) return; // con texto marcado, Ctrl+C copia
+    if (accion(s, k, e.shiftKey)) e.preventDefault();
   });
 }
+// Una acción de consola; la usan el teclado y los botones del móvil. Devuelve true si la atendió.
+function accion(s, k, shift) {
+  const h = s.se.hist, inp = s.inp;
+  // Con un trabajo en marcha (ping -t), Ctrl+C lo para y Enter no lanza otro comando.
+  if (s.job && k === 'ctrl-c') { cancelarTrabajo(s); return true; }
+  if (s.job && k === 'Enter') return true;
+  if (k === 'Enter') { const v = inp.value; inp.value = ''; s.hi = null; s.comp = null; run(s, v); }
+  else if (k === 'ArrowUp' || k === 'ArrowDown') {
+    if (!h.length) return false;
+    if (s.hi === null) { s.draft = inp.value; s.hi = h.length; }
+    s.hi = Math.max(0, Math.min(h.length, s.hi + (k === 'ArrowUp' ? -1 : 1)));
+    inp.value = s.hi === h.length ? s.draft : h[s.hi];
+    inp.setSelectionRange(inp.value.length, inp.value.length);
+  } else if (k === 'Tab') {
+    if (!s.comp) s.comp = { list: isLin(s) ? LIN.complete(discoDe(s), s.se, inp.value) : CMD.complete(st, s.se, inp.value), i: -1 };
+    const c = s.comp;
+    if (c.list.length) { c.i = (c.i + (shift ? -1 : 1) + c.list.length) % c.list.length; inp.value = c.list[c.i]; }
+  } else if (k === 'ctrl-l') { s.out.textContent = ''; refresh(s); }
+  else if (k === 'ctrl-c') {
+    print(s, [{ t: eng(s).prompt(s.se) + inp.value + '^C' }]);
+    inp.value = ''; s.comp = null;
+    if (!isLin(s)) CMD.top(s.se).pending = null;
+    refresh(s);
+  } else if (k === 'Escape') { inp.value = ''; s.comp = null; }
+  else return false;
+  return true;
+}
+// Barra de teclas del móvil: Tab, flechas, Ctrl+C y los símbolos difíciles de teclear.
+const teclas = document.querySelector('.mkeys');
+// Sin esto, tocar un botón quita el foco al campo y el teclado del móvil se cierra.
+['pointerdown', 'mousedown'].forEach(t => teclas.addEventListener(t, e => { if (e.target.closest('button')) e.preventDefault(); }));
+teclas.addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  const s = cur, i = s.inp;
+  if (b.dataset.k) accion(s, b.dataset.k, false);
+  else {
+    i.setRangeText(b.dataset.i, i.selectionStart, i.selectionEnd, 'end');
+    if (b.dataset.i === '{ }') i.setSelectionRange(i.selectionStart - 1, i.selectionStart - 1); // cursor dentro de las llaves
+    s.comp = null;
+  }
+  i.focus({ preventScroll: true });
+});
 document.querySelector('.bar').addEventListener('keydown', e => {
   if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
   const i = ORDER.indexOf(cur.t), n = S[ORDER[(i + (e.key === 'ArrowRight' ? 1 : ORDER.length - 1)) % ORDER.length]];

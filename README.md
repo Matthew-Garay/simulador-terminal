@@ -14,6 +14,7 @@ Sandbox multi-shell seguro para entrenar administración, soporte y diagnóstico
   - Scripts ejecutables con `./archivo.sh`, que necesitan `chmod +x`.
   - No simulado: `$(…)`, `break`, `continue`, procesos en segundo plano `&` y redirección de otros descriptores.
 - **Servidor web01:** `systemctl` (status, start, stop, restart, enable, disable, is-active; con `sudo` para cambiar estados), `journalctl` (`-u`, `-n`, `-p err`), `ss -tulnp`, `nmap` (`-p`, `-sn`, `-pN`) sobre la red del laboratorio y registros reales de `/var/log/auth.log`, `/var/log/nginx/error.log` y la configuración de nginx y sshd.
+- **Expresiones de PowerShell:** comparaciones sueltas (`5 -gt 3` da `True`), unir con `+` (`"Hola " + $nombre`), listas (`$a = 1,2,3`, `$a[0]`, `$a.Count`, `@(...)`) y `$?`. En CMD, `dir /s` y error con modificadores que no existen, como el real.
 - **Redes en CMD y PowerShell:** `ping` (con `-t` y Ctrl+C), `tracert`, `nslookup`, `netstat`, `attrib`, `ipconfig`, `Test-Connection`, `Resolve-DnsName` y `Stop-Process` (con procesos protegidos).
 - **Lecciones paso a paso** (27): 11 de Linux, 6 de CMD, 6 de PowerShell y 4 del servidor. Cada paso con comando trae un botón **Escribir en la consola**.
 - **32 ejercicios** (15 de Linux, 13 de CMD/PowerShell y 4 del servidor), que se marcan solos cuando el disco queda como piden. Con los 9 escenarios, la cabecera cuenta **41 retos**.
@@ -22,6 +23,7 @@ Sandbox multi-shell seguro para entrenar administración, soporte y diagnóstico
 - **Equivalencias:** 28 filas que comparan CMD, PowerShell y Linux por navegación, texto, sistema, red y archivos (`datos/equivalencias.json`).
 - **Modo sin ayuda:** oculta la sintaxis y, en los retos, las pistas y la solución.
 - **Tema claro u oscuro,** panel de sintaxis plegable y un acento de color por consola.
+- **En el móvil,** una barra de teclas con Tab, ↑, ↓, Ctrl+C, Limpiar, ⏎ y los símbolos difíciles de teclear (`\ / | $ - " % ~ { }`).
 
 ## Cómo aprender con él
 

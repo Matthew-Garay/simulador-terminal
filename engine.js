@@ -241,29 +241,44 @@ C.cd = (ctx, a) => {
   ctx.fr.cwd = canon(ctx.fs, parts);
 };
 C.dir = (ctx, a) => {
-  const { fs, o } = ctx, sw = switches(a), bare = sw.has('b');
+  const { fs, o } = ctx, sw = switches(a), bare = sw.has('b'), rec = sw.has('s');
   const p = plain(a).join(' ') || '.';
   const parts = resolve(ctx.fr.cwd, p);
   if (!parts) return ctx.e('El sistema no puede encontrar la unidad especificada.');
-  const node = walk(fs, parts);
-  let list, dirParts, isDir = node && node.d;
-  if (isDir) { dirParts = canon(fs, parts); list = kids(node); }
+  const node = walk(fs, parts), all = !!(node && node.d);
+  let base, match = () => true;
+  if (all) base = canon(fs, parts);
   else {
     const par = parent(fs, parts);
     if (!par || !par.d) return ctx.e(NOPATH);
     const last = parts[parts.length - 1], re = hasWild(last) ? wildRe(last) : null;
-    list = kids(par).filter(k => (re ? re.test(k.n) : lc(k.n) === lc(last)));
-    dirParts = canon(fs, parts.slice(0, -1));
+    match = k => (re ? re.test(k.n) : lc(k.n) === lc(last));
+    base = canon(fs, parts.slice(0, -1));
   }
-  const head = () => { o(' El volumen de la unidad C no tiene etiqueta.'); o(' El número de serie del volumen es: ' + SERIAL); o(''); o(' Directorio de ' + pstr(dirParts)); o(''); };
-  if (!list.length && !isDir) { if (!bare) head(); return ctx.e('No se encuentra el archivo'); }
-  if (bare) return list.forEach(k => o(k.n));
+  // Una sección por carpeta; con /s también cada subcarpeta.
+  const secs = [];
+  const visit = dp => {
+    const n = walk(fs, dp), ks = kids(n), hit = ks.filter(match);
+    if (hit.length || (all && dp === base)) secs.push([dp, n, hit]);
+    if (rec) ks.filter(k => k.d).forEach(k => visit([...dp, k.n]));
+  };
+  visit(base);
+  const head = () => { o(' El volumen de la unidad C no tiene etiqueta.'); o(' El número de serie del volumen es: ' + SERIAL); o(''); };
+  if (!secs.length) { if (!bare) { head(); o(' Directorio de ' + pstr(base)); o(''); } return ctx.e('No se encuentra el archivo'); }
+  if (bare) return secs.forEach(([dp, , hit]) => hit.forEach(k => o(rec ? pstr([...dp, k.n]) : k.n)));
   head();
-  const rows = isDir && dirParts.length ? [{ n: '.', d: 1, m: node.m }, { n: '..', d: 1, m: node.m }, ...list] : list;
-  for (const k of rows) o(`${fdate(k.m)}  ${ftime(k.m)}${k.d ? '    <DIR>          ' : thou(size(k)).padStart(18) + ' '}${k.n}`);
-  const files = list.filter(k => !k.d);
-  o(`${String(files.length).padStart(16)} archivos ${thou(files.reduce((s, k) => s + size(k), 0)).padStart(14)} bytes`);
-  o(`${String(rows.length - files.length).padStart(16)} dirs ${thou(FREE).padStart(18)} bytes libres`);
+  let tf = 0, tb = 0, td = 0;
+  for (const [dp, n, hit] of secs) {
+    o(' Directorio de ' + pstr(dp)); o('');
+    const rows = all && dp.length ? [{ n: '.', d: 1, m: n.m }, { n: '..', d: 1, m: n.m }, ...hit] : hit;
+    for (const k of rows) o(`${fdate(k.m)}  ${ftime(k.m)}${k.d ? '    <DIR>          ' : thou(size(k)).padStart(18) + ' '}${k.n}`);
+    const files = hit.filter(k => !k.d), bytes = files.reduce((t, k) => t + size(k), 0);
+    tf += files.length; tb += bytes; td += rows.length - files.length;
+    o(`${String(files.length).padStart(16)} archivos ${thou(bytes).padStart(14)} bytes`);
+    if (rec) o('');
+  }
+  if (rec) { o('     Total de archivos listados:'); o(`${String(tf).padStart(16)} archivos ${thou(tb).padStart(14)} bytes`); }
+  o(`${String(td).padStart(16)} dirs ${thou(FREE).padStart(18)} bytes libres`);
 };
 C.md = (ctx, a) => {
   if (!a.length) return ctx.e(SYNTAX);
@@ -841,6 +856,8 @@ function expandPct(ctx, line) {
   });
 }
 function runCmdLine(ctx, line) { runCmdChain(ctx, expandPct(ctx, line)); }
+// Modificadores de los comandos sencillos; otro cualquiera da error, como en CMD (los demás comandos validan los suyos).
+const SWITCHES = { dir: ['b', 's'], rd: ['s', 'q'], del: ['q', 'f'], tree: ['f'], find: ['v', 'c', 'n', 'i'], cd: ['d'], date: ['t'], time: ['t'], md: [], ren: [], type: [], sort: [], more: [] };
 const MAX_LOOP = 10000, TOO_MANY = 'Bucle detenido: demasiadas vueltas (más de 10.000). Revisa los límites del bucle.';
 // FOR %i IN (conjunto) DO comando  ·  /L (inicio,paso,fin)  ·  /D solo carpetas
 function runFor(ctx, line) {
@@ -866,10 +883,11 @@ function runFor(ctx, line) {
   }
   const re = new RegExp('%%?' + v.replace(/%/g, ''), 'g');
   for (const it of items) {
+    if ((ctx.steps = (ctx.steps || 0) + 1) > MAX_LOOP) { ctx.halt = true; return ctx.e(TOO_MANY); }
     const cmd = body.replace(re, it);
     if (!cmd.startsWith('@')) { ctx.o(''); ctx.o(pstr(ctx.fr.cwd) + '>' + cmd); }
     runCmdChain(ctx, cmd);
-    if (ctx.exit || ctx.push || ctx.fr.pending) break;
+    if (ctx.exit || ctx.push || ctx.fr.pending || ctx.halt) break;
   }
 }
 // IF [/I] [NOT] EXIST ruta | a==b | a EQU/NEQ/LSS/LEQ/GTR/GEQ b  comando  [ELSE comando]
@@ -916,7 +934,7 @@ function runCmdChain(ctx, line) {
   for (const { s, sep } of splitTop(line, ['&&', '||', '&'], false)) {
     if ((prev === '&&' && !ok) || (prev === '||' && ok)) { prev = sep; continue; }
     ok = runCmdPipe(ctx, s); prev = sep;
-    if (ctx.exit || ctx.push || ctx.fr.pending) break;
+    if (ctx.exit || ctx.push || ctx.fr.pending || ctx.halt) break;
   }
 }
 function runCmdPipe(ctx, s) {
@@ -955,7 +973,10 @@ function runCmdSimpleCore(ctx, s, input, piped) {
   const args = tokenize(rest, false).map(t => t.v);
   const prevBuf = ctx.buf, cap = r.file || piped ? [] : prevBuf;
   ctx.buf = cap; ctx.err = false; ctx.quiet = !!r.errNull;
-  if (args.includes('/?') && CMD_HELP[name]) C.help(ctx, [name]); else fn(ctx, args, rest, input);
+  const bad = SWITCHES[name] && [...switches(args)].find(x => x !== '?' && !SWITCHES[name].includes(x));
+  if (bad) ctx.e(`Modificador no válido - "${bad}".`);
+  else if (args.includes('/?') && CMD_HELP[name]) C.help(ctx, [name]);
+  else fn(ctx, args, rest, input);
   ctx.buf = prevBuf; ctx.quiet = false;
   if (r.file) writeOut(ctx, r.file, cap.map(x => x.t), r.append);
   return piped ? cap.map(x => x.t) : !ctx.err;
@@ -1028,17 +1049,50 @@ function getVar(ctx, name, cur) {
   return ctx.fr.vars[n];
 }
 const STR_METHODS = { toupper: s => String(s).toUpperCase(), tolower: s => String(s).toLowerCase(), trim: s => String(s).trim(), tostring: s => fmtCell(s) };
+const PROPS = '((?:\\.\\w+(?:\\(\\))?|\\[-?\\d+\\])*)';
+const CMP_RE = /(^|\s)(-not|-and|-or|-eq|-ne|-gt|-ge|-lt|-le|-like|-notlike|-match|-notmatch|-contains)\s/i;
+// Texto fuera de comillas, paréntesis y llaves (lo de dentro pasa a espacios).
+function topText(s) {
+  let q = null, d = 0, out = '';
+  for (const ch of s) {
+    if (q) { if (ch === q) q = null; out += ' '; continue; }
+    if (ch === '"' || ch === "'") { q = ch; out += ' '; continue; }
+    if (ch === '(' || ch === '{') d++;
+    out += d ? ' ' : ch;
+    if ((ch === ')' || ch === '}') && d) d--;
+  }
+  return out;
+}
+const toArr = v => (Array.isArray(v) ? v : v == null ? [] : [v]);
 function evalExpr(ctx, s, cur) {
   s = s.trim();
   if (s === '$?') return ctx.st.exito !== false;
   let m;
-  if ((m = /^\(([\s\S]*)\)((?:\.\w+(?:\(\))?)*)$/.exec(s)) && balanced(m[1])) return chain(evalPs(ctx, m[1], cur), m[2]);
+  // Precedencia de PowerShell: comparación < suma < coma.
+  if (CMP_RE.test(topText(s))) return evalCond(ctx, s, cur);
+  const plus = splitTop(s, ['+'], true).map(x => x.s.trim());
+  if (plus.length > 1 && plus.every(Boolean)) {
+    let acc = evalExpr(ctx, plus[0], cur);
+    for (const t of plus.slice(1)) {
+      const v = evalExpr(ctx, t, cur);
+      if (Array.isArray(acc)) acc = acc.concat(v);
+      else if (typeof acc === 'number') { if (Array.isArray(v) || isNaN(Number(v))) throw new PsErr('', `No se puede convertir el valor "${fmtCell(v)}" en un número.`); acc += Number(v); }
+      else acc = fmtCell(acc) + fmtCell(v);
+    }
+    return acc;
+  }
+  const list = splitTop(s, [','], true).map(x => x.s.trim());
+  if (list.length > 1 && list.every(Boolean)) return list.map(x => evalExpr(ctx, x, cur));
+  if (/^@\{/.test(s)) throw new PsErr('', 'El simulador todavía no admite tablas (@{ clave = valor }). Usa variables sueltas o listas: $a = 1,2,3');
+  if ((m = new RegExp('^@\\(([\\s\\S]*)\\)' + PROPS + '$').exec(s)) && balanced(m[1])) return chain(m[1].trim() ? toArr(evalPs(ctx, m[1], cur)) : [], m[2]);
+  if ((m = new RegExp('^\\(([\\s\\S]*)\\)' + PROPS + '$').exec(s)) && balanced(m[1])) return chain(evalPs(ctx, m[1], cur), m[2]);
   if (/^'[\s\S]*'$/.test(s)) return s.slice(1, -1).replace(/''/g, "'");
   if (/^"[\s\S]*"$/.test(s)) return expandStr(ctx, s.slice(1, -1), cur);
   if ((m = /^(-?\d+|\$\w+)\s*\.\.\s*(-?\d+|\$\w+)$/.exec(s))) {
     const [a, b] = [m[1], m[2]].map(x => Number(evalExpr(ctx, x, cur)));
     if (!Number.isInteger(a) || !Number.isInteger(b)) throw new PsErr('', 'Los dos extremos de un rango (1..5) deben ser números enteros.');
     if (Math.abs(b - a) >= MAX_LOOP) throw new PsErr('', 'El rango es demasiado grande para el simulador (máximo 10.000 elementos).');
+    if ((ctx.cells = (ctx.cells || 0) + Math.abs(b - a) + 1) > MAX_LOOP * 10) throw new PsErr('', 'Demasiados elementos en una sola orden (más de 100.000). ¿Hay un rango dentro de un bucle?');
     return Array.from({ length: Math.abs(b - a) + 1 }, (_, i) => (a <= b ? a + i : a - i));
   }
   if (/^\d[\d\s+\-*/%().kmgb]*$/i.test(s) || /^[(-][\d\s+\-*/%().]*$/.test(s)) {
@@ -1047,7 +1101,7 @@ function evalExpr(ctx, s, cur) {
     if (typeof v === 'number') return v;
   }
   if ((m = /^\$env:(\w+)$/i.exec(s))) return getEnv(ctx.st.env, m[1]);
-  if ((m = /^\$(\w+)((?:\.\w+(?:\(\))?)*)$/.exec(s))) return chain(getVar(ctx, m[1], cur), m[2]);
+  if ((m = new RegExp('^\\$(\\w+)' + PROPS + '$').exec(s))) return chain(getVar(ctx, m[1], cur), m[2]);
   if (/\$/.test(s) && /[+\-*/%]/.test(s) && /^[\w\s+\-*/%().$]+$/.test(s)) {
     let bad = false;
     const num = s.replace(/\$(\w+)((?:\.\w+)*)/g, (x, n, pr) => { const v = chain(getVar(ctx, n, cur), pr); if (typeof v === 'number' || (typeof v === 'string' && v.trim() !== '' && !isNaN(v))) return '(' + v + ')'; bad = true; return x; });
@@ -1057,11 +1111,11 @@ function evalExpr(ctx, s, cur) {
       if (typeof v === 'number') return v;
     }
   }
-  if ((m = /^\$(\w+)\s*\+\s*(.+)$/.exec(s))) { const a = getVar(ctx, m[1], cur), b = evalExpr(ctx, m[2], cur); return typeof a === 'number' && typeof b === 'number' ? a + b : fmtCell(a) + fmtCell(b); }
   return s;
 }
 function chain(v, props) {
-  for (const p of (props.match(/\.\w+(?:\(\))?/g) || [])) {
+  for (const p of (props.match(/\.\w+(?:\(\))?|\[-?\d+\]/g) || [])) {
+    if (p[0] === '[') { const i = +p.slice(1, -1), arr = Array.isArray(v) || typeof v === 'string' ? v : [v]; v = arr[i < 0 ? arr.length + i : i]; continue; }
     const name = p.slice(1).replace('()', '');
     if (p.endsWith('()')) { const f = STR_METHODS[lc(name)]; if (!f) throw new PsErr('', `El método '${name}' no está disponible en el simulador.`); v = f(v); }
     else v = Array.isArray(v) && !['count', 'length'].includes(lc(name)) ? v.map(x => prop(x, name)) : prop(v, name);
@@ -1090,7 +1144,7 @@ function evalOne(ctx, s, cur) {
   if (m) return cmp(evalExpr(ctx, m[1], cur), m[2], evalExpr(ctx, m[3], cur));
   return truthy(isExpr(s) ? evalExpr(ctx, s, cur) : evalPs(ctx, s, cur));
 }
-const isExpr = s => /^(\$|'|"|\(|\d|-\d)/.test(s.trim());
+const isExpr = s => /^(\$|'|"|\(|\d|-\d|@[({]|-not\s|!)/i.test(s.trim());
 function evalPs(ctx, s, cur) {
   if (splitTop(s, ['|'], true).length === 1 && isExpr(s)) return evalExpr(ctx, s, cur);
   const out = runPipeline(ctx, s);
@@ -1801,7 +1855,7 @@ const BANNER = {
 };
 function newFrame(type, cwd) { return { type, cwd: (cwd || HOME).slice(), vars: {}, pending: null }; }
 function createState(saved) {
-  if (saved && saved.fs && saved.fs.d) return { fs: saved.fs, env: saved.env || defaultEnv(), done: saved.done || {}, red: saved.red, procs: saved.procs };
+  if (saved && saved.fs && saved.fs.d && saved.fs.k && typeof saved.fs.k === 'object') return { fs: saved.fs, env: saved.env || defaultEnv(), done: saved.done || {}, red: saved.red, procs: saved.procs };
   return { fs: defaultFS(), env: defaultEnv(), done: {} };
 }
 function newSession(type) { return { frames: [newFrame(type)], hist: [], type }; }
@@ -1824,7 +1878,7 @@ function exec(st, se, line) {
   } else {
     if (line.trim()) se.hist.push(line);
     try { if (fr.type === 'cmd') runCmdLine(ctx, line); else runPsLine(ctx, line); }
-    catch (er) { ctx.e('Error interno del simulador: ' + er.message); }
+    catch (er) { ctx.e('Error interno del simulador: ' + er.message + '\nSi se repite, pulsa «Reiniciar discos».'); }
   }
   if (ctx.exit) { se.frames.pop(); if (!se.frames.length) { se.frames.push(newFrame(se.type)); ctx.reset = true; } }
   if (ctx.push) se.frames.push(ctx.push);

@@ -140,3 +140,42 @@ assert.equal(run(w, ic, 'for /l %n in (1,1,4) do @if %n GEQ 3 echo %n'), '3\n4')
 assert.match(run(w, ic, 'if exist'), /sintaxis/);
 assert.equal(run(w, wp, 'if (Test-Path Documentos) { "sí" } else { "no" }'), 'sí');
 console.log('OK: if');
+
+// --- Auditoría 2026-12-23 ---
+{
+  const au = E.createState(), ap = E.newSession('ps'), ac = E.newSession('cmd');
+  // comparaciones sueltas
+  assert.equal(run(au, ap, '5 -gt 3'), 'True');
+  assert.equal(run(au, ap, '$x = 5; $x -eq 6'), 'False');
+  assert.equal(run(au, ap, '"hola" -like "h*"'), 'True');
+  assert.equal(run(au, ap, '"a -eq b"'), 'a -eq b', 'el operador dentro de comillas es texto');
+  assert.equal(run(au, ap, '3 -gt 1 -and 2 -gt 5'), 'False');
+  // unir con +
+  assert.equal(run(au, ap, '"a" + "b"'), 'ab');
+  assert.equal(run(au, ap, '"Hola " + $env:USERNAME'), 'Hola Alumno');
+  assert.equal(run(au, ap, '$n = 2; "Vuelta " + $n'), 'Vuelta 2');
+  assert.equal(run(au, ap, '1 + 2'), '3');
+  assert.equal(run(au, ap, '"a+b"'), 'a+b');
+  // bucles anidados: un solo límite para toda la orden
+  const t0 = Date.now();
+  assert.match(run(au, ac, 'for /l %i in (1,1,9999) do @for /l %j in (1,1,9999) do @set X=1'), /demasiadas vueltas/);
+  assert.match(run(au, ap, '1..9999 | ForEach-Object { 1..9999 } | Measure-Object'), /demasiad/i);
+  assert.ok(Date.now() - t0 < 3000, 'los bucles anidados deben cortarse rápido');
+  assert.equal(run(au, ap, '(1..9999 | ForEach-Object { $_ }).Count'), '9999', 'un bucle grande normal sigue funcionando');
+  // listas
+  assert.equal(run(au, ap, '$a = 1,2,3; $a.Count'), '3');
+  assert.equal(run(au, ap, 'foreach ($c in "rojo","verde") { $c }'), 'rojo\nverde');
+  assert.equal(run(au, ap, '$a[0]; $a[-1]'), '1\n3');
+  assert.equal(run(au, ap, '$a += 4; $a.Count'), '4');
+  assert.equal(run(au, ap, '@(Get-ChildItem Documentos).Count'), '3');
+  assert.match(run(au, ap, '$h = @{a=1}'), /tablas/);
+  // dir /s y modificadores desconocidos
+  assert.match(run(au, ac, 'dir /s'), /Directorio de C:\\Users\\Alumno\\Documentos[\s\S]*Total de archivos listados/);
+  assert.equal(run(au, ac, 'dir /s /b *.txt'), ['Documentos\\apuntes.txt', 'Documentos\\tareas.txt', 'Escritorio\\leeme.txt'].map(x => 'C:\\Users\\Alumno\\' + x).join('\n'));
+  assert.match(run(au, ac, 'dir /x'), /Modificador no válido - "x"/);
+  assert.match(run(au, ac, 'rd /z algo'), /Modificador no válido/);
+  assert.equal(run(au, ac, 'echo /x'), '/x', 'echo no tiene modificadores');
+  // estado guardado roto → disco nuevo, no un error en cada orden
+  assert.match(run(E.createState({ fs: { d: 1 }, done: {} }), E.newSession('cmd'), 'dir'), /Documentos/);
+  console.log('OK: auditoría');
+}
