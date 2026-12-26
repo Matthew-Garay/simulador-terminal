@@ -104,7 +104,21 @@ function servidor() {
     const etiqueta = await pagina.textContent('#examen');
     assert(/Iniciar examen/.test(etiqueta), `el examen sigue activo: ${etiqueta}`);
 
-    // 8) Móvil: la barra de teclas sustituye a Tab, ↑, Ctrl+C y escribe símbolos; nada se sale de la pantalla.
+    // 8) Retos por niveles: la solución no aparece hasta la tercera pista.
+    await pagina.click('.menu [data-mode="ex"]');
+    await pagina.click('#chips [data-shell="win"]');
+    await pagina.click('#items .item');
+    assert(/Básico \d+\/\d+ · Intermedio \d+\/\d+ · Avanzado \d+\/\d+/.test(await pagina.textContent('#meta')), 'falta el progreso por niveles');
+    assert(/Básico/.test(await pagina.textContent('#doc .badge')), 'el ejercicio no muestra su nivel');
+    assert.strictEqual(await pagina.$('#doc .sol') === null, true, 'la solución se ve antes de las pistas');
+    for (let i = 1; i <= 3; i++) {
+      await pagina.click('#doc [data-pista]');
+      assert.strictEqual(await pagina.$$eval('#doc .pistas li', l => l.length), i, `no aparece la pista ${i}`);
+      if (i < 3) assert.strictEqual(await pagina.$('#doc .sol') === null, true, `la solución aparece tras ${i} pista(s)`);
+    }
+    assert(await pagina.isVisible('#doc .sol .ej'), 'tras la tercera pista no se ve la solución');
+
+    // 9) Móvil: la barra de teclas sustituye a Tab, ↑, Ctrl+C y escribe símbolos; nada se sale de la pantalla.
     const movil = await navegador.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
     movil.on('pageerror', e => errores.push('pageerror (móvil): ' + e.message));
     await movil.goto(url, { waitUntil: 'load' });
@@ -128,9 +142,9 @@ function servidor() {
     assert(ancho[0] <= ancho[1], `la página se sale por la derecha en el móvil: ${ancho}`);
     await movil.close();
 
-    // 9) Sin errores de página durante la prueba.
+    // 10) Sin errores de página durante la prueba.
     assert.deepStrictEqual(errores, [], 'errores de página');
-    console.log('test-navegador: carga, 4 consolas, referencia, reto, importación, diagnóstico, examen, barra del móvil y sin errores de página');
+    console.log('test-navegador: carga, 4 consolas, referencia, reto, importación, diagnóstico, examen, retos por niveles con pistas, barra del móvil y sin errores de página');
   } finally {
     await navegador.close();
     srv.close();

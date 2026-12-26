@@ -179,3 +179,26 @@ console.log('OK: if');
   assert.match(run(E.createState({ fs: { d: 1 }, done: {} }), E.newSession('cmd'), 'dir'), /Documentos/);
   console.log('OK: auditoría');
 }
+
+// --- Ejercicios por niveles, con tres pistas antes de la solución ---
+{
+  const L = require('./linux.js');
+  const NIVELES = ['Básico', 'Intermedio', 'Avanzado'];
+  const listas = { 'CMD/PowerShell': E.EXERCISES, Linux: L.EXERCISES, Servidor: L.EXERCISES_SERVIDOR };
+  for (const [nombre, lista] of Object.entries(listas)) {
+    for (const x of lista) {
+      assert.ok(NIVELES.includes(x.nivel), `${nombre} "${x.id}": nivel "${x.nivel}" no válido`);
+      assert.ok(Array.isArray(x.pistas) && x.pistas.length === 3 && x.pistas.every(p => typeof p === 'string' && p.trim().length > 15), `${nombre} "${x.id}": necesita 3 pistas con texto`);
+      for (const sol of [x.cmd, x.ps, x.lin].filter(Boolean)) {
+        assert.ok(x.pistas.every(p => !p.replace(/`/g, '').includes(sol)), `${nombre} "${x.id}": una pista contiene la solución entera`);
+      }
+      assert.ok(!/Pista:/i.test(x.text), `${nombre} "${x.id}": el enunciado no debe llevar pistas (van aparte)`);
+    }
+    // Los tres niveles aparecen en cada lista grande, y la lista empieza por lo básico.
+    if (lista.length > 5) {
+      assert.deepEqual([...new Set(lista.map(x => x.nivel))].sort(), [...NIVELES].sort(), `${nombre}: faltan niveles`);
+      assert.equal(lista[0].nivel, 'Básico', `${nombre}: el primer ejercicio debe ser básico`);
+    }
+  }
+  console.log('OK: niveles y pistas de los ejercicios');
+}

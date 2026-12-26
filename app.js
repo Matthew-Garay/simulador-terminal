@@ -227,7 +227,7 @@ function itemsFor() {
   const lista = ejerciciosDe(nav.shell);
   return lista.map(x => {
     const done = doneEx(nav.shell, x);
-    return { key: x.id, title: x.title, sub: done ? 'Completado' : 'Pendiente', x, done };
+    return { key: x.id, title: x.title, sub: `${x.nivel} · ${done ? 'Completado' : 'Pendiente'}`, x, done };
   });
 }
 function renderNav() {
@@ -240,7 +240,8 @@ function renderNav() {
   if (!lista.some(i => i.key === nav.key)) nav.key = lista.length ? lista[0].key : null;
   const meta = document.getElementById('meta');
   if (nav.mode === 'esc') meta.textContent = escError ? ESC_ERROR : progresoEsc();
-  else if (nav.mode === 'ex') meta.textContent =`${todos.filter(i => i.done).length} de ${todos.length} completados`;
+  else if (nav.mode === 'ex') meta.textContent = ['Básico', 'Intermedio', 'Avanzado'].map(n => [n, todos.filter(i => i.x.nivel === n)])
+    .filter(([, l]) => l.length).map(([n, l]) => `${n} ${l.filter(i => i.done).length}/${l.length}`).join(' · ');
   else if (nav.mode === 'com') meta.textContent = `${lista.length} ${lista.length === 1 ? 'comando' : 'comandos'}`;
   else meta.textContent = `${lista.length} lecciones`;
   const items = document.getElementById('items');
@@ -283,16 +284,23 @@ function docLec(l) {
     ${pager()}`;
 }
 function docEx(x) {
-  const hecho = doneEx(nav.shell, x);
+  const hecho = doneEx(nav.shell, x), vistas = nav.pista[x.id] || 0;
   const sol = nav.shell === 'lin' || nav.shell === 'srv' ? [[nav.shell, x.lin]] : [['cmd', x.cmd], ['ps', x.ps]];
-  // En modo sin ayuda no se muestra la solución.
-  const solucion = sinAyuda ? '' : `<details class="sol"><summary>Ver la solución</summary>
+  const solucion = `<details class="sol"${vistas >= 3 && !hecho ? ' open' : ''}><summary>Ver la solución</summary>
       <ul class="ejs">${sol.map(([t, c]) => `<li><span class="sl">${SHELL_NAME[t]}</span><code>${esc(c)}</code><button class="ej" type="button" data-t="${t}" data-c="${esc(c)}">Escribir en la consola</button></li>`).join('')}</ul>
     </details>`;
-  return `<h2>${esc(x.title)}</h2>
+  // Primero las pistas, de una en una; la solución, después de la tercera (o si ya está hecho).
+  const ayuda = sinPistas()
+    ? '<p class="consejo"><strong>Modo sin ayuda.</strong> No hay pistas ni solución. Usa la ayuda de los comandos (help, man o Get-Help).</p>'
+    : `<h3>Pistas</h3>
+      ${vistas ? `<ol class="pistas">${x.pistas.slice(0, vistas).map(p => `<li>${md(p)}</li>`).join('')}</ol>` : ''}
+      ${vistas < 3 ? `<button type="button" class="acc" data-pista="${esc(x.id)}">${vistas ? 'Siguiente pista' : 'Dame una pista'} (${vistas}/3)</button>` : ''}
+      ${vistas >= 3 || hecho ? solucion : '<p class="doc-q">La solución aparece después de la tercera pista.</p>'}`;
+  return `<span class="badge ${NIVEL[x.nivel] || ''}">${esc(x.nivel)}</span>
+    <h2>${esc(x.title)}</h2>
     <p class="doc-q">${esc(x.text)}</p>
     <span class="ex-estado${hecho ? ' ok' : ''}">${hecho ? 'Completado' : 'Pendiente'}</span>
-    ${solucion}
+    ${ayuda}
     ${pager()}`;
 }
 function renderDocBase() {
