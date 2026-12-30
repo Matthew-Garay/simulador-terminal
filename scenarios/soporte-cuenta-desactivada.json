@@ -1,0 +1,32 @@
+{
+  "id": "soporte-cuenta-desactivada",
+  "titulo": "Ana no puede iniciar sesión",
+  "consola": "cmd",
+  "objetivo": "Ana, de soporte, llama porque Windows no la deja entrar. Comprueba el estado de su cuenta en este equipo y, si está desactivada, actívala. Anota en C:\\Users\\Alumno\\ticket-ana.txt qué le pasaba a la cuenta.",
+  "preparacion": {
+    "usuarios": {
+      "Ana": false
+    }
+  },
+  "pistas": [
+    "net user sin nada más lista las cuentas de usuario de este equipo.",
+    "net user Ana muestra los datos de su cuenta: mira la línea «Cuenta activa». El mismo comando acepta /active para cambiarla.",
+    "net user Ana /active:yes & echo La cuenta de Ana estaba desactivada.> ticket-ana.txt"
+  ],
+  "pruebas": [
+    {
+      "tipo": "usuario",
+      "nombre": "Ana",
+      "activa": true
+    },
+    {
+      "tipo": "contiene",
+      "ruta": "C:\\Users\\Alumno\\ticket-ana.txt",
+      "texto": "desactivada"
+    }
+  ],
+  "solucion": [
+    "net user Ana /active:yes",
+    "echo La cuenta de Ana estaba desactivada; la activé.> ticket-ana.txt"
+  ]
+}

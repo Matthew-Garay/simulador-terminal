@@ -97,6 +97,10 @@
     "salida": "\nConfiguración IP de Windows\n\nAdaptador de Ethernet Ethernet:\n\n   Sufijo DNS específico para la conexión. . :\n   Vínculo: dirección IPv6 local. . . : fe80::1c2b:3a4d:5e6f:7a8b%12\n   Dirección IPv4. . . . . . . . . . . . . . : 192.168.1.35\n   Máscara de subred . . . . . . . . . . . . : 255.255.255.0\n   Puerta de enlace predeterminada . . . . . : 192.168.1.1"
    },
    {
+    "cmd": "ipconfig /flushdns",
+    "salida": "\nConfiguración IP de Windows\n\nSe vació correctamente la caché de resolución de DNS."
+   },
+   {
     "cmd": "md Practicas\\Nueva",
     "salida": ""
    },
@@ -115,6 +119,22 @@
    {
     "cmd": "ping -n 2 localhost",
     "salida": "\nHaciendo ping a localhost [127.0.0.1] con 32 bytes de datos:\nRespuesta desde 127.0.0.1: bytes=32 tiempo=1ms TTL=128\nRespuesta desde 127.0.0.1: bytes=32 tiempo=1ms TTL=128\n\nEstadísticas de ping para 127.0.0.1:\n    Paquetes: enviados = 2, recibidos = 2, perdidos = 0\n    (0% perdidos),\nTiempos aproximados de ida y vuelta en milisegundos:\n    Mínimo = 1ms, Máximo = 1ms, Media = 1ms"
+   },
+   {
+    "cmd": "net start",
+    "salida": "Se han iniciado estos servicios de Windows:\n\n   Audio de Windows\n   Servicio de transferencia inteligente en segundo plano\n   Cliente DHCP\n   Cliente DNS\n   Cola de impresión\n   Temas\n   Windows Search\n   Windows Update\n\nSe ha completado el comando correctamente."
+   },
+   {
+    "cmd": "net user",
+    "salida": "\nCuentas de usuario de \\\\PC-PRACTICAS\n\n-------------------------------------------------------------------------------\nAdministrador            Alumno                   Ana                      Invitado                 \nSe ha completado el comando correctamente."
+   },
+   {
+    "cmd": "net user Alumno",
+    "salida": "Nombre de usuario                          Alumno\nNombre completo                            \nComentario                                 Cuenta de prácticas\nCuenta activa                              Sí\nLa cuenta expira                           Nunca\n\nSe ha completado el comando correctamente."
+   },
+   {
+    "cmd": "sc query Spooler",
+    "salida": "\nSERVICE_NAME: Spooler\nDISPLAY_NAME: Cola de impresión\n        TYPE               : 110  WIN32_OWN_PROCESS\n        STATE              : 4  RUNNING"
    },
    {
     "cmd": "rd /s /q Proyectos\\Web",
@@ -1469,6 +1489,34 @@
    {
     "cmd": "Get-Acl Documentos\\apuntes.txt",
     "salida": "\nPath   : Microsoft.PowerShell.Core\\FileSystem::C:\\Users\\Alumno\\Documentos\\apuntes.txt\nOwner  : PC-PRACTICAS\\Alumno\nAccess : BUILTIN\\Administradores Allow FullControl; PC-PRACTICAS\\Alumno Allow Modify, Synchronize\n"
+   },
+   {
+    "cmd": "Start-Service Spooler",
+    "salida": ""
+   },
+   {
+    "cmd": "Stop-Service Spooler",
+    "salida": ""
+   },
+   {
+    "cmd": "Restart-Service Spooler",
+    "salida": ""
+   },
+   {
+    "cmd": "Get-LocalUser | Where-Object Enabled -eq $false",
+    "salida": "\nName          Enabled Description\n----          ------- -----------\nAdministrador False   Cuenta integrada para la administración del equipo\nInvitado      False   Cuenta integrada para el acceso como invitado\n"
+   },
+   {
+    "cmd": "Enable-LocalUser -Name Ana",
+    "salida": ""
+   },
+   {
+    "cmd": "Disable-LocalUser -Name Ana",
+    "salida": ""
+   },
+   {
+    "cmd": "Clear-DnsClientCache",
+    "salida": ""
    },
    {
     "cmd": "Stop-Process -Name notepad",

@@ -202,3 +202,45 @@ console.log('OK: if');
   }
   console.log('OK: niveles y pistas de los ejercicios');
 }
+
+// Servicios de Windows con estado, cuentas de usuario y caché DNS (escenarios de soporte).
+{
+  const st = E.createState(), cmd = E.newSession('cmd'), ps = E.newSession('ps');
+  const r = (se, l) => E.exec(st, se, l).out.map(x => x.t).join('\n');
+  // Servicios: CMD (net, sc) y PowerShell comparten estado.
+  assert.match(r(cmd, 'sc query Spooler'), /SERVICE_NAME: Spooler[\s\S]*RUNNING/);
+  assert.match(r(cmd, 'net stop Spooler'), /se detuvo correctamente/);
+  assert.match(r(ps, 'Get-Service Spooler'), /Stopped\s+Spooler/);
+  assert.match(r(cmd, 'net stop Spooler'), /no se ha iniciado/);
+  assert.match(r(ps, 'Start-Service Spooler; Get-Service Spooler'), /Running\s+Spooler/);
+  assert.match(r(cmd, 'sc stop Spooler'), /STOP_PENDING|STOPPED/);
+  assert.match(r(cmd, 'sc start Spooler'), /START_PENDING|RUNNING/);
+  assert.match(r(cmd, 'net start'), /Cola de impresión/);
+  assert.match(r(ps, 'Restart-Service NoExiste'), /No se encuentra ningún servicio/);
+  assert.match(r(cmd, 'net start NoExiste'), /no es válido/);
+  // Cuentas.
+  assert.match(r(cmd, 'net user'), /Administrador[\s\S]*Alumno[\s\S]*Ana/);
+  assert.match(r(cmd, 'net user Ana /active:no'), /correctamente/);
+  assert.match(r(cmd, 'net user Ana'), /Cuenta activa\s+No/);
+  assert.match(r(ps, 'Get-LocalUser Ana'), /Ana\s+False/);
+  r(ps, 'Enable-LocalUser -Name Ana');
+  assert.match(r(cmd, 'net user Ana'), /Cuenta activa\s+Sí/);
+  assert.match(r(cmd, 'net user Pepe'), /No se encuentra el nombre de usuario/);
+  // Caché DNS: con la caché dañada falla el nombre, no la IP; nslookup va directo al servidor.
+  st.red = Object.assign(st.red || {}, { interfaz: true, puerta: true, dns: true, caidos: [], cacheDns: false });
+  assert.match(r(cmd, 'ping -n 1 8.8.8.8'), /Respuesta desde 8\.8\.8\.8/);
+  assert.doesNotMatch(r(cmd, 'ping -n 1 www.ejemplo.es'), /Respuesta desde/);
+  assert.match(r(cmd, 'nslookup www.ejemplo.es'), /93\.184\.216\.34/);
+  assert.match(r(cmd, 'ipconfig /flushdns'), /Se vació correctamente la caché de resolución de DNS/);
+  assert.match(r(cmd, 'ping -n 1 www.ejemplo.es'), /Respuesta desde 93\.184\.216\.34/);
+  st.red.cacheDns = false;
+  r(ps, 'Clear-DnsClientCache');
+  assert.equal(st.red.cacheDns, true);
+  // Se guardan y se sanean al cargar.
+  const otro = E.createState(JSON.parse(JSON.stringify({ ...st, servicios: { Spooler: { estado: 'Stopped' }, Falso: { estado: 'Running' } }, usuarios: { Ana: { activa: false }, Malo: { activa: 1 } } })));
+  assert.equal(otro.servicios.Spooler.estado, 'Stopped');
+  assert.ok(!otro.servicios.Falso, 'servicio desconocido fuera');
+  assert.equal(otro.usuarios.Ana.activa, false);
+  assert.ok(!otro.usuarios.Malo, 'usuario desconocido fuera');
+  console.log('OK: servicios, cuentas y caché DNS de Windows');
+}

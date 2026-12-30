@@ -28,7 +28,7 @@ document.getElementById('diagnostico').addEventListener('click', descargaDiagnos
 // Modo examen: examen en curso y último informe mostrado (ver "modo examen" más abajo).
 let examen = null;
 let examenVista = null;
-const CMD = TermEngine, LIN = LinuxEngine, LEC = LECCIONES;
+const CMD = TermEngine, LIN = LinuxEngine, LEC = LECCIONES, EXPLICAR = window.Explicar;
 const COM = ComandosRef.buildComandos(CMD, LIN);
 const KEY = 'simterm-v1', KEY_LIN = 'simterm-lin-v1', KEY_SRV = 'simterm-srv-v1';
 const SRV = { createState: LIN.createStateServidor };
@@ -43,7 +43,7 @@ const load = (k, E) => { try { return E.createState(JSON.parse(localStorage.getI
 let st = load(KEY, CMD), lst = load(KEY_LIN, LIN), sst = load(KEY_SRV, SRV);
 const save = () => {
   try {
-    localStorage.setItem(KEY, JSON.stringify({ fs: st.fs, env: st.env, done: st.done, red: st.red, procs: st.procs }));
+    localStorage.setItem(KEY, JSON.stringify({ fs: st.fs, env: st.env, done: st.done, red: st.red, procs: st.procs, servicios: st.servicios, usuarios: st.usuarios }));
     localStorage.setItem(KEY_LIN, JSON.stringify({ fs: lst.fs, env: lst.env, done: lst.done, procs: lst.procs, red: lst.red }));
     localStorage.setItem(KEY_SRV, JSON.stringify({ fs: sst.fs, env: sst.env, done: sst.done, procs: sst.procs, red: sst.red, servicios: sst.servicios }));
     avisoGuardado = false;
@@ -141,6 +141,15 @@ function run(s, line) {
   refresh(s);
   updateStatus();
 }
+// «Explícame»: explica el comando escrito (o el último ejecutado) pieza a pieza, sin ejecutarlo.
+function explicarEn(s) {
+  const linea = s.inp.value.trim() || s.se.hist[s.se.hist.length - 1] || '';
+  if (!linea) { print(s, [{ t: 'Escribe un comando y pulsa Explícame para ver qué hace cada parte.', c: 'hl' }]); refresh(s); return; }
+  const filas = EXPLICAR.explicar(s.t, linea, CMD, LIN);
+  print(s, [{ t: `Explicación de: ${linea}`, c: 'hl' }, ...filas.map(([p, t]) => ({ t: `  • ${p}: ${t}` })), { t: '' }]);
+  refresh(s);
+}
+document.getElementById('explica').addEventListener('click', () => { explicarEn(cur); cur.inp.focus({ preventScroll: true }); });
 function pick(s) {
   cur = s;
   document.documentElement.dataset.s = s.t;   // acento de la consola activa

@@ -17,10 +17,13 @@ Sandbox multi-shell seguro para entrenar administración, soporte y diagnóstico
 - **Expresiones de PowerShell:** comparaciones sueltas (`5 -gt 3` da `True`), unir con `+` (`"Hola " + $nombre`), listas (`$a = 1,2,3`, `$a[0]`, `$a.Count`, `@(...)`) y `$?`. En CMD, `dir /s` y error con modificadores que no existen, como el real.
 - **Redes en CMD y PowerShell:** `ping` (con `-t` y Ctrl+C), `tracert`, `nslookup`, `netstat`, `attrib`, `ipconfig`, `Test-Connection`, `Resolve-DnsName` y `Stop-Process` (con procesos protegidos).
 - **Lecciones paso a paso** (27): 11 de Linux, 6 de CMD, 6 de PowerShell y 4 del servidor. Cada paso con comando trae un botón **Escribir en la consola**.
-- **32 ejercicios** (15 de Linux, 13 de CMD/PowerShell y 4 del servidor), que se marcan solos cuando el disco queda como piden. Van por niveles (**Básico**, **Intermedio** y **Avanzado**) y cada uno trae **tres pistas** antes de la solución: la solución se desbloquea al ver la tercera pista o al completar el ejercicio. Con los 9 escenarios, la cabecera cuenta **41 retos**.
-- **Escenarios** (9): retos con una preparación del disco, pistas en tres niveles y una validación por estado (archivos, contenido, permisos o servicios). Cuatro son incidentes del servidor: un disco lleno, un intento de fuerza bruta en `auth.log`, nginx caído y un reconocimiento de red con nmap. Puedes **importar más escenarios** desde un archivo JSON con el botón Importar retos (`formato` `simterm-retos`, o una lista, o un solo reto); se guardan en tu navegador y se pueden quitar.
-- **Comandos:** referencia de 65 comandos de Linux, 4 de servidor, 46 de CMD y 46 de PowerShell. Cada uno trae resumen, sintaxis, opciones, ejemplos que puedes pulsar y un consejo de uso.
+- **32 ejercicios** (15 de Linux, 13 de CMD/PowerShell y 4 del servidor), que se marcan solos cuando el disco queda como piden. Van por niveles (**Básico**, **Intermedio** y **Avanzado**) y cada uno trae **tres pistas** antes de la solución: la solución se desbloquea al ver la tercera pista o al completar el ejercicio. Con los 13 escenarios, la cabecera cuenta **45 retos**.
+- **Escenarios** (13): retos con una preparación del disco, pistas en tres niveles y una validación por estado (archivos, contenido, permisos, servicios, cuentas o red). Cuatro son de **soporte técnico en Windows**: nadie puede imprimir (servicio Spooler detenido), las páginas no cargan (caché DNS dañada), el disco C: casi lleno y una cuenta de usuario desactivada. Cuatro son incidentes del servidor: un disco lleno, un intento de fuerza bruta en `auth.log`, nginx caído y un reconocimiento de red con nmap. Puedes **importar más escenarios** desde un archivo JSON con el botón Importar retos (`formato` `simterm-retos`, o una lista, o un solo reto); se guardan en tu navegador y se pueden quitar.
+- **Comandos:** referencia de 65 comandos de Linux, 4 de servidor, 48 de CMD y 53 de PowerShell. Cada uno trae resumen, sintaxis, opciones, ejemplos que puedes pulsar y un consejo de uso.
 - **Equivalencias:** 28 filas que comparan CMD, PowerShell y Linux por navegación, texto, sistema, red y archivos (`datos/equivalencias.json`).
+- **¿Quisiste decir…?** Si escribes un comando de otra consola (`ls` en CMD, `dir` en Linux, `grep` en PowerShell) o lo escribes mal (`ipconfg`), el error viene con el comando correcto.
+- **Explícame:** el botón de la barra de estado explica cada parte del comando escrito (o del último) sin ejecutarlo: el comando, sus opciones, los comodines, las tuberías y las redirecciones.
+- **Soporte en Windows:** servicios que se inician y detienen de verdad (`net start`, `net stop`, `sc`, `Start-Service`, `Stop-Service`, `Restart-Service`), cuentas locales (`net user`, `Get-LocalUser`, `Enable-LocalUser`) y caché DNS (`ipconfig /flushdns`, `Clear-DnsClientCache`).
 - **Modo sin ayuda:** oculta la sintaxis y, en los retos, las pistas y la solución.
 - **Tema claro u oscuro,** panel de sintaxis plegable y un acento de color por consola.
 - **En el móvil,** una barra de teclas con Tab, ↑, ↓, Ctrl+C, Limpiar, ⏎ y los símbolos difíciles de teclear (`\ / | $ - " % ~ { }`).
@@ -31,7 +34,7 @@ Sandbox multi-shell seguro para entrenar administración, soporte y diagnóstico
 2. Haz los **ejercicios** en orden: cada uno usa lo que creaste en el anterior.
 3. Prueba los **escenarios**: prepara el reto, lee el objetivo y usa las pistas solo si las necesitas. Activa **Sin ayuda** para practicar sin apoyo.
 4. Usa **Comandos** como referencia: lee la sintaxis, pulsa un ejemplo y cambia un argumento para ver qué pasa.
-5. Si algo falla, lee el mensaje de error: casi siempre dice qué archivo o qué palabra falta.
+5. Si algo falla, lee el mensaje de error: casi siempre dice qué archivo o qué palabra falta, y si el comando es de otra consola te dice cuál usar. Si no entiendes un comando, pulsa **Explícame**.
 
 - El disco se guarda en tu navegador. **Reiniciar discos** lo deja como al principio (pulsa dos veces para confirmar).
 - **Exportar** y **Importar** guardan y cargan el disco completo (los cuatro entornos) en un archivo JSON.
@@ -58,6 +61,7 @@ node test-escenarios.js     # los escenarios son válidos, se pueden preparar y 
 node test-parser.js         # analizador compartido: separadores, comillas, códigos de salida
 node test-vfs.js            # disco virtual: rutas, comodines, borrado, validación y exportación
 node test-lecciones.js      # cada comando de cada lección funciona en su consola
+node test-ayudas.js         # ¿quisiste decir? y explícame
 node test-comandos.js       # cada ejemplo de la referencia se ejecuta en su consola
 node test-catalogo.js       # commands.json y challenges.json coinciden con el código
 node test-golden.js         # la salida de los motores no cambia sin querer (compara con golden.json)

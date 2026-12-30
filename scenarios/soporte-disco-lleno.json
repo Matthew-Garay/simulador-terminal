@@ -1,0 +1,93 @@
+{
+  "id": "soporte-disco-lleno",
+  "titulo": "El disco C: está casi lleno",
+  "consola": "ps",
+  "objetivo": "El equipo avisa de que queda poco espacio. Busca el archivo más grande dentro de Descargas (incluidas sus subcarpetas) y bórralo. No borres nada más.",
+  "preparacion": {
+    "carpetas": [
+      "Descargas\\Instaladores"
+    ],
+    "archivos": [
+      {
+        "ruta": "Descargas\\factura-diciembre.pdf",
+        "lineas": [
+          "Factura de diciembre",
+          "Total 1.250 MXN"
+        ]
+      },
+      {
+        "ruta": "Descargas\\video-cumpleanos.mp4",
+        "lineas": [
+          "video 0001",
+          "video 0002",
+          "video 0003",
+          "video 0004",
+          "video 0005",
+          "video 0006",
+          "video 0007",
+          "video 0008"
+        ]
+      },
+      {
+        "ruta": "Descargas\\Instaladores\\setup-impresora.exe",
+        "lineas": [
+          "instalador 01",
+          "instalador 02",
+          "instalador 03",
+          "instalador 04"
+        ]
+      },
+      {
+        "ruta": "Descargas\\Instaladores\\juego-antiguo.iso",
+        "lineas": [
+          "imagen de disco 0001",
+          "imagen de disco 0002",
+          "imagen de disco 0003",
+          "imagen de disco 0004",
+          "imagen de disco 0005",
+          "imagen de disco 0006",
+          "imagen de disco 0007",
+          "imagen de disco 0008",
+          "imagen de disco 0009",
+          "imagen de disco 0010",
+          "imagen de disco 0011",
+          "imagen de disco 0012",
+          "imagen de disco 0013",
+          "imagen de disco 0014",
+          "imagen de disco 0015",
+          "imagen de disco 0016"
+        ]
+      }
+    ]
+  },
+  "pistas": [
+    "Get-ChildItem lista los archivos y con -Recurse entra también en las subcarpetas. La columna Length es el tamaño en bytes.",
+    "Ordena por tamaño de mayor a menor y quédate con el primero: Get-ChildItem Descargas -Recurse -File | Sort-Object Length -Descending | Select-Object -First 1",
+    "Remove-Item Descargas\\instalador.exe"
+  ],
+  "pruebas": [
+    {
+      "tipo": "noExiste",
+      "ruta": "C:\\Users\\Alumno\\Descargas\\instalador.exe"
+    },
+    {
+      "tipo": "existe",
+      "ruta": "C:\\Users\\Alumno\\Descargas\\Instaladores\\juego-antiguo.iso"
+    },
+    {
+      "tipo": "existe",
+      "ruta": "C:\\Users\\Alumno\\Descargas\\video-cumpleanos.mp4"
+    },
+    {
+      "tipo": "existe",
+      "ruta": "C:\\Users\\Alumno\\Descargas\\factura-diciembre.pdf"
+    },
+    {
+      "tipo": "existe",
+      "ruta": "C:\\Users\\Alumno\\Descargas\\Instaladores\\setup-impresora.exe"
+    }
+  ],
+  "solucion": [
+    "Remove-Item Descargas\\instalador.exe"
+  ]
+}

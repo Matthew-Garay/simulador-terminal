@@ -8,6 +8,7 @@ const RT = typeof require === 'function' ? require('./core/runtime.js') : root.R
 const PROC = typeof require === 'function' ? require('./sim/procesos.js') : root.Procesos;
 const LAB = typeof require === 'function' ? require('./sim/laboratorio.js') : root.Laboratorio;
 const HERR = typeof require === 'function' ? require('./core/herramientas.js') : root.Herramientas;
+const SUG = typeof require === 'function' ? require('./core/sugerencias.js') : root.Sugerencias;
 
 const USER = 'alumno', HOST = 'pc-practicas', HOST_SERVIDOR = 'web01', SHELL_PID = 1210;
 const HOME = ['home', USER];
@@ -1831,6 +1832,9 @@ const PISTAS = [
   [/command not found/, 'El comando no existe aquí. Escribe help para ver los disponibles o man <comando> para su manual.'],
 ];
 const pistaLin = e => {
+  const nf = /bash: (\S+): command not found/.exec(e);
+  const sug = nf && SUG.sugerir('lin', nf[1], Object.keys(LX));
+  if (sug) return sug + '\n';
   const p = PISTAS.find(([re]) => re.test(e));
   return p ? `Pista: ${p[1]}\n` : '';
 };

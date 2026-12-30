@@ -160,10 +160,11 @@
       {
         "n": "ipconfig",
         "q": "Muestra la configuración de red (simulada).",
-        "s": "IPCONFIG [/ALL]",
+        "s": "IPCONFIG [/ALL | /FLUSHDNS]\n  /ALL       Muestra toda la información\n  /FLUSHDNS  Vacía la caché de resolución de DNS",
         "o": [],
         "ej": [
-          "ipconfig"
+          "ipconfig",
+          "ipconfig /flushdns"
         ],
         "t": ""
       },
@@ -230,6 +231,28 @@
         "s": "NETSTAT [-a]",
         "o": [],
         "ej": [],
+        "t": ""
+      },
+      {
+        "n": "net",
+        "q": "Inicia o detiene servicios y gestiona cuentas de usuario.",
+        "s": "NET START [servicio]\nNET STOP servicio\nNET USER [usuario [/ACTIVE:YES|NO]]\n  /ACTIVE:YES  Activa la cuenta\n  /ACTIVE:NO   Desactiva la cuenta",
+        "o": [],
+        "ej": [
+          "net start",
+          "net user",
+          "net user Alumno"
+        ],
+        "t": ""
+      },
+      {
+        "n": "sc",
+        "q": "Consulta, inicia o detiene servicios de Windows.",
+        "s": "SC QUERY [servicio]\nSC START servicio\nSC STOP servicio",
+        "o": [],
+        "ej": [
+          "sc query Spooler"
+        ],
         "t": ""
       },
       {
@@ -824,6 +847,76 @@
         "o": [],
         "ej": [
           "Get-Acl Documentos\\apuntes.txt"
+        ],
+        "t": ""
+      },
+      {
+        "n": "Start-Service",
+        "q": "Inicia un servicio detenido.",
+        "s": "Start-Service [-Name] <nombre>",
+        "o": [],
+        "ej": [
+          "Start-Service Spooler"
+        ],
+        "t": ""
+      },
+      {
+        "n": "Stop-Service",
+        "q": "Detiene un servicio en ejecución.",
+        "s": "Stop-Service [-Name] <nombre>",
+        "o": [],
+        "ej": [
+          "Stop-Service Spooler"
+        ],
+        "t": ""
+      },
+      {
+        "n": "Restart-Service",
+        "q": "Reinicia un servicio (lo detiene y lo vuelve a iniciar).",
+        "s": "Restart-Service [-Name] <nombre>",
+        "o": [],
+        "ej": [
+          "Restart-Service Spooler"
+        ],
+        "t": ""
+      },
+      {
+        "n": "Get-LocalUser",
+        "q": "Lista las cuentas de usuario locales y si están activas.",
+        "s": "Get-LocalUser [[-Name] <nombre>]",
+        "o": [],
+        "ej": [
+          "Get-LocalUser | Where-Object Enabled -eq $false"
+        ],
+        "t": ""
+      },
+      {
+        "n": "Enable-LocalUser",
+        "q": "Activa una cuenta de usuario local.",
+        "s": "Enable-LocalUser [-Name] <nombre>",
+        "o": [],
+        "ej": [
+          "Enable-LocalUser -Name Ana"
+        ],
+        "t": ""
+      },
+      {
+        "n": "Disable-LocalUser",
+        "q": "Desactiva una cuenta de usuario local.",
+        "s": "Disable-LocalUser [-Name] <nombre>",
+        "o": [],
+        "ej": [
+          "Disable-LocalUser -Name Ana"
+        ],
+        "t": ""
+      },
+      {
+        "n": "Clear-DnsClientCache",
+        "q": "Vacía la caché DNS de este equipo (como ipconfig /flushdns).",
+        "s": "Clear-DnsClientCache",
+        "o": [],
+        "ej": [
+          "Clear-DnsClientCache"
         ],
         "t": ""
       },

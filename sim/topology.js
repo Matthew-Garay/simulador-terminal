@@ -26,7 +26,7 @@ const CONEXIONES = [
   { local: LOCAL_IP, puerto: 49712, remota: '192.168.1.20', rpuerto: 445, equipo: 'servidor-archivos' },
   { local: LOCAL_IP, puerto: 49810, remota: '93.184.216.34', rpuerto: 443, equipo: null },
 ];
-const ESTADO_INICIAL = { interfaz: true, puerta: true, dns: true, caidos: [] };
+const ESTADO_INICIAL = { interfaz: true, puerta: true, dns: true, cacheDns: true, caidos: [] };
 
 const lc = s => String(s).toLowerCase();
 const esIp = s => /^\d+\.\d+\.\d+\.\d+$/.test(s);
@@ -56,6 +56,8 @@ function resolver(nombre, red) {
   if (n === lc(NOMBRE_LOCAL)) return { ok: true, ip: LOCAL_IP };
   if (!/^[\w-]+(\.[\w-]+)*$/.test(n)) return { ok: false, motivo: 'no-existe' };
   if (!red.dns) return { ok: false, motivo: 'dns' };
+  // Caché DNS dañada de Windows: fallan los nombres aunque el servidor DNS responda (nslookup no la usa).
+  if (red.cacheDns === false) return { ok: false, motivo: 'dns' };
   if (REGISTROS[n]) return { ok: true, ip: REGISTROS[n] };
   if (/^[\w-]+(\.[\w-]+)+$/.test(n)) return { ok: true, ip: ipFalsa(n) };
   return { ok: false, motivo: 'no-existe' };

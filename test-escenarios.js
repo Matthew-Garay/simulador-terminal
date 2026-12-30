@@ -61,6 +61,22 @@ const precondiciones = {
   'incidente-reconocimiento': (e) => {
     assert.strictEqual(ESC.comprobar({ tipo: 'noExiste', ruta: '/home/alumno/hallazgo.txt' }, e.fs(), 'srv'), null);
   },
+  'soporte-cola-impresion': (e) => {
+    assert.strictEqual(e.estado.servicios.Spooler.estado, 'Stopped', 'la cola de impresión debe estar detenida');
+    assert.strictEqual(e.estado.servicios.Dhcp.estado, 'Running', 'los demás servicios siguen como de fábrica');
+  },
+  'soporte-cache-dns': (e) => {
+    assert.strictEqual(e.estado.red.cacheDns, false, 'la caché DNS debe estar dañada');
+    assert.strictEqual(e.estado.red.dns, true, 'el servidor DNS sí responde');
+  },
+  'soporte-disco-lleno': (e) => {
+    // La pista lleva al archivo correcto: el más grande de Descargas es el que hay que borrar.
+    const r = e.ejecutar('Get-ChildItem Descargas -Recurse -File | Sort-Object Length -Descending | Select-Object -First 1').out.map(x => x.t).join('\n');
+    assert.match(r, /instalador\.exe/);
+  },
+  'soporte-cuenta-desactivada': (e) => {
+    assert.strictEqual(e.estado.usuarios.Ana.activa, false, 'la cuenta de Ana debe estar desactivada');
+  },
   'corregir-permisos': (e) => {
     assert.ok(ESC.comprobar({ tipo: 'escribible', ruta: '/home/alumno/informe.txt' }, e.fs(), 'lin'), 'informe.txt debe ser de solo lectura al empezar');
   },
@@ -74,6 +90,13 @@ for (const esc of escenarios) {
     ESC.preparar(esc, e.estado, e.ejecutar);
     if (precondiciones[esc.id]) precondiciones[esc.id](e);
     assert.strictEqual(ESC.evaluar(esc, e.fs(), e.estado).ok, false, 'el reto no debe estar resuelto al empezar');
+  });
+
+  // Sin preparar, el reto no puede darse por hecho: la app lo marcaría al ejecutar cualquier comando.
+  prueba(`${esc.id}: en un disco sin preparar no está resuelto`, () => {
+    const e = entorno(esc.consola);
+    e.estado.red = e.estado.red || require('./sim/topology.js').estadoInicial();
+    assert.strictEqual(ESC.evaluar(esc, e.fs(), e.estado).ok, false, 'se resolvería sin hacer nada');
   });
 
   prueba(`${esc.id}: la solución lo resuelve con el motor real`, () => {

@@ -11,7 +11,10 @@ const TOPO = typeof require === 'function' ? require('../sim/topology.js') : roo
 
 const CONSOLAS = ['cmd', 'ps', 'lin', 'srv'];
 const POSIX = ['lin', 'srv'];   // consolas con rutas de Linux (/...)
-const TIPOS = ['existe', 'noExiste', 'contiene', 'noContiene', 'lineas', 'igual', 'escribible', 'servicio'];
+const TIPOS = ['existe', 'noExiste', 'contiene', 'noContiene', 'lineas', 'igual', 'escribible', 'servicio', 'usuario', 'red'];
+// Estados de servicio: systemd en Linux y el Administrador de servicios en Windows.
+const ESTADOS_SVC = { lin: ['active', 'inactive', 'failed'], win: ['Running', 'Stopped'] };
+const CAMPOS_RED = ['interfaz', 'puerta', 'dns', 'cacheDns'];
 // Caracteres que el preparador no escribe dentro de una orden (rompen comillas o redirecciones).
 const PROHIBIDOS = /["'`|&%$<>]/;
 
@@ -30,7 +33,16 @@ function validar(esc) {
   for (const p of esc.pruebas) {
     if (!p || !TIPOS.includes(p.tipo)) return `${esc.id}: prueba desconocida ${JSON.stringify(p && p.tipo)}.`;
     if (p.tipo === 'servicio') {
-      if (!cadena(p.nombre) || !['active', 'inactive', 'failed'].includes(p.estado)) return `${esc.id}: la prueba servicio necesita nombre y estado (active, inactive o failed).`;
+      const validos = ESTADOS_SVC[POSIX.includes(esc.consola) ? 'lin' : 'win'];
+      if (!cadena(p.nombre) || !validos.includes(p.estado)) return `${esc.id}: la prueba servicio necesita nombre y estado (${validos.join(', ')}).`;
+      continue;
+    }
+    if (p.tipo === 'usuario') {
+      if (POSIX.includes(esc.consola) || !cadena(p.nombre) || typeof p.activa !== 'boolean') return `${esc.id}: la prueba usuario es de CMD o PowerShell y necesita nombre y activa (true o false).`;
+      continue;
+    }
+    if (p.tipo === 'red') {
+      if (!CAMPOS_RED.includes(p.campo) || typeof p.valor !== 'boolean') return `${esc.id}: la prueba red necesita campo (${CAMPOS_RED.join(', ')}) y valor (true o false).`;
       continue;
     }
     if (!cadena(p.ruta)) return `${esc.id}: la prueba ${p.tipo} necesita una ruta.`;
@@ -40,6 +52,9 @@ function validar(esc) {
   }
   if (!Array.isArray(esc.solucion) || !esc.solucion.length) return `${esc.id}: falta la solución.`;
   const prep = esc.preparacion || {};
+  const svcValidos = ESTADOS_SVC[POSIX.includes(esc.consola) ? 'lin' : 'win'];
+  if (prep.servicios && (typeof prep.servicios !== 'object' || !Object.values(prep.servicios).every(e => svcValidos.includes(e)))) return `${esc.id}: preparacion.servicios debe ser { nombre: estado } con estado ${svcValidos.join(', ')}.`;
+  if (prep.usuarios && (POSIX.includes(esc.consola) || typeof prep.usuarios !== 'object' || !Object.values(prep.usuarios).every(v => typeof v === 'boolean'))) return `${esc.id}: preparacion.usuarios es de CMD o PowerShell: { nombre: true o false }.`;
   const todas = [...(prep.comandos || []), ...(prep.carpetas || []), ...(prep.archivos || []).flatMap(a => [a.ruta, ...(a.lineas || [])])];
   for (const t of todas) if (PROHIBIDOS.test(t)) return `${esc.id}: la preparación contiene un carácter no permitido en «${t}».`;
   return null;
@@ -67,6 +82,15 @@ function comprobar(p, fs, consola, estado) {
     const s = estado && estado.servicios && estado.servicios[p.nombre];
     if (!s) return `No existe el servicio ${p.nombre}.`;
     return s.estado === p.estado ? null : `${p.nombre} está ${s.estado} (se espera ${p.estado}).`;
+  }
+  if (p.tipo === 'usuario') {
+    const u = estado && estado.usuarios && estado.usuarios[p.nombre];
+    if (!u) return `No existe la cuenta ${p.nombre}.`;
+    return u.activa === p.activa ? null : `La cuenta ${p.nombre} está ${u.activa ? 'activa' : 'desactivada'}.`;
+  }
+  if (p.tipo === 'red') {
+    const v = estado && estado.red ? estado.red[p.campo] : undefined;
+    return v === p.valor ? null : `La red no está como se espera (${p.campo}).`;
   }
   const n = nodo(fs, p.ruta, consola);
   switch (p.tipo) {
@@ -129,6 +153,9 @@ function ordenesPreparar(esc) {
 function preparar(esc, estado, ejecutar) {
   const prep = esc.preparacion || {};
   estado.red = TOPO.estadoInicial(prep.red || {});
+  // Servicios y cuentas: se cambian sobre los de fábrica del disco recién creado.
+  for (const [n, e] of Object.entries(prep.servicios || {})) (estado.servicios = estado.servicios || {})[n] = { estado: e };
+  for (const [n, a] of Object.entries(prep.usuarios || {})) (estado.usuarios = estado.usuarios || {})[n] = { activa: a };
   for (const o of ordenesPreparar(esc)) ejecutar(o);
 }
 

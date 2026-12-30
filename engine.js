@@ -8,6 +8,7 @@ const RT = typeof require === 'function' ? require('./core/runtime.js') : root.R
 const PROC = typeof require === 'function' ? require('./sim/procesos.js') : root.Procesos;
 const LAB = typeof require === 'function' ? require('./sim/laboratorio.js') : root.Laboratorio;
 const HERR = typeof require === 'function' ? require('./core/herramientas.js') : root.Herramientas;
+const SUG = typeof require === 'function' ? require('./core/sugerencias.js') : root.Sugerencias;
 const USER = 'Alumno', HOST = 'PC-PRACTICAS', SERIAL = '5A3C-91F2', FREE = 120034123776;
 const HOME = ['Users', USER];
 const lc = s => String(s).toLowerCase();
@@ -133,7 +134,22 @@ const procRows = st => PROC.filasWindows(st && st.procs).map(({ nombre: n, id })
   Handles: (id * 7) % 1900 + 120, 'NPM(K)': (id % 40) + 6, 'PM(K)': (id * 13) % 90000 + 2100, 'WS(K)': (id * 17) % 160000 + 4800,
   'CPU(s)': id ? ((id * 3) % 900) / 10 + 0.03 : 0, Id: id, SI: id < 700 ? 0 : 1, ProcessName: n, Name: n }));
 const SERVICES = [['Running', 'AudioSrv', 'Audio de Windows'], ['Running', 'BITS', 'Servicio de transferencia inteligente en segundo plano'], ['Running', 'Dhcp', 'Cliente DHCP'], ['Running', 'Dnscache', 'Cliente DNS'], ['Stopped', 'Fax', 'Fax'], ['Running', 'Spooler', 'Cola de impresión'], ['Running', 'Themes', 'Temas'], ['Stopped', 'W32Time', 'Hora de Windows'], ['Stopped', 'WinRM', 'Administración remota de Windows'], ['Running', 'WSearch', 'Windows Search'], ['Running', 'wuauserv', 'Windows Update']];
-const svcRows = () => SERVICES.map(([Status, Name, DisplayName]) => ({ T: 'row', cols: ['Status', 'Name', 'DisplayName'], Status, Name, DisplayName }));
+// Estado de los servicios y de las cuentas del disco: valores de fábrica más lo guardado, saneado (un disco importado puede traer cualquier cosa).
+function svcDe(st) {
+  const g = st.servicios && typeof st.servicios === 'object' ? st.servicios : {}, out = {};
+  for (const [estado, n] of SERVICES) out[n] = { estado: g[n] && ['Running', 'Stopped'].includes(g[n].estado) ? g[n].estado : estado };
+  return (st.servicios = out);
+}
+const USUARIOS = [['Administrador', false, 'Cuenta integrada para la administración del equipo'], ['Alumno', true, 'Cuenta de prácticas'], ['Ana', true, 'Compañera de soporte técnico'], ['Invitado', false, 'Cuenta integrada para el acceso como invitado']];
+function usrDe(st) {
+  const g = st.usuarios && typeof st.usuarios === 'object' ? st.usuarios : {}, out = {};
+  for (const [n, activa] of USUARIOS) out[n] = { activa: g[n] && typeof g[n].activa === 'boolean' ? g[n].activa : activa };
+  return (st.usuarios = out);
+}
+// Servicio por nombre corto o nombre visible, sin distinguir mayúsculas: fila de SERVICES o undefined.
+const buscaSvc = n => SERVICES.find(([, k, d]) => lc(k) === lc(n) || lc(d) === lc(n));
+const buscaUsr = n => USUARIOS.find(([k]) => lc(k) === lc(n));
+const svcRows = st => { const e = svcDe(st); return SERVICES.map(([, Name, DisplayName]) => ({ T: 'row', cols: ['Status', 'Name', 'DisplayName'], Status: e[Name].estado, Name, DisplayName })); };
 const fakeIp = h => TOPO.ipFalsa(h);
 const hostOk = h => /^\d+\.\d+\.\d+\.\d+$/.test(h) || lc(h) === 'localhost' || lc(h) === lc(HOST) || /^[\w-]+(\.[\w-]+)+$/.test(h);
 const PAL = '0c0c0c 0037da 13a10e 3a96dd c50f1f 881798 c19c00 cccccc 767676 3b78ff 16c60c 61d6d6 e74856 b4009e f9f1a5 f2f2f2'.split(' ');
@@ -166,7 +182,7 @@ const CMD_HELP = {
   find: ['Busca una cadena de texto en archivos o en la salida de otro comando.', 'FIND [/V] [/C] [/N] [/I] "cadena" [archivo...]\n  /V  Líneas que NO contienen la cadena\n  /C  Solo cuenta las líneas\n  /N  Muestra el número de línea\n  /I  No distingue mayúsculas\nEjemplo: TYPE notas.txt | FIND "hola"'],
   help: ['Muestra ayuda de los comandos.', 'HELP [comando]   o   comando /?'],
   hostname: ['Muestra el nombre del equipo.', 'HOSTNAME'],
-  ipconfig: ['Muestra la configuración de red (simulada).', 'IPCONFIG [/ALL]'],
+  ipconfig: ['Muestra la configuración de red (simulada).', 'IPCONFIG [/ALL | /FLUSHDNS]\n  /ALL       Muestra toda la información\n  /FLUSHDNS  Vacía la caché de resolución de DNS'],
   md: ['Crea un directorio, y los intermedios que falten.', 'MD ruta   (también MKDIR)'],
   more: ['Muestra la salida pantalla a pantalla.', 'comando | MORE'],
   move: ['Mueve archivos y carpetas.', 'MOVE origen destino'],
@@ -174,6 +190,8 @@ const CMD_HELP = {
   tracert: ['Muestra por qué equipos pasa la conexión hasta el destino (simulado).', 'TRACERT destino'],
   nslookup: ['Pregunta al DNS la IP de un nombre (simulado).', 'NSLOOKUP nombre'],
   netstat: ['Muestra las conexiones de red activas (simulado).', 'NETSTAT [-a]'],
+  net: ['Inicia o detiene servicios y gestiona cuentas de usuario.', 'NET START [servicio]\nNET STOP servicio\nNET USER [usuario [/ACTIVE:YES|NO]]\n  /ACTIVE:YES  Activa la cuenta\n  /ACTIVE:NO   Desactiva la cuenta'],
+  sc: ['Consulta, inicia o detiene servicios de Windows.', 'SC QUERY [servicio]\nSC START servicio\nSC STOP servicio'],
   attrib: ['Muestra o cambia los atributos de un archivo: R (solo lectura) y H (oculto).', 'ATTRIB [+r|-r] [+h|-h] ruta'],
   powershell: ['Abre PowerShell dentro de esta ventana. Escribe EXIT para volver.', 'POWERSHELL'],
   rd: ['Elimina un directorio.', 'RD [/S] [/Q] ruta   (también RMDIR)\n  /S  Elimina también todo su contenido\n  /Q  No pide confirmación con /S'],
@@ -439,7 +457,61 @@ C.set = (ctx, a, rest) => {
 C.ver = ctx => ctx.o('\nSímbolo del sistema simulado [Versión 10.0.22631 · prácticas]');
 C.whoami = ctx => ctx.o(lc(HOST) + '\\' + lc(USER));
 C.hostname = ctx => ctx.o(HOST);
-C.ipconfig = (ctx, a) => ipconfig(ctx, switches(a).has('all'));
+C.ipconfig = (ctx, a) => {
+  if (switches(a).has('flushdns')) { redDe(ctx.st).cacheDns = true; return ctx.o('\nConfiguración IP de Windows\n\nSe vació correctamente la caché de resolución de DNS.'); }
+  ipconfig(ctx, switches(a).has('all'));
+};
+// net start/stop (servicios) y net user (cuentas). Subconjunto del NET real.
+C.net = (ctx, a) => {
+  const sub = lc(a[0] || ''), resto = a.slice(1).filter(x => x[0] !== '/'), nombre = resto.join(' ');
+  if (sub === 'start' || sub === 'stop') {
+    const e = svcDe(ctx.st);
+    if (!nombre) {
+      if (sub === 'stop') return ctx.e('La sintaxis de este comando es:\n\nNET STOP\nservicio');
+      return ctx.o(['Se han iniciado estos servicios de Windows:', '', ...SERVICES.filter(([, n]) => e[n].estado === 'Running').map(([, , d]) => '   ' + d), '', 'Se ha completado el comando correctamente.'].join('\n'));
+    }
+    const s = buscaSvc(nombre);
+    if (!s) return ctx.e('El nombre de servicio no es válido.\n\nPuede obtener más ayuda con NET HELPMSG 2185.');
+    const [, n, d] = s;
+    if (sub === 'start') {
+      if (e[n].estado === 'Running') return ctx.e('Ya se ha iniciado el servicio solicitado.\n\nPuede obtener más ayuda con NET HELPMSG 2182.');
+      e[n].estado = 'Running';
+      return ctx.o(`El servicio de ${d} está iniciándose.\nEl servicio de ${d} se ha iniciado correctamente.`);
+    }
+    if (e[n].estado === 'Stopped') return ctx.e(`El servicio de ${d} no se ha iniciado.\n\nPuede obtener más ayuda con NET HELPMSG 3521.`);
+    e[n].estado = 'Stopped';
+    return ctx.o(`El servicio de ${d} está deteniéndose.\nEl servicio de ${d} se detuvo correctamente.`);
+  }
+  if (sub === 'user') {
+    const u = usrDe(ctx.st);
+    if (!nombre) return ctx.o(`\nCuentas de usuario de \\\\${HOST}\n\n${'-'.repeat(79)}\n${USUARIOS.map(([n]) => n.padEnd(25)).join('')}\nSe ha completado el comando correctamente.`);
+    const r = buscaUsr(nombre);
+    if (!r) return ctx.e('No se encuentra el nombre de usuario.\n\nPuede obtener más ayuda con NET HELPMSG 2221.');
+    const act = a.map(x => /^\/active:(yes|no|sí|si)$/i.exec(x)).find(Boolean);
+    if (act) { u[r[0]].activa = lc(act[1]) !== 'no'; return ctx.o('Se ha completado el comando correctamente.'); }
+    const fila = (k, v) => k.padEnd(43) + v;
+    return ctx.o([fila('Nombre de usuario', r[0]), fila('Nombre completo', ''), fila('Comentario', r[2]), fila('Cuenta activa', u[r[0]].activa ? 'Sí' : 'No'), fila('La cuenta expira', 'Nunca'), '', 'Se ha completado el comando correctamente.'].join('\n'));
+  }
+  ctx.e('La sintaxis de este comando es:\n\nNET\n    [ START | STOP | USER ]\n(El simulador incluye net start, net stop y net user.)');
+};
+// sc query/start/stop: control de servicios con el formato de sc.exe.
+C.sc = (ctx, a) => {
+  const sub = lc(a[0] || ''), e = svcDe(ctx.st);
+  const bloque = ([, n, d], estado) => `\nSERVICE_NAME: ${n}\nDISPLAY_NAME: ${d}\n        TYPE               : 110  WIN32_OWN_PROCESS\n        STATE              : ${estado}`;
+  const ESTADO = { Running: '4  RUNNING', Stopped: '1  STOPPED' };
+  if (sub === 'query' && !a[1]) return ctx.o(SERVICES.filter(([, n]) => e[n].estado === 'Running').map(s => bloque(s, ESTADO.Running)).join('\n'));
+  if (!['query', 'start', 'stop'].includes(sub) || !a[1]) return ctx.e('DESCRIPCIÓN:\n        SC es un programa de línea de comandos para comunicarse con los servicios.\nUSO:\n        sc query [servicio] | sc start servicio | sc stop servicio');
+  const s = SERVICES.find(([, k]) => lc(k) === lc(a[1]));
+  if (!s) return ctx.e(`[SC] OpenService ERROR 1060:\n\nEl servicio especificado no existe como servicio instalado.`);
+  const n = s[1];
+  if (sub === 'query') return ctx.o(bloque(s, ESTADO[e[n].estado]));
+  if (sub === 'start') {
+    if (e[n].estado === 'Running') return ctx.e('[SC] StartService ERROR 1056:\n\nYa hay una instancia del servicio en ejecución.');
+    e[n].estado = 'Running'; return ctx.o(bloque(s, '2  START_PENDING'));
+  }
+  if (e[n].estado === 'Stopped') return ctx.e('[SC] ControlService ERROR 1062:\n\nNo se ha iniciado el servicio.');
+  e[n].estado = 'Stopped'; return ctx.o(bloque(s, '3  STOP_PENDING'));
+};
 // Red simulada del disco (se crea la primera vez que se usa).
 function redDe(st) { if (!st.red) st.red = TOPO.estadoInicial(); return st.red; }
 // Línea de estadísticas de un ping (igual para ping -n y para ping -t al pulsar Ctrl+C).
@@ -501,7 +573,7 @@ C.nslookup = (ctx, a) => {
   ctx.o(`\nServidor:  ${TOPO.DNS.nombre}\nAddress:  ${TOPO.DNS.ip}`);
   if (!h) return;
   if (!red.dns) return ctx.o(`\n*** ${TOPO.DNS.nombre} no responde: Tiempo de espera agotado`);
-  const c = TOPO.consulta(h, red);
+  const c = TOPO.consulta(h, { ...red, cacheDns: true }); // nslookup pregunta al servidor: no usa la caché local
   if (!c.ok) return ctx.o(`\n*** ${TOPO.DNS.nombre} no puede encontrar ${h}: No existe el dominio`);
   ctx.o(`\nNombre:    ${c.nombre}\nAddress:  ${c.ip}`);
 };
@@ -958,7 +1030,12 @@ function runCmdSimpleCore(ctx, s, input, piped) {
   const raw = r.cmd.trim();
   const m = /^([^\s.\\/"]+)([\s\S]*)$/.exec(raw);
   const first = raw.split(/\s+/)[0];
-  const notFound = () => { ctx.e(`'${first}' no se reconoce como un comando interno o externo,\nprograma o archivo por lotes ejecutable.`); return piped ? [] : false; };
+  const notFound = () => {
+    ctx.e(`'${first}' no se reconoce como un comando interno o externo,\nprograma o archivo por lotes ejecutable.`);
+    const sug = SUG.sugerir('cmd', first, [...Object.keys(C), ...Object.keys(CMD_ALIAS)]);
+    if (sug) ctx.e(sug);
+    return piped ? [] : false;
+  };
   if (!m) return notFound();
   let name = lc(m[1]), rest = m[2];
   if (/^\.exe\b/i.test(rest)) rest = rest.slice(4);
@@ -993,7 +1070,7 @@ function writeOut(ctx, target, lines, append) {
 // =====================================================================
 // PowerShell
 // =====================================================================
-class PsErr { constructor(cmd, msg) { this.cmd = cmd; this.msg = msg; } }
+class PsErr { constructor(cmd, msg, sug) { this.cmd = cmd; this.msg = msg; this.sug = sug; } }
 const notExist = (cmd, parts) => new PsErr(cmd, `No se encuentra la ruta de acceso '${pstr(parts)}' porque no existe.`);
 const item = (parts, node) => ({ T: 'item', parts, node });
 
@@ -1410,7 +1487,7 @@ def('Get-Process', ['ps', 'gps'], { p: ['Name', 'Id'], pos: ['Name'] }, (ctx, a)
   return r;
 }, ['Lista los procesos en ejecución (simulados).', 'Get-Process [[-Name] <nombre>] [-Id <n>]', 'Get-Process | Sort-Object WS -Descending | Select-Object -First 5']);
 def('Get-Service', ['gsv'], { p: ['Name'], pos: ['Name'] }, (ctx, a) => {
-  let r = svcRows();
+  let r = svcRows(ctx.st);
   if (a.Name) { const re = wildRe(a.Name); r = r.filter(x => re.test(x.Name) || re.test(x.DisplayName)); if (!r.length && !hasWild(a.Name)) throw new PsErr('Get-Service', `No se encuentra ningún servicio con el nombre de servicio '${a.Name}'.`); }
   return r;
 }, ['Lista los servicios (simulados).', 'Get-Service [[-Name] <nombre>]', 'Get-Service | Where-Object Status -eq Running']);
@@ -1581,6 +1658,33 @@ def('Get-Acl', [], { p: ['Path'], pos: ['Path'] }, (ctx, a) => {
   });
 }, ['Muestra los permisos (ACL) de un archivo o carpeta. Solo lectura: el simulador no cambia permisos con Set-Acl.', 'Get-Acl [-Path] <ruta>', 'Get-Acl Documentos\\apuntes.txt']);
 
+// Servicios: cambian el estado guardado en el disco (lo comparten CMD y PowerShell).
+const svcCambia = (cmd, estado) => (ctx, a) => {
+  if (!a.Name) throw new PsErr(cmd, 'Falta el nombre del servicio (-Name).');
+  const s = buscaSvc(a.Name);
+  if (!s) throw new PsErr(cmd, `No se encuentra ningún servicio con el nombre de servicio '${a.Name}'.`);
+  svcDe(ctx.st)[s[1]].estado = estado;
+  return [];
+};
+def('Start-Service', ['sasv'], { p: ['Name'], pos: ['Name'] }, svcCambia('Start-Service', 'Running'), ['Inicia un servicio detenido.', 'Start-Service [-Name] <nombre>', 'Start-Service Spooler']);
+def('Stop-Service', ['spsv'], { p: ['Name'], s: ['Force'], pos: ['Name'] }, svcCambia('Stop-Service', 'Stopped'), ['Detiene un servicio en ejecución.', 'Stop-Service [-Name] <nombre>', 'Stop-Service Spooler']);
+def('Restart-Service', [], { p: ['Name'], s: ['Force'], pos: ['Name'] }, svcCambia('Restart-Service', 'Running'), ['Reinicia un servicio (lo detiene y lo vuelve a iniciar).', 'Restart-Service [-Name] <nombre>', 'Restart-Service Spooler']);
+// Cuentas locales.
+def('Get-LocalUser', ['glu'], { p: ['Name'], pos: ['Name'] }, (ctx, a) => {
+  const u = usrDe(ctx.st);
+  let r = USUARIOS.map(([Name, , Description]) => ({ T: 'row', cols: ['Name', 'Enabled', 'Description'], Name, Enabled: u[Name].activa, Description }));
+  if (a.Name) { const re = wildRe(a.Name); r = r.filter(x => re.test(x.Name)); if (!r.length && !hasWild(a.Name)) throw new PsErr('Get-LocalUser', `No se encontró el usuario ${a.Name}.`); }
+  return r;
+}, ['Lista las cuentas de usuario locales y si están activas.', 'Get-LocalUser [[-Name] <nombre>]', 'Get-LocalUser | Where-Object Enabled -eq $false']);
+const usrCambia = (cmd, activa) => (ctx, a) => {
+  const r = a.Name && buscaUsr(a.Name);
+  if (!r) throw new PsErr(cmd, `No se encontró el usuario ${a.Name || ''}.`);
+  usrDe(ctx.st)[r[0]].activa = activa;
+  return [];
+};
+def('Enable-LocalUser', [], { p: ['Name'], pos: ['Name'] }, usrCambia('Enable-LocalUser', true), ['Activa una cuenta de usuario local.', 'Enable-LocalUser [-Name] <nombre>', 'Enable-LocalUser -Name Ana']);
+def('Disable-LocalUser', [], { p: ['Name'], pos: ['Name'] }, usrCambia('Disable-LocalUser', false), ['Desactiva una cuenta de usuario local.', 'Disable-LocalUser [-Name] <nombre>', 'Disable-LocalUser -Name Ana']);
+def('Clear-DnsClientCache', [], {}, ctx => { redDe(ctx.st).cacheDns = true; return []; }, ['Vacía la caché DNS de este equipo (como ipconfig /flushdns).', 'Clear-DnsClientCache', 'Clear-DnsClientCache']);
 def('Stop-Process', [], { p: ['Name', 'Id'], s: ['Force'], pos: ['Name'] }, (ctx, a) => {
   const st = ctx.st;
   const lista = PROC.filasWindows(st.procs);
@@ -1658,7 +1762,7 @@ def('Format-List', ['fl'], { p: ['Property'], pos: ['Property'] }, (ctx, a, inpu
 def('Format-Table', ['ft'], { p: ['Property'], s: ['AutoSize'], pos: ['Property'] }, (ctx, a, input) => (a.Property ? P['Select-Object'].fn(ctx, { Property: a.Property, _rest: [] }, input) : input || []), ['Muestra los objetos como tabla.', 'comando | Format-Table [<propiedades>]', 'Get-Process | Format-Table ProcessName, Id']);
 def('Out-Host', ['oh'], { p: [] }, (ctx, a, input) => input || [], ['Muestra la salida en pantalla.', 'comando | Out-Host', 'Get-Date | Out-Host']);
 
-const PS_EXT = ['ipconfig', 'ping', 'whoami', 'hostname', 'tasklist', 'systeminfo', 'tracert', 'nslookup', 'netstat', 'attrib',
+const PS_EXT = ['net', 'ipconfig', 'ping', 'whoami', 'hostname', 'tasklist', 'systeminfo', 'tracert', 'nslookup', 'netstat', 'attrib',
   'taskkill', 'findstr', 'fc', 'icacls', 'certutil', 'xcopy', 'robocopy', 'wmic', 'curl'];
 
 function runPsLine(ctx, line) {
@@ -1674,6 +1778,7 @@ function runPsLine(ctx, line) {
       ok = false;
       const first = splitTop(t, ['|'], true)[0].s.trim();
       ctx.e(`${er.cmd ? er.cmd + ' : ' : ''}${er.msg}\nEn línea: 1 Carácter: 1\n+ ${t}\n+ ${'~'.repeat(Math.max(1, first.length))}`);
+      if (er.sug) ctx.o(er.sug);
     }
     ctx.st.exito = ok;
     if (PS_EXT.includes(lc(t.split(/\s+/)[0]))) ctx.st.codigoExterno = ok ? 0 : 1;
@@ -1833,7 +1938,7 @@ function runPsCommand(ctx, seg, input, first) {
   }
   if (GUI.includes(key)) { ctx.o('(Simulador) Aquí no se abren programas con ventana; practica con los comandos de consola.'); return []; }
   const canonName = PS_ALIAS[key] || Object.keys(P).find(n => lc(n) === key);
-  if (!canonName) throw new PsErr(name, `El término '${name}' no se reconoce como nombre de un cmdlet, función, archivo de script o programa ejecutable. Compruebe si escribió correctamente el nombre o, si incluyó una ruta de acceso, compruebe que dicha ruta es correcta e inténtelo de nuevo.`);
+  if (!canonName) throw new PsErr(name, `El término '${name}' no se reconoce como nombre de un cmdlet, función, archivo de script o programa ejecutable. Compruebe si escribió correctamente el nombre o, si incluyó una ruta de acceso, compruebe que dicha ruta es correcta e inténtelo de nuevo.`, SUG.sugerir('ps', name, [...Object.keys(P), ...PS_EXT]));
   const c = P[canonName];
   // a, b  →  un solo argumento "a,b" (lista de PowerShell)
   for (let i = 0; i < args.length - 1; i++) if (args[i].q !== '{' && (args[i].v.endsWith(',') || args[i + 1].v.startsWith(','))) { args.splice(i, 2, { v: args[i].v + args[i + 1].v, q: args[i].q || args[i + 1].q }); i--; }
@@ -1855,8 +1960,11 @@ const BANNER = {
 };
 function newFrame(type, cwd) { return { type, cwd: (cwd || HOME).slice(), vars: {}, pending: null }; }
 function createState(saved) {
-  if (saved && saved.fs && saved.fs.d && saved.fs.k && typeof saved.fs.k === 'object') return { fs: saved.fs, env: saved.env || defaultEnv(), done: saved.done || {}, red: saved.red, procs: saved.procs };
-  return { fs: defaultFS(), env: defaultEnv(), done: {} };
+  const st = saved && saved.fs && saved.fs.d && saved.fs.k && typeof saved.fs.k === 'object'
+    ? { fs: saved.fs, env: saved.env || defaultEnv(), done: saved.done || {}, red: saved.red, procs: saved.procs, servicios: saved.servicios, usuarios: saved.usuarios }
+    : { fs: defaultFS(), env: defaultEnv(), done: {} };
+  svcDe(st); usrDe(st);
+  return st;
 }
 function newSession(type) { return { frames: [newFrame(type)], hist: [], type }; }
 const top = se => se.frames[se.frames.length - 1];
@@ -1985,6 +2093,6 @@ function checkExercises(st) {
 }
 
 const PS_HELP = Object.fromEntries(Object.entries(P).filter(([, d]) => Array.isArray(d.help)).map(([n, d]) => [n, d.help]));
-const api = { createState, newSession, exec, prompt, complete, top, BANNER, EXERCISES, checkExercises, walk, HOME, CMD_HELP, PS_HELP };
+const api = { createState, newSession, exec, prompt, complete, top, BANNER, EXERCISES, checkExercises, walk, HOME, CMD_HELP, PS_HELP, CMD_ALIAS, PS_ALIAS };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.TermEngine = api;
 })(typeof self !== 'undefined' ? self : this);

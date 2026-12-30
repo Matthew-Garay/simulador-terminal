@@ -1,0 +1,32 @@
+{
+  "id": "soporte-cache-dns",
+  "titulo": "Internet funciona, pero las páginas no cargan",
+  "consola": "cmd",
+  "objetivo": "Un usuario no puede abrir ninguna página web, aunque el cable está bien y el router responde. Averigua si falla la conexión o los nombres, y arréglalo. Anota en C:\\Users\\Alumno\\ticket-dns.txt qué parte fallaba.",
+  "preparacion": {
+    "red": {
+      "cacheDns": false
+    }
+  },
+  "pistas": [
+    "Compara ping 8.8.8.8 con ping www.ejemplo.es: si la IP responde y el nombre no, el problema está en la resolución de nombres (DNS).",
+    "nslookup www.ejemplo.es pregunta directamente al servidor DNS y sí responde. Entonces el fallo está en la caché DNS de este equipo, que guarda respuestas antiguas o dañadas.",
+    "ipconfig /flushdns & echo Fallaba la caché DNS del equipo.> ticket-dns.txt"
+  ],
+  "pruebas": [
+    {
+      "tipo": "red",
+      "campo": "cacheDns",
+      "valor": true
+    },
+    {
+      "tipo": "contiene",
+      "ruta": "C:\\Users\\Alumno\\ticket-dns.txt",
+      "texto": "DNS"
+    }
+  ],
+  "solucion": [
+    "ipconfig /flushdns",
+    "echo Fallaba la caché DNS del equipo; la vacié con ipconfig /flushdns.> ticket-dns.txt"
+  ]
+}

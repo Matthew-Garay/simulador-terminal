@@ -193,6 +193,195 @@
       ]
     },
     {
+      "id": "soporte-cola-impresion",
+      "titulo": "Nadie puede imprimir",
+      "consola": "ps",
+      "objetivo": "Varios usuarios dicen que la impresora no responde. Revisa el servicio de la cola de impresión de este equipo y déjalo funcionando. Después anota en C:\\Users\\Alumno\\ticket-impresion.txt qué servicio era.",
+      "preparacion": {
+        "servicios": {
+          "Spooler": "Stopped"
+        }
+      },
+      "pistas": [
+        "La impresión depende de un servicio de Windows. Get-Service lista todos los servicios con su estado.",
+        "El servicio de la cola de impresión se llama Spooler. Get-Service Spooler te dice si está Running o Stopped; para arrancarlo hay un cmdlet que empieza por Start-.",
+        "Start-Service Spooler; Set-Content ticket-impresion.txt 'El servicio Spooler estaba detenido; lo inicié.'"
+      ],
+      "pruebas": [
+        {
+          "tipo": "servicio",
+          "nombre": "Spooler",
+          "estado": "Running"
+        },
+        {
+          "tipo": "contiene",
+          "ruta": "C:\\Users\\Alumno\\ticket-impresion.txt",
+          "texto": "Spooler"
+        }
+      ],
+      "solucion": [
+        "Start-Service Spooler",
+        "Set-Content ticket-impresion.txt 'El servicio Spooler estaba detenido; lo inicié.'"
+      ]
+    },
+    {
+      "id": "soporte-cache-dns",
+      "titulo": "Internet funciona, pero las páginas no cargan",
+      "consola": "cmd",
+      "objetivo": "Un usuario no puede abrir ninguna página web, aunque el cable está bien y el router responde. Averigua si falla la conexión o los nombres, y arréglalo. Anota en C:\\Users\\Alumno\\ticket-dns.txt qué parte fallaba.",
+      "preparacion": {
+        "red": {
+          "cacheDns": false
+        }
+      },
+      "pistas": [
+        "Compara ping 8.8.8.8 con ping www.ejemplo.es: si la IP responde y el nombre no, el problema está en la resolución de nombres (DNS).",
+        "nslookup www.ejemplo.es pregunta directamente al servidor DNS y sí responde. Entonces el fallo está en la caché DNS de este equipo, que guarda respuestas antiguas o dañadas.",
+        "ipconfig /flushdns & echo Fallaba la caché DNS del equipo.> ticket-dns.txt"
+      ],
+      "pruebas": [
+        {
+          "tipo": "red",
+          "campo": "cacheDns",
+          "valor": true
+        },
+        {
+          "tipo": "contiene",
+          "ruta": "C:\\Users\\Alumno\\ticket-dns.txt",
+          "texto": "DNS"
+        }
+      ],
+      "solucion": [
+        "ipconfig /flushdns",
+        "echo Fallaba la caché DNS del equipo; la vacié con ipconfig /flushdns.> ticket-dns.txt"
+      ]
+    },
+    {
+      "id": "soporte-disco-lleno",
+      "titulo": "El disco C: está casi lleno",
+      "consola": "ps",
+      "objetivo": "El equipo avisa de que queda poco espacio. Busca el archivo más grande dentro de Descargas (incluidas sus subcarpetas) y bórralo. No borres nada más.",
+      "preparacion": {
+        "carpetas": [
+          "Descargas\\Instaladores"
+        ],
+        "archivos": [
+          {
+            "ruta": "Descargas\\factura-diciembre.pdf",
+            "lineas": [
+              "Factura de diciembre",
+              "Total 1.250 MXN"
+            ]
+          },
+          {
+            "ruta": "Descargas\\video-cumpleanos.mp4",
+            "lineas": [
+              "video 0001",
+              "video 0002",
+              "video 0003",
+              "video 0004",
+              "video 0005",
+              "video 0006",
+              "video 0007",
+              "video 0008"
+            ]
+          },
+          {
+            "ruta": "Descargas\\Instaladores\\setup-impresora.exe",
+            "lineas": [
+              "instalador 01",
+              "instalador 02",
+              "instalador 03",
+              "instalador 04"
+            ]
+          },
+          {
+            "ruta": "Descargas\\Instaladores\\juego-antiguo.iso",
+            "lineas": [
+              "imagen de disco 0001",
+              "imagen de disco 0002",
+              "imagen de disco 0003",
+              "imagen de disco 0004",
+              "imagen de disco 0005",
+              "imagen de disco 0006",
+              "imagen de disco 0007",
+              "imagen de disco 0008",
+              "imagen de disco 0009",
+              "imagen de disco 0010",
+              "imagen de disco 0011",
+              "imagen de disco 0012",
+              "imagen de disco 0013",
+              "imagen de disco 0014",
+              "imagen de disco 0015",
+              "imagen de disco 0016"
+            ]
+          }
+        ]
+      },
+      "pistas": [
+        "Get-ChildItem lista los archivos y con -Recurse entra también en las subcarpetas. La columna Length es el tamaño en bytes.",
+        "Ordena por tamaño de mayor a menor y quédate con el primero: Get-ChildItem Descargas -Recurse -File | Sort-Object Length -Descending | Select-Object -First 1",
+        "Remove-Item Descargas\\instalador.exe"
+      ],
+      "pruebas": [
+        {
+          "tipo": "noExiste",
+          "ruta": "C:\\Users\\Alumno\\Descargas\\instalador.exe"
+        },
+        {
+          "tipo": "existe",
+          "ruta": "C:\\Users\\Alumno\\Descargas\\Instaladores\\juego-antiguo.iso"
+        },
+        {
+          "tipo": "existe",
+          "ruta": "C:\\Users\\Alumno\\Descargas\\video-cumpleanos.mp4"
+        },
+        {
+          "tipo": "existe",
+          "ruta": "C:\\Users\\Alumno\\Descargas\\factura-diciembre.pdf"
+        },
+        {
+          "tipo": "existe",
+          "ruta": "C:\\Users\\Alumno\\Descargas\\Instaladores\\setup-impresora.exe"
+        }
+      ],
+      "solucion": [
+        "Remove-Item Descargas\\instalador.exe"
+      ]
+    },
+    {
+      "id": "soporte-cuenta-desactivada",
+      "titulo": "Ana no puede iniciar sesión",
+      "consola": "cmd",
+      "objetivo": "Ana, de soporte, llama porque Windows no la deja entrar. Comprueba el estado de su cuenta en este equipo y, si está desactivada, actívala. Anota en C:\\Users\\Alumno\\ticket-ana.txt qué le pasaba a la cuenta.",
+      "preparacion": {
+        "usuarios": {
+          "Ana": false
+        }
+      },
+      "pistas": [
+        "net user sin nada más lista las cuentas de usuario de este equipo.",
+        "net user Ana muestra los datos de su cuenta: mira la línea «Cuenta activa». El mismo comando acepta /active para cambiarla.",
+        "net user Ana /active:yes & echo La cuenta de Ana estaba desactivada.> ticket-ana.txt"
+      ],
+      "pruebas": [
+        {
+          "tipo": "usuario",
+          "nombre": "Ana",
+          "activa": true
+        },
+        {
+          "tipo": "contiene",
+          "ruta": "C:\\Users\\Alumno\\ticket-ana.txt",
+          "texto": "desactivada"
+        }
+      ],
+      "solucion": [
+        "net user Ana /active:yes",
+        "echo La cuenta de Ana estaba desactivada; la activé.> ticket-ana.txt"
+      ]
+    },
+    {
       "id": "corregir-permisos",
       "titulo": "Corregir permisos",
       "consola": "lin",

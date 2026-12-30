@@ -1,0 +1,32 @@
+{
+  "id": "soporte-cola-impresion",
+  "titulo": "Nadie puede imprimir",
+  "consola": "ps",
+  "objetivo": "Varios usuarios dicen que la impresora no responde. Revisa el servicio de la cola de impresión de este equipo y déjalo funcionando. Después anota en C:\\Users\\Alumno\\ticket-impresion.txt qué servicio era.",
+  "preparacion": {
+    "servicios": {
+      "Spooler": "Stopped"
+    }
+  },
+  "pistas": [
+    "La impresión depende de un servicio de Windows. Get-Service lista todos los servicios con su estado.",
+    "El servicio de la cola de impresión se llama Spooler. Get-Service Spooler te dice si está Running o Stopped; para arrancarlo hay un cmdlet que empieza por Start-.",
+    "Start-Service Spooler; Set-Content ticket-impresion.txt 'El servicio Spooler estaba detenido; lo inicié.'"
+  ],
+  "pruebas": [
+    {
+      "tipo": "servicio",
+      "nombre": "Spooler",
+      "estado": "Running"
+    },
+    {
+      "tipo": "contiene",
+      "ruta": "C:\\Users\\Alumno\\ticket-impresion.txt",
+      "texto": "Spooler"
+    }
+  ],
+  "solucion": [
+    "Start-Service Spooler",
+    "Set-Content ticket-impresion.txt 'El servicio Spooler estaba detenido; lo inicié.'"
+  ]
+}

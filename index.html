@@ -90,6 +90,9 @@ kbd{font:11px var(--mono);background:var(--soft);border:1px solid var(--line-2);
 .status{display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:space-between;align-items:center;padding:6px 12px;background:#161616;border-top:1px solid #000;color:#9aa3ad;font-size:12px}
 .status kbd{background:#2a2a2a;border-color:#3a3a3a;color:#e6e6e6}
 .status .keys{display:flex;flex-wrap:wrap;gap:3px 6px;align-items:center}
+.status .explica{min-height:28px;padding:0 10px;border-radius:6px;border:1px solid #3a3a3a;background:#222;color:#e6e6e6;font:600 12px var(--body);cursor:pointer}
+.status .explica:hover{border-color:var(--accent);color:var(--accent)}
+@media(pointer:coarse),(max-width:700px){.status .explica{min-height:40px;padding:0 14px;font-size:13px}}
 .lbl-corto{display:none}
 .mkeys{display:none;gap:6px;padding:8px;background:#161616;border-top:1px solid #000;overflow-x:auto;scrollbar-width:none}
 .mkeys button{flex:none;min-width:44px;min-height:44px;padding:0 12px;border:1px solid #3a3a3a;border-radius:8px;background:#2a2a2a;color:#e6e6e6;font:600 15px var(--mono);touch-action:manipulation;cursor:pointer}
@@ -275,6 +278,7 @@ details.sol>summary{cursor:pointer;font-weight:600;min-height:36px;display:flex;
     </div>
     <div class="status">
       <span><span id="st-shell">Símbolo del sistema</span> · <span id="st-runs">0 comandos en esta sesión</span></span>
+      <button type="button" class="explica" id="explica" title="Explica cada parte del comando escrito (o del último) sin ejecutarlo">Explícame</button>
       <span class="keys"><kbd>↑</kbd><kbd>↓</kbd> historial <kbd>Tab</kbd> completa <kbd>Ctrl</kbd>+<kbd>L</kbd> limpia <kbd>Ctrl</kbd>+<kbd>C</kbd> cancela</span>
     </div>
     <div class="mkeys" role="toolbar" aria-label="Teclas de la consola">
@@ -350,6 +354,8 @@ details.sol>summary{cursor:pointer;font-weight:600;min-height:36px;display:flex;
 <script src="sim/laboratorio.js"></script>
 <script src="core/parser.js"></script>
 <script src="core/escenarios.js"></script>
+<script src="core/sugerencias.js"></script>
+<script src="core/explicar.js"></script>
 <script src="engine.js"></script>
 <script src="linux.js"></script>
 <script src="lecciones.js"></script>

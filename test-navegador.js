@@ -50,9 +50,23 @@ function servidor() {
       await pagina.waitForFunction(([c, t]) => document.querySelector(`#scr-${c} .out`).textContent.includes(t), [consola, esperado]);
     }
 
+    // 2b) «¿Quisiste decir…?» tras un comando de otra consola, y «Explícame» sin ejecutar.
+    await pagina.click('#tab-cmd');
+    await pagina.fill('#scr-cmd input', 'ls');
+    await pagina.press('#scr-cmd input', 'Enter');
+    await pagina.waitForFunction(() => document.querySelector('#scr-cmd .out').textContent.includes('¿Quisiste decir «dir»?'));
+    await pagina.fill('#scr-cmd input', 'dir /s *.txt');
+    await pagina.click('#explica');
+    await pagina.waitForFunction(() => document.querySelector('#scr-cmd .out').textContent.includes('Explicación de: dir /s *.txt'));
+    const exp = await pagina.textContent('#scr-cmd .out');
+    assert.match(exp, /• \/s: También busca en todas las subcarpetas\./, 'explica el modificador');
+    assert.strictEqual(await pagina.inputValue('#scr-cmd input'), 'dir /s *.txt', 'Explícame no borra ni ejecuta lo escrito');
+    assert.doesNotMatch(exp, /Directorio de C:\\Users\\Alumno[\s\S]*Explicación de: dir \/s/, 'no se ejecutó antes de explicar');
+    await pagina.fill('#scr-cmd input', '');
+
     // 3) Referencia: cada consola lista sus comandos.
     await pagina.click('.menu [data-mode="com"]');
-    const esperadosRef = { cmd: 46, ps: 46, lin: 65, srv: 69 };
+    const esperadosRef = { cmd: 48, ps: 53, lin: 65, srv: 69 };
     for (const [consola, n] of Object.entries(esperadosRef)) {
       await pagina.click(`#chips [data-shell="${consola}"]`);
       const total = await pagina.$$eval('#items .item', items => items.length);
@@ -144,7 +158,7 @@ function servidor() {
 
     // 10) Sin errores de página durante la prueba.
     assert.deepStrictEqual(errores, [], 'errores de página');
-    console.log('test-navegador: carga, 4 consolas, referencia, reto, importación, diagnóstico, examen, retos por niveles con pistas, barra del móvil y sin errores de página');
+    console.log('test-navegador: carga, 4 consolas, referencia, reto, importación, diagnóstico, examen, ¿quisiste decir?, explícame, retos por niveles con pistas, barra del móvil y sin errores de página');
   } finally {
     await navegador.close();
     srv.close();
