@@ -1,8 +1,46 @@
+<div align="center">
+
+<img src="favicon.svg" alt="Logo de Simulador de terminal" width="88">
+
 # Simulador de terminal
 
-Sandbox multi-shell seguro para entrenar administración, soporte y diagnóstico en **CMD**, **PowerShell** y **Linux (bash)** mediante disco virtual aislado y retos basados en escenarios reales. Nada de lo que escribes toca tu equipo.
+**Practica CMD, PowerShell y Linux con lecciones, ejercicios y averías reales de soporte, sin tocar tu equipo.**
 
-**Úsalo aquí:** https://matthew-garay.github.io/simulador-terminal/
+CMD, PowerShell y bash &nbsp;·&nbsp; JavaScript &nbsp;·&nbsp; 45 retos
+
+</div>
+
+<br>
+
+## Cómo usarlo
+
+**En línea (recomendado):** entra en **[matthew-garay.github.io/simulador-terminal](https://matthew-garay.github.io/simulador-terminal/)**. No hay que instalar nada.
+
+**En tu equipo:**
+
+```bash
+git clone https://github.com/Matthew-Garay/simulador-terminal.git
+cd simulador-terminal
+```
+
+```bash
+python -m http.server 8000
+```
+
+Después abre <http://localhost:8000>.
+
+## Requisitos
+
+<table>
+  <tr>
+    <td align="center" valign="top" width="56"><img src="assets/requirements/navegador.svg" alt="" width="40" height="40"></td>
+    <td valign="top"><b>Navegador actual</b><br><sub>En computadora o en móvil. El disco virtual se guarda en él.</sub></td>
+  </tr>
+  <tr>
+    <td align="center" valign="top" width="56"><img src="assets/requirements/nodejs.svg" alt="" width="40" height="40"></td>
+    <td valign="top"><b>Node.js (opcional)</b><br><sub>Solo para las pruebas y para generar los catálogos.</sub></td>
+  </tr>
+</table>
 
 ## Qué incluye
 
@@ -68,7 +106,7 @@ node test-golden.js         # la salida de los motores no cambia sin querer (com
 node test-herramientas.js    # SHA-256 (contra crypto de Node), diff, fc, tar, curl y los comandos nuevos de CMD y PowerShell
 ```
 
-## Archivos
+## Estructura del proyecto
 
 | Archivo | Contenido |
 |---|---|
@@ -92,3 +130,45 @@ node test-herramientas.js    # SHA-256 (contra crypto de Node), diff, fc, tar, c
 | `golden.json` | Salida de referencia de los motores (para `test-golden.js`) |
 | `img/` | Iconos de los créditos |
 | `test*.js` | Pruebas de cada parte |
+
+## Preguntas frecuentes
+
+<details>
+<summary><b>¿Puedo dañar mi PC?</b></summary>
+
+No. Los comandos actúan sobre un disco virtual dentro del navegador.
+
+</details>
+
+<details>
+<summary><b>¿Cómo empiezo de cero?</b></summary>
+
+Pulsa <b>Reiniciar discos</b> dos veces.
+
+</details>
+
+<details>
+<summary><b>¿Puedo pasar mi avance a otro equipo?</b></summary>
+
+Sí, con <b>Exportar</b> e <b>Importar</b>.
+
+</details>
+
+## Contacto
+
+<div align="center">
+
+<a href="https://matthew-garay.github.io/simulador-terminal/" title="Página del proyecto"><img src="assets/contact/web.svg" alt="Página del proyecto" width="52" height="52"></a>&nbsp;&nbsp;&nbsp;&nbsp;<a href="https://github.com/Matthew-Garay" title="GitHub"><img src="assets/contact/github.svg" alt="GitHub" width="52" height="52"></a>&nbsp;&nbsp;&nbsp;&nbsp;<a href="https://www.linkedin.com/in/matthewgarayperez/" title="LinkedIn"><img src="assets/contact/linkedin.svg" alt="LinkedIn" width="52" height="52"></a>
+
+</div>
+
+<br>
+
+---
+
+<div align="center">
+
+<sub><b>Simulador de terminal</b> &nbsp;·&nbsp; <a href="LICENSE">Licencia MIT</a></sub><br>
+<sub>Windows y PowerShell son marcas de Microsoft.</sub>
+
+</div>
